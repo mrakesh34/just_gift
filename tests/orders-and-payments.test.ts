@@ -1,0 +1,459 @@
+import crypto from "node:crypto";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { POST as createOrderRoute } from "@/app/api/orders/route";
+import { POST as cashfreeCreateRoute } from "@/app/api/payments/cashfree/create/route";
+import { POST as cashfreeWebhookRoute } from "@/app/api/webhooks/cashfree/route";
+import { POST as razorpayWebhookRoute } from "@/app/api/webhooks/razorpay/route";
+import { POST as sandboxCompleteRoute } from "@/app/api/payments/sandbox/complete/route";
+import { GET as trackingRoute } from "@/app/api/tracking/route";
+import {
+  expireLocalSandboxReservationsNow,
+  getStoreRepository,
+  resetLocalSandboxState,
+  setLocalSandboxSkuStock,
+} from "@/lib/database";
+import { CashfreePaymentAdapter } from "@/lib/payments/cashfree";
+import { reconcileOrderPaymentState } from "@/lib/payments/reconcile";
+
+function validOrderBody(overrides: Record<string, unknown> = {}) {
+  return {
+    idempotencyKey: `idem_${crypto.randomUUID()}`,
+    customer: {
+      fullName: "Meera Nair",
+      email: "meera.nair@example.in",
+      phone: "9820198201",
+    },
+    shippingAddress: {
+      fullName: "Meera Nair",
+      line1: "18 Carter Road, Bandra West",
+      line2: "",
+      locality: "Bandra West",
+      city: "Mumbai",
+      state: "Maharashtra",
+      pinCode: "400050",
+      landmark: "",
+    },
+    billingSameAsShipping: true,
+    giftMessage: "Warm wishes",
+    giftWrap: false,
+    paymentGateway: "cashfree",
+    acceptedPolicies: true,
+    items: [
+      {
+        productId: "prod_kit_founders_desk",
+        sku: "TGE-KIT-01-OLV",
+        quantity: 1,
+      },
+    ],
+    ...overrides,
+  };
+}
+
+describe("Orders, inventory concurrency, and security rules", () => {
+  beforeEach(() => {
+    resetLocalSandboxState();
+    process.env.PAYMENT_ENV = "sandbox";
+    process.env.CASHFREE_ENV = "sandbox";
+    delete process.env.CASHFREE_APP_ID;
+    delete process.env.CASHFREE_SECRET_KEY;
+    delete process.env.RAZORPAY_KEY_ID;
+    delete process.env.RAZORPAY_KEY_SECRET;
+  });
+
+  it("ignores any tampered client price and computes authoritative INR paise totals", async () => {
+    const body = validOrderBody({
+      // Even if a malicious client attempts to inject bogus totals, schema strips/ignores them
+      grandTotalPaise: 100,
+      subtotalPaise: 100,
+    });
+    const req = new Request("http://localhost:3000/api/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-forwarded-for": "10.0.0.1" },
+      body: JSON.stringify(body),
+    });
+    const res = await createOrderRoute(req);
+    const json = (await res.json()) as {
+      ok: boolean;
+      order: { orderRef: string; grandTotalPaise: number; subtotalPaise: number };
+      trackingToken: string;
+    };
+    expect(res.status).toBe(201);
+    expect(json.ok).toBe(true);
+    // Founder's Desk Ensemble is ₹6,490 = 649000 paise (free shipping >= ₹2,500)
+    expect(json.order.subtotalPaise).toBe(649000);
+    expect(json.order.grandTotalPaise).toBe(649000);
+  });
+
+  it("rejects invalid SKUs cleanly", async () => {
+    const req = new Request("http://localhost:3000/api/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-forwarded-for": "10.0.0.2" },
+      body: JSON.stringify(
+        validOrderBody({
+          items: [{ productId: "fake", sku: "NON-EXISTENT-SKU", quantity: 1 }],
+        })
+      ),
+    });
+    const res = await createOrderRoute(req);
+    expect(res.status).toBe(400);
+  });
+
+  it("prevents overselling under simultaneous checkout attempts and releases expired holds", async () => {
+    setLocalSandboxSkuStock("TGE-KIT-01-OLV", 3);
+
+    const makeReq = (qty: number, ip: string) =>
+      createOrderRoute(
+        new Request("http://localhost:3000/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-forwarded-for": ip },
+          body: JSON.stringify(
+            validOrderBody({
+              items: [
+                {
+                  productId: "prod_kit_founders_desk",
+                  sku: "TGE-KIT-01-OLV",
+                  quantity: qty,
+                },
+              ],
+            })
+          ),
+        })
+      );
+
+    const [res1, res2] = await Promise.all([makeReq(2, "10.0.0.3"), makeReq(2, "10.0.0.4")]);
+    const statuses = [res1.status, res2.status].sort();
+    expect(statuses).toEqual([201, 409]);
+
+    const repo = getStoreRepository();
+    let inv = await repo.getInventorySnapshot(["TGE-KIT-01-OLV"]);
+    expect(inv["TGE-KIT-01-OLV"].available).toBe(1);
+
+    // Expire reservations and confirm available stock returns to 3
+    expireLocalSandboxReservationsNow();
+    inv = await repo.getInventorySnapshot(["TGE-KIT-01-OLV"]);
+    expect(inv["TGE-KIT-01-OLV"].available).toBe(3);
+  });
+
+  it("deduplicates duplicate order requests using idempotencyKey", async () => {
+    const key = `idem_same_${crypto.randomUUID()}`;
+    const req1 = new Request("http://localhost:3000/api/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-forwarded-for": "10.0.0.5" },
+      body: JSON.stringify(validOrderBody({ idempotencyKey: key })),
+    });
+    const req2 = new Request("http://localhost:3000/api/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-forwarded-for": "10.0.0.5" },
+      body: JSON.stringify(validOrderBody({ idempotencyKey: key })),
+    });
+
+    const r1 = await (await createOrderRoute(req1)).json();
+    const r2 = await (await createOrderRoute(req2)).json();
+
+    expect(r1.order.orderRef).toBe(r2.order.orderRef);
+    expect(r2.createdNew).toBe(false);
+  });
+});
+
+describe("Cashfree & Razorpay gateway verification, webhooks, and tracking security", () => {
+  beforeEach(() => {
+    resetLocalSandboxState();
+    process.env.PAYMENT_ENV = "sandbox";
+    process.env.CASHFREE_ENV = "sandbox";
+    delete process.env.CASHFREE_APP_ID;
+    delete process.env.CASHFREE_SECRET_KEY;
+    delete process.env.CASHFREE_WEBHOOK_SECRET;
+    delete process.env.RAZORPAY_KEY_ID;
+    delete process.env.RAZORPAY_KEY_SECRET;
+    delete process.env.RAZORPAY_WEBHOOK_SECRET;
+  });
+
+  it("processes Cashfree sandbox flow, prevents duplicate payment on paid orders, and enforces tracking auth", async () => {
+    const orderRes = await createOrderRoute(
+      new Request("http://localhost:3000/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-forwarded-for": "10.0.1.1" },
+        body: JSON.stringify(validOrderBody({ paymentGateway: "cashfree" })),
+      })
+    );
+    const { order, trackingToken } = await orderRes.json();
+
+    const cfRes = await cashfreeCreateRoute(
+      new Request("http://localhost:3000/api/payments/cashfree/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderRef: order.orderRef,
+          trackingToken,
+          idempotencyKey: "pay_cf_12345678",
+        }),
+      })
+    );
+    const cfJson = await cfRes.json();
+    expect(cfRes.status).toBe(200);
+    expect(cfJson.session.isSimulated).toBe(true);
+
+    // Complete payment via sandbox endpoint
+    const completeRes = await sandboxCompleteRoute(
+      new Request("http://localhost:3000/api/payments/sandbox/complete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderRef: order.orderRef,
+          trackingToken,
+          provider: "cashfree",
+          providerOrderId: cfJson.session.providerOrderId,
+          outcome: "paid",
+        }),
+      })
+    );
+    const completeJson = await completeRes.json();
+    expect(completeJson.status).toBe("paid");
+    expect(completeJson.order.orderStatus).toBe("confirmed");
+
+    // Re-initiating payment on a paid order must be rejected (409)
+    const retryRes = await cashfreeCreateRoute(
+      new Request("http://localhost:3000/api/payments/cashfree/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderRef: order.orderRef,
+          trackingToken,
+          idempotencyKey: "pay_cf_retry_999",
+        }),
+      })
+    );
+    expect(retryRes.status).toBe(409);
+
+    // Secure tracking: wrong email fails (404), valid token succeeds (200)
+    const badTrack = await trackingRoute(
+      new Request(
+        `http://localhost:3000/api/tracking?order_ref=${order.orderRef}&email=stranger@example.com`
+      )
+    );
+    expect(badTrack.status).toBe(404);
+
+    const okTrack = await trackingRoute(
+      new Request(
+        `http://localhost:3000/api/tracking?order_ref=${order.orderRef}&token=${encodeURIComponent(trackingToken)}`
+      )
+    );
+    expect(okTrack.status).toBe(200);
+  });
+
+  it("verifies Cashfree webhook HMAC-SHA256 Base64 signature, rejects tampering, and deduplicates", async () => {
+    process.env.CASHFREE_APP_ID = "TEST_APP_ID";
+    process.env.CASHFREE_SECRET_KEY = "cfsk_test_secret_123456";
+    process.env.CASHFREE_WEBHOOK_SECRET = "cfsk_test_secret_123456";
+
+    // Mock global fetch for Cashfree order creation
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          order_id: "CF_ORD_TEST_01",
+          order_amount: 6490.0,
+          order_currency: "INR",
+          order_status: "ACTIVE",
+          payment_session_id: "session_real_sandbox_123",
+        }),
+        { status: 200 }
+      )
+    );
+
+    const orderRes = await createOrderRoute(
+      new Request("http://localhost:3000/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-forwarded-for": "10.0.1.2" },
+        body: JSON.stringify(validOrderBody({ paymentGateway: "cashfree" })),
+      })
+    );
+    const { order, trackingToken } = await orderRes.json();
+
+    const cfRes = await cashfreeCreateRoute(
+      new Request("http://localhost:3000/api/payments/cashfree/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderRef: order.orderRef,
+          trackingToken,
+          idempotencyKey: "pay_cf_real_01",
+        }),
+      })
+    );
+    const cfJson = await cfRes.json();
+    expect(cfJson.session.isSimulated).toBe(false);
+    expect(cfJson.session.providerOrderId).toBe("CF_ORD_TEST_01");
+    fetchSpy.mockRestore();
+
+    const webhookBody = JSON.stringify({
+      type: "PAYMENT_SUCCESS_WEBHOOK",
+      data: {
+        order: { order_id: "CF_ORD_TEST_01", order_amount: 6490.0, order_currency: "INR" },
+        payment: {
+          cf_payment_id: "99887766",
+          payment_status: "SUCCESS",
+          payment_amount: 6490.0,
+          payment_currency: "INR",
+        },
+      },
+    });
+    const ts = String(Date.now());
+    const validSig = crypto
+      .createHmac("sha256", process.env.CASHFREE_WEBHOOK_SECRET)
+      .update(`${ts}${webhookBody}`, "utf8")
+      .digest("base64");
+
+    // Invalid signature rejected with 400
+    const badWh = await cashfreeWebhookRoute(
+      new Request("http://localhost:3000/api/webhooks/cashfree", {
+        method: "POST",
+        headers: {
+          "x-webhook-timestamp": ts,
+          "x-webhook-signature": "invalid_signature",
+        },
+        body: webhookBody,
+      })
+    );
+    expect(badWh.status).toBe(400);
+
+    // Valid signature reconciles order
+    const okWh = await cashfreeWebhookRoute(
+      new Request("http://localhost:3000/api/webhooks/cashfree", {
+        method: "POST",
+        headers: {
+          "x-webhook-timestamp": ts,
+          "x-webhook-signature": validSig,
+          "x-idempotency-key": "cf_evt_001",
+        },
+        body: webhookBody,
+      })
+    );
+    expect(okWh.status).toBe(200);
+
+    const repo = getStoreRepository();
+    const updatedOrder = await repo.getOrderByRef(order.orderRef);
+    expect(updatedOrder?.paymentStatus).toBe("paid");
+
+    // Duplicate delivery safely ignored
+    const dupWh = await cashfreeWebhookRoute(
+      new Request("http://localhost:3000/api/webhooks/cashfree", {
+        method: "POST",
+        headers: {
+          "x-webhook-timestamp": ts,
+          "x-webhook-signature": validSig,
+          "x-idempotency-key": "cf_evt_001",
+        },
+        body: webhookBody,
+      })
+    );
+    const dupJson = await dupWh.json();
+    expect(dupJson.duplicate).toBe(true);
+  });
+
+  it("verifies Razorpay webhook signature, rejects amount/currency mismatches, and handles delayed webhook reconciliation", async () => {
+    process.env.RAZORPAY_KEY_ID = "rzp_test_1234567890";
+    process.env.RAZORPAY_KEY_SECRET = "rzp_secret_123456";
+    process.env.RAZORPAY_WEBHOOK_SECRET = "rzp_wh_secret_123456";
+
+    const orderRes = await createOrderRoute(
+      new Request("http://localhost:3000/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-forwarded-for": "10.0.1.3" },
+        body: JSON.stringify(validOrderBody({ paymentGateway: "razorpay" })),
+      })
+    );
+    const { order } = await orderRes.json();
+
+    const repo = getStoreRepository();
+    const stored = await repo.getOrderByRef(order.orderRef);
+    expect(stored).not.toBeNull();
+
+    // Register a Razorpay providerOrderId directly as created
+    await repo.createOrReusePaymentAttempt({
+      orderId: stored!.id,
+      provider: "razorpay",
+      providerOrderId: "order_rzp_test_001",
+      paymentSessionId: null,
+      amountPaise: stored!.grandTotalPaise,
+      idempotencyKey: "pay_rzp_001",
+      rawStatus: "created",
+    });
+
+    // Reject amount mismatch strictly
+    await expect(
+      reconcileOrderPaymentState({
+        order: stored!,
+        provider: "razorpay",
+        providerOrderId: "order_rzp_test_001",
+        providerPaymentId: "pay_tampered",
+        state: "paid",
+        amountPaise: 100, // tampered!
+        currency: "INR",
+        rawStatus: "captured",
+      })
+    ).rejects.toThrow(/AMOUNT_MISMATCH|does not match order total/i);
+
+    // Reject currency mismatch strictly
+    await expect(
+      reconcileOrderPaymentState({
+        order: stored!,
+        provider: "razorpay",
+        providerOrderId: "order_rzp_test_001",
+        providerPaymentId: "pay_usd",
+        state: "paid",
+        amountPaise: stored!.grandTotalPaise,
+        currency: "USD",
+        rawStatus: "captured",
+      })
+    ).rejects.toThrow(/currency/i);
+
+    // Valid Razorpay webhook settles delayed order
+    const rzpBody = JSON.stringify({
+      event: "order.paid",
+      created_at: 1764180000,
+      payload: {
+        order: {
+          entity: {
+            id: "order_rzp_test_001",
+            amount: 649000,
+            currency: "INR",
+            status: "paid",
+          },
+        },
+        payment: {
+          entity: {
+            id: "pay_rzp_valid_001",
+            order_id: "order_rzp_test_001",
+            amount: 649000,
+            currency: "INR",
+            status: "captured",
+          },
+        },
+      },
+    });
+
+    const rzpSig = crypto
+      .createHmac("sha256", process.env.RAZORPAY_WEBHOOK_SECRET)
+      .update(rzpBody, "utf8")
+      .digest("hex");
+
+    const okWh = await razorpayWebhookRoute(
+      new Request("http://localhost:3000/api/webhooks/razorpay", {
+        method: "POST",
+        headers: {
+          "x-razorpay-signature": rzpSig,
+          "x-razorpay-event-id": "evt_rzp_001",
+        },
+        body: rzpBody,
+      })
+    );
+    expect(okWh.status).toBe(200);
+
+    const confirmed = await repo.getOrderByRef(order.orderRef);
+    expect(confirmed?.paymentStatus).toBe("paid");
+    expect(confirmed?.orderStatus).toBe("confirmed");
+
+    // Ensure Cashfree adapter class cleanly instantiates
+    expect(new CashfreePaymentAdapter().provider).toBe("cashfree");
+  });
+});

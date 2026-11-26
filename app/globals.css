@@ -1,26 +1,59 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-porcelain: #faf8f4;
+  --bg-linen: #f3efe7;
+  --bg-sand: #eae3d5;
+  --bg-surface: #ffffff;
+  --ink-charcoal: #1c1b19;
+  --ink-muted: #59554e;
+  --ink-subtle: #787268;
+  --accent-forest: #243b31;
+  --accent-forest-hover: #1a2c24;
+  --accent-moss: #3e5649;
+  --accent-brass: #9a7b4f;
+  --border-hairline: #e2dbd0;
+  --border-strong: #c9bfb0;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg-porcelain);
+  --color-foreground: var(--ink-charcoal);
+  --color-linen: var(--bg-linen);
+  --color-sand: var(--bg-sand);
+  --color-forest: var(--accent-forest);
+  --color-brass: var(--accent-brass);
+  --color-muted: var(--ink-muted);
+  --color-hairline: var(--border-hairline);
+  --font-sans: var(--font-plus-jakarta), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: var(--font-cormorant), Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-porcelain);
+  color: var(--ink-charcoal);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-porcelain);
+  color: var(--ink-charcoal);
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Consistent focus ring for keyboard accessibility */
+:focus-visible {
+  outline: 2px solid var(--accent-forest);
+  outline-offset: 2px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
 }
