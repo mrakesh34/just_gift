@@ -443,3 +443,383 @@ values ('TITAN-NS2606WM09', 'prod_watch_titan_ns2606wm09', 'Mother of Pearl Dial
 on conflict (sku) do update set
   product_id = excluded.product_id,
   variant_label = excluded.variant_label;
+
+insert into public.products (id, slug, name, product_type, category, subcategory, price_paise, compare_at_price_paise, published, featured, created_at)
+values ('prod_bag_lavie_manhattan', 'lavie-signature-manhattan-satchel-handbag-women', 'Lavie Signature Women''s Manhattan Satchel Handbag for Work & Gifting', 'single_product', 'Bags and Backpacks', 'Women''s Structured Satchel', 279900, null, true, false, '2026-11-28T03:00:00Z')
+on conflict (id) do update set
+  slug = excluded.slug,
+  name = excluded.name,
+  product_type = excluded.product_type,
+  category = excluded.category,
+  subcategory = excluded.subcategory,
+  price_paise = excluded.price_paise,
+  compare_at_price_paise = excluded.compare_at_price_paise,
+  published = excluded.published,
+  featured = excluded.featured,
+  updated_at = now();
+
+insert into public.product_inventory (sku, product_id, variant_label, stock_quantity, reserved_quantity, units_sold)
+values ('LAVIE-MANHATTAN-01', 'prod_bag_lavie_manhattan', 'Monogram Edition', 10, 0, 0)
+on conflict (sku) do update set
+  product_id = excluded.product_id,
+  variant_label = excluded.variant_label;
+
+insert into public.products (id, slug, name, product_type, category, subcategory, price_paise, compare_at_price_paise, published, featured, created_at)
+values ('prod_bag_eume_briefcase_15', 'eume-briefcase-laptop-bag-volcanic-black', 'EUME Briefcase 15.6 Inch Padded Office Laptop Bag - Volcanic Black', 'single_product', 'Bags and Backpacks', 'Executive Laptop Briefcase', 479900, null, true, true, '2026-11-28T03:01:00Z')
+on conflict (id) do update set
+  slug = excluded.slug,
+  name = excluded.name,
+  product_type = excluded.product_type,
+  category = excluded.category,
+  subcategory = excluded.subcategory,
+  price_paise = excluded.price_paise,
+  compare_at_price_paise = excluded.compare_at_price_paise,
+  published = excluded.published,
+  featured = excluded.featured,
+  updated_at = now();
+
+insert into public.product_inventory (sku, product_id, variant_label, stock_quantity, reserved_quantity, units_sold)
+values ('EUME-BRIEF-VBLK', 'prod_bag_eume_briefcase_15', 'Volcanic Black / 15.6" Briefcase', 10, 0, 0)
+on conflict (sku) do update set
+  product_id = excluded.product_id,
+  variant_label = excluded.variant_label;
+
+insert into public.products (id, slug, name, product_type, category, subcategory, price_paise, compare_at_price_paise, published, featured, created_at)
+values ('prod_bag_eume_executive_13l', 'eume-executive-13l-laptop-messenger-bag-charcoal', 'EUME Executive 13L Padded Laptop Office Bag - Charcoal Black', 'single_product', 'Bags and Backpacks', 'Executive Laptop Briefcase', 409900, null, true, false, '2026-11-28T03:02:00Z')
+on conflict (id) do update set
+  slug = excluded.slug,
+  name = excluded.name,
+  product_type = excluded.product_type,
+  category = excluded.category,
+  subcategory = excluded.subcategory,
+  price_paise = excluded.price_paise,
+  compare_at_price_paise = excluded.compare_at_price_paise,
+  published = excluded.published,
+  featured = excluded.featured,
+  updated_at = now();
+
+insert into public.product_inventory (sku, product_id, variant_label, stock_quantity, reserved_quantity, units_sold)
+values ('EUME-EXEC-13L-BLK', 'prod_bag_eume_executive_13l', 'Charcoal Black / 13L Executive', 10, 0, 0)
+on conflict (sku) do update set
+  product_id = excluded.product_id,
+  variant_label = excluded.variant_label;
+
+insert into public.products (id, slug, name, product_type, category, subcategory, price_paise, compare_at_price_paise, published, featured, created_at)
+values ('prod_bag_lavie_winslet_quad', 'lavie-signature-winslet-quad-quilted-satchel-women', 'Lavie Signature Women''s Winslet Quad Quilted Satchel Bag', 'single_product', 'Bags and Backpacks', 'Women''s Quilted Satchel', 269900, null, true, false, '2026-11-28T03:03:00Z')
+on conflict (id) do update set
+  slug = excluded.slug,
+  name = excluded.name,
+  product_type = excluded.product_type,
+  category = excluded.category,
+  subcategory = excluded.subcategory,
+  price_paise = excluded.price_paise,
+  compare_at_price_paise = excluded.compare_at_price_paise,
+  published = excluded.published,
+  featured = excluded.featured,
+  updated_at = now();
+
+insert into public.product_inventory (sku, product_id, variant_label, stock_quantity, reserved_quantity, units_sold)
+values ('LAVIE-WINSLET-QUAD', 'prod_bag_lavie_winslet_quad', 'Quilted Edition / Satchel', 10, 0, 0)
+on conflict (sku) do update set
+  product_id = excluded.product_id,
+  variant_label = excluded.variant_label;
+
+insert into public.products (id, slug, name, product_type, category, subcategory, price_paise, compare_at_price_paise, published, featured, created_at)
+values ('prod_bag_hyatt_leather_16l', 'hyatt-genuine-leather-16l-executive-office-bag', 'HYATT Genuine Leather 16L Executive Office Briefcase Bag - Brown', 'single_product', 'Bags and Backpacks', 'Genuine Leather Briefcase', 659900, null, true, true, '2026-11-28T03:04:00Z')
+on conflict (id) do update set
+  slug = excluded.slug,
+  name = excluded.name,
+  product_type = excluded.product_type,
+  category = excluded.category,
+  subcategory = excluded.subcategory,
+  price_paise = excluded.price_paise,
+  compare_at_price_paise = excluded.compare_at_price_paise,
+  published = excluded.published,
+  featured = excluded.featured,
+  updated_at = now();
+
+insert into public.product_inventory (sku, product_id, variant_label, stock_quantity, reserved_quantity, units_sold)
+values ('HYATT-KONAFLAP-BRN', 'prod_bag_hyatt_leather_16l', 'Classic Brown Genuine Leather / 16L', 10, 0, 0)
+on conflict (sku) do update set
+  product_id = excluded.product_id,
+  variant_label = excluded.variant_label;
+
+insert into public.products (id, slug, name, product_type, category, subcategory, price_paise, compare_at_price_paise, published, featured, created_at)
+values ('prod_bag_lavie_luxe_wella', 'lavie-luxe-wella-14-inch-laptop-tote-women', 'Lavie Luxe Women''s Monogram Wella 3-Compartment 14-Inch Laptop Tote Bag', 'single_product', 'Bags and Backpacks', 'Women''s Laptop Tote', 509900, null, true, true, '2026-11-28T03:05:00Z')
+on conflict (id) do update set
+  slug = excluded.slug,
+  name = excluded.name,
+  product_type = excluded.product_type,
+  category = excluded.category,
+  subcategory = excluded.subcategory,
+  price_paise = excluded.price_paise,
+  compare_at_price_paise = excluded.compare_at_price_paise,
+  published = excluded.published,
+  featured = excluded.featured,
+  updated_at = now();
+
+insert into public.product_inventory (sku, product_id, variant_label, stock_quantity, reserved_quantity, units_sold)
+values ('LAVIE-WELLA-TOTE', 'prod_bag_lavie_luxe_wella', 'Monogram Wella / 14" Laptop Tote', 10, 0, 0)
+on conflict (sku) do update set
+  product_id = excluded.product_id,
+  variant_label = excluded.variant_label;
+
+insert into public.products (id, slug, name, product_type, category, subcategory, price_paise, compare_at_price_paise, published, featured, created_at)
+values ('prod_bag_gear_classic4_31l', 'gear-classic-4-31l-faux-leather-laptop-backpack', 'Gear Classic 4 31L Faux Leather Water-Resistant Anti-Theft Laptop Backpack', 'single_product', 'Bags and Backpacks', 'Laptop Backpack', 169900, null, true, false, '2026-11-28T03:06:00Z')
+on conflict (id) do update set
+  slug = excluded.slug,
+  name = excluded.name,
+  product_type = excluded.product_type,
+  category = excluded.category,
+  subcategory = excluded.subcategory,
+  price_paise = excluded.price_paise,
+  compare_at_price_paise = excluded.compare_at_price_paise,
+  published = excluded.published,
+  featured = excluded.featured,
+  updated_at = now();
+
+insert into public.product_inventory (sku, product_id, variant_label, stock_quantity, reserved_quantity, units_sold)
+values ('GEAR-CLASSIC4-31L', 'prod_bag_gear_classic4_31l', 'Black & Brown / 31L Backpack', 10, 0, 0)
+on conflict (sku) do update set
+  product_id = excluded.product_id,
+  variant_label = excluded.variant_label;
+
+insert into public.products (id, slug, name, product_type, category, subcategory, price_paise, compare_at_price_paise, published, featured, created_at)
+values ('prod_bag_rionto_elite_tan', 'rionto-elite-vegan-leather-laptop-office-bag-tan', 'RIONTO Elite Vegan Leather Expandable 15.6-Inch Office Laptop Bag - Tan', 'single_product', 'Bags and Backpacks', 'Messenger & Office Bag', 189900, null, true, false, '2026-11-28T03:07:00Z')
+on conflict (id) do update set
+  slug = excluded.slug,
+  name = excluded.name,
+  product_type = excluded.product_type,
+  category = excluded.category,
+  subcategory = excluded.subcategory,
+  price_paise = excluded.price_paise,
+  compare_at_price_paise = excluded.compare_at_price_paise,
+  published = excluded.published,
+  featured = excluded.featured,
+  updated_at = now();
+
+insert into public.product_inventory (sku, product_id, variant_label, stock_quantity, reserved_quantity, units_sold)
+values ('RIONTO-ELITE-TAN', 'prod_bag_rionto_elite_tan', 'Classic Tan / 15.6" Expandable', 10, 0, 0)
+on conflict (sku) do update set
+  product_id = excluded.product_id,
+  variant_label = excluded.variant_label;
+
+insert into public.products (id, slug, name, product_type, category, subcategory, price_paise, compare_at_price_paise, published, featured, created_at)
+values ('prod_bag_hammonds_black_napa', 'hammonds-flycatcher-genuine-leather-office-bag-black', 'HAMMONDS FLYCATCHER Genuine Leather 15.6-Inch Office Laptop Bag - Black Napa', 'single_product', 'Bags and Backpacks', 'Genuine Leather Briefcase', 669900, null, true, true, '2026-11-28T03:08:00Z')
+on conflict (id) do update set
+  slug = excluded.slug,
+  name = excluded.name,
+  product_type = excluded.product_type,
+  category = excluded.category,
+  subcategory = excluded.subcategory,
+  price_paise = excluded.price_paise,
+  compare_at_price_paise = excluded.compare_at_price_paise,
+  published = excluded.published,
+  featured = excluded.featured,
+  updated_at = now();
+
+insert into public.product_inventory (sku, product_id, variant_label, stock_quantity, reserved_quantity, units_sold)
+values ('HF-LEATHER-BLK-NAPA', 'prod_bag_hammonds_black_napa', 'Black Napa Genuine Leather', 10, 0, 0)
+on conflict (sku) do update set
+  product_id = excluded.product_id,
+  variant_label = excluded.variant_label;
+
+insert into public.products (id, slug, name, product_type, category, subcategory, price_paise, compare_at_price_paise, published, featured, created_at)
+values ('prod_bag_hammonds_brown', 'hammonds-flycatcher-genuine-leather-office-bag-brown', 'HAMMONDS FLYCATCHER Genuine Leather 15.6-Inch Office Laptop Bag - Brown', 'single_product', 'Bags and Backpacks', 'Genuine Leather Briefcase', 449900, null, true, false, '2026-11-28T03:09:00Z')
+on conflict (id) do update set
+  slug = excluded.slug,
+  name = excluded.name,
+  product_type = excluded.product_type,
+  category = excluded.category,
+  subcategory = excluded.subcategory,
+  price_paise = excluded.price_paise,
+  compare_at_price_paise = excluded.compare_at_price_paise,
+  published = excluded.published,
+  featured = excluded.featured,
+  updated_at = now();
+
+insert into public.product_inventory (sku, product_id, variant_label, stock_quantity, reserved_quantity, units_sold)
+values ('HF-LEATHER-BRN', 'prod_bag_hammonds_brown', 'Classic Brown Genuine Leather', 10, 0, 0)
+on conflict (sku) do update set
+  product_id = excluded.product_id,
+  variant_label = excluded.variant_label;
+
+insert into public.products (id, slug, name, product_type, category, subcategory, price_paise, compare_at_price_paise, published, featured, created_at)
+values ('prod_wallet_scarters_trifold_blue', 'scarters-slim-vertical-trifold-rfid-wallet-deep-blue', 'Scarters Slim Vertical Trifold RFID Wallet with 9 Card Slots - Deep Blue', 'single_product', 'Leather Wallets', 'RFID Vertical Trifold Wallet', 299900, null, true, true, '2026-11-28T03:10:00Z')
+on conflict (id) do update set
+  slug = excluded.slug,
+  name = excluded.name,
+  product_type = excluded.product_type,
+  category = excluded.category,
+  subcategory = excluded.subcategory,
+  price_paise = excluded.price_paise,
+  compare_at_price_paise = excluded.compare_at_price_paise,
+  published = excluded.published,
+  featured = excluded.featured,
+  updated_at = now();
+
+insert into public.product_inventory (sku, product_id, variant_label, stock_quantity, reserved_quantity, units_sold)
+values ('SCARTERS-TRIFOLD-DBL', 'prod_wallet_scarters_trifold_blue', 'Deep Blue / 9 Card Slots', 10, 0, 0)
+on conflict (sku) do update set
+  product_id = excluded.product_id,
+  variant_label = excluded.variant_label;
+
+insert into public.products (id, slug, name, product_type, category, subcategory, price_paise, compare_at_price_paise, published, featured, created_at)
+values ('prod_wallet_tommy_burges_coin', 'tommy-hilfiger-burges-leather-coin-wallet-navy-burgundy', 'Tommy Hilfiger Burges Genuine Leather Global Coin Wallet - Navy & Burgundy', 'single_product', 'Leather Wallets', 'Bifold Coin Wallet', 179900, null, true, true, '2026-11-28T03:11:00Z')
+on conflict (id) do update set
+  slug = excluded.slug,
+  name = excluded.name,
+  product_type = excluded.product_type,
+  category = excluded.category,
+  subcategory = excluded.subcategory,
+  price_paise = excluded.price_paise,
+  compare_at_price_paise = excluded.compare_at_price_paise,
+  published = excluded.published,
+  featured = excluded.featured,
+  updated_at = now();
+
+insert into public.product_inventory (sku, product_id, variant_label, stock_quantity, reserved_quantity, units_sold)
+values ('TOMMY-BURGES-COIN', 'prod_wallet_tommy_burges_coin', 'Navy, Burgundy & White / Coin Bifold', 10, 0, 0)
+on conflict (sku) do update set
+  product_id = excluded.product_id,
+  variant_label = excluded.variant_label;
+
+insert into public.products (id, slug, name, product_type, category, subcategory, price_paise, compare_at_price_paise, published, featured, created_at)
+values ('prod_wallet_urban_oliver_black', 'urban-forest-oliver-aniline-black-leather-wallet', 'URBAN FOREST Oliver Aniline Black Leather RFID Wallet for Men', 'single_product', 'Leather Wallets', 'RFID Leather Bifold', 59900, null, true, false, '2026-11-28T03:12:00Z')
+on conflict (id) do update set
+  slug = excluded.slug,
+  name = excluded.name,
+  product_type = excluded.product_type,
+  category = excluded.category,
+  subcategory = excluded.subcategory,
+  price_paise = excluded.price_paise,
+  compare_at_price_paise = excluded.compare_at_price_paise,
+  published = excluded.published,
+  featured = excluded.featured,
+  updated_at = now();
+
+insert into public.product_inventory (sku, product_id, variant_label, stock_quantity, reserved_quantity, units_sold)
+values ('UF-OLIVER-BLK', 'prod_wallet_urban_oliver_black', 'Aniline Black Leather', 10, 0, 0)
+on conflict (sku) do update set
+  product_id = excluded.product_id,
+  variant_label = excluded.variant_label;
+
+insert into public.products (id, slug, name, product_type, category, subcategory, price_paise, compare_at_price_paise, published, featured, created_at)
+values ('prod_wallet_urban_seattle_green', 'urban-forest-seattle-green-sand-leather-wallet', 'URBAN FOREST Seattle Green & Sand Genuine Leather Wallet for Men', 'single_product', 'Leather Wallets', 'Casual Leather Bifold', 59900, null, true, false, '2026-11-28T03:13:00Z')
+on conflict (id) do update set
+  slug = excluded.slug,
+  name = excluded.name,
+  product_type = excluded.product_type,
+  category = excluded.category,
+  subcategory = excluded.subcategory,
+  price_paise = excluded.price_paise,
+  compare_at_price_paise = excluded.compare_at_price_paise,
+  published = excluded.published,
+  featured = excluded.featured,
+  updated_at = now();
+
+insert into public.product_inventory (sku, product_id, variant_label, stock_quantity, reserved_quantity, units_sold)
+values ('UF-SEATTLE-GRN', 'prod_wallet_urban_seattle_green', 'Green & Sand Genuine Leather', 10, 0, 0)
+on conflict (sku) do update set
+  product_id = excluded.product_id,
+  variant_label = excluded.variant_label;
+
+insert into public.products (id, slug, name, product_type, category, subcategory, price_paise, compare_at_price_paise, published, featured, created_at)
+values ('prod_travel_spigen_passport_green', 'spigen-rfid-blocking-passport-travel-wallet-military-green', 'Spigen Vegan Leather RFID Passport Holder & Travel Wallet - Military Green', 'single_product', 'Travel Accessories', 'Passport & Boarding Organizer', 259900, null, true, true, '2026-11-28T03:14:00Z')
+on conflict (id) do update set
+  slug = excluded.slug,
+  name = excluded.name,
+  product_type = excluded.product_type,
+  category = excluded.category,
+  subcategory = excluded.subcategory,
+  price_paise = excluded.price_paise,
+  compare_at_price_paise = excluded.compare_at_price_paise,
+  published = excluded.published,
+  featured = excluded.featured,
+  updated_at = now();
+
+insert into public.product_inventory (sku, product_id, variant_label, stock_quantity, reserved_quantity, units_sold)
+values ('SPIGEN-PASS-MGRN', 'prod_travel_spigen_passport_green', 'Military Green / RFID Travel Folio', 10, 0, 0)
+on conflict (sku) do update set
+  product_id = excluded.product_id,
+  variant_label = excluded.variant_label;
+
+insert into public.products (id, slug, name, product_type, category, subcategory, price_paise, compare_at_price_paise, published, featured, created_at)
+values ('prod_desk_dailyobjects_turf_mat_tan', 'dailyobjects-large-vegan-leather-desk-mat-tan', 'DailyObjects Large Reversible Vegan Leather Desk Mat 85x45cm - Tan', 'single_product', 'Desk Essentials', 'Reversible Desk Mat', 109900, null, true, false, '2026-11-28T03:15:00Z')
+on conflict (id) do update set
+  slug = excluded.slug,
+  name = excluded.name,
+  product_type = excluded.product_type,
+  category = excluded.category,
+  subcategory = excluded.subcategory,
+  price_paise = excluded.price_paise,
+  compare_at_price_paise = excluded.compare_at_price_paise,
+  published = excluded.published,
+  featured = excluded.featured,
+  updated_at = now();
+
+insert into public.product_inventory (sku, product_id, variant_label, stock_quantity, reserved_quantity, units_sold)
+values ('DO-TURF-MAT-TAN', 'prod_desk_dailyobjects_turf_mat_tan', 'Tan / 85 × 45 cm Large Mat', 10, 0, 0)
+on conflict (sku) do update set
+  product_id = excluded.product_id,
+  variant_label = excluded.variant_label;
+
+insert into public.products (id, slug, name, product_type, category, subcategory, price_paise, compare_at_price_paise, published, featured, created_at)
+values ('prod_desk_vcube_5comp_tan', 'vcube-designs-vegan-leather-5-compartment-desk-organizer-tan', 'V-CUBE DESIGNS Vegan Leather 5-Compartment Desk Organizer - Tan', 'single_product', 'Desk Essentials', 'Workspace Caddy & Pen Stand', 269900, null, true, false, '2026-11-28T03:16:00Z')
+on conflict (id) do update set
+  slug = excluded.slug,
+  name = excluded.name,
+  product_type = excluded.product_type,
+  category = excluded.category,
+  subcategory = excluded.subcategory,
+  price_paise = excluded.price_paise,
+  compare_at_price_paise = excluded.compare_at_price_paise,
+  published = excluded.published,
+  featured = excluded.featured,
+  updated_at = now();
+
+insert into public.product_inventory (sku, product_id, variant_label, stock_quantity, reserved_quantity, units_sold)
+values ('VCUBE-ORG5-TAN', 'prod_desk_vcube_5comp_tan', 'Tan Vegan Leather / 5 Compartments', 10, 0, 0)
+on conflict (sku) do update set
+  product_id = excluded.product_id,
+  variant_label = excluded.variant_label;
+
+insert into public.products (id, slug, name, product_type, category, subcategory, price_paise, compare_at_price_paise, published, featured, created_at)
+values ('prod_kit_vcube_executive_set6', 'vcube-designs-executive-vegan-leather-desk-set-of-6-tan', 'V-CUBE DESIGNS Executive Vegan Leather Desk Gift Set of 6 - Tan', 'gift_kit', 'Executive Gift Sets', '6-Piece Executive Desk Suite', 599900, null, true, true, '2026-11-28T03:17:00Z')
+on conflict (id) do update set
+  slug = excluded.slug,
+  name = excluded.name,
+  product_type = excluded.product_type,
+  category = excluded.category,
+  subcategory = excluded.subcategory,
+  price_paise = excluded.price_paise,
+  compare_at_price_paise = excluded.compare_at_price_paise,
+  published = excluded.published,
+  featured = excluded.featured,
+  updated_at = now();
+
+insert into public.product_inventory (sku, product_id, variant_label, stock_quantity, reserved_quantity, units_sold)
+values ('VCUBE-EXEC-SET6-TAN', 'prod_kit_vcube_executive_set6', 'Complete Set of 6 / Warm Tan', 10, 0, 0)
+on conflict (sku) do update set
+  product_id = excluded.product_id,
+  variant_label = excluded.variant_label;
+
+insert into public.products (id, slug, name, product_type, category, subcategory, price_paise, compare_at_price_paise, published, featured, created_at)
+values ('prod_office_dailyobjects_bar_slate', 'dailyobjects-bar-modular-aluminium-desk-organizer-slate', 'DailyObjects Bar Modular Aluminium Desk Organizer Set - Slate', 'single_product', 'Premium Office Accessories', 'Modular Metal Desk Organizer', 479900, null, true, true, '2026-11-28T03:18:00Z')
+on conflict (id) do update set
+  slug = excluded.slug,
+  name = excluded.name,
+  product_type = excluded.product_type,
+  category = excluded.category,
+  subcategory = excluded.subcategory,
+  price_paise = excluded.price_paise,
+  compare_at_price_paise = excluded.compare_at_price_paise,
+  published = excluded.published,
+  featured = excluded.featured,
+  updated_at = now();
+
+insert into public.product_inventory (sku, product_id, variant_label, stock_quantity, reserved_quantity, units_sold)
+values ('DO-BAR-ORG-SLATE', 'prod_office_dailyobjects_bar_slate', 'Slate Aluminium / 4-Piece Bar', 10, 0, 0)
+on conflict (sku) do update set
+  product_id = excluded.product_id,
+  variant_label = excluded.variant_label;

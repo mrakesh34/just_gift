@@ -1540,6 +1540,1258 @@ export const SAMPLE_CATALOGUE: Product[] = [
     createdAt: "2026-11-28T02:58:00Z",
     isSampleCatalogueItem: false,
   },
+  {
+    id: "prod_bag_lavie_manhattan",
+    slug: "lavie-signature-manhattan-satchel-handbag-women",
+    name: "Lavie Signature Women's Manhattan Satchel Handbag for Work & Gifting",
+    shortDescription:
+      "Structured D-shaped Lavie Signature monogram satchel handbag with polished top handles and shoulder strap tailored for office commutes and everyday polish.",
+    fullDescription:
+      "Crafted in a structured D-shaped silhouette with Lavie Signature's signature printed monogram finish, the Manhattan Satchel pairs a refined 500 g lightweight frame with organised compartments suited for workdays and formal occasions.",
+    productType: "single_product",
+    category: "Bags and Backpacks",
+    subcategory: "Women's Structured Satchel",
+    recipient: ["her"],
+    occasions: ["Birthday", "Work Anniversary", "Everyday Carry", "Client Appreciation"],
+    tags: ["lavie signature", "manhattan", "satchel", "handbag", "women", "work bag"],
+    sku: "LAVIE-MANHATTAN-01",
+    sourcePricePaise: 229900, // Amazon listing price ₹2,299 -> +20% (₹2,758.80) -> next *99 = ₹2,799
+    sourceUrl: "https://amzn.in/d/0dkcReci",
+    pricePaise: 279900,
+    images: [
+      {
+        src: "/images/products/lavie-manhattan-satchel-women-1.jpg",
+        alt: "Lavie Signature Manhattan Satchel Women's Handbag front view",
+      },
+      {
+        src: "/images/products/lavie-manhattan-satchel-women-2.jpg",
+        alt: "Lavie Signature Manhattan Satchel angled studio view",
+      },
+      {
+        src: "/images/products/lavie-manhattan-satchel-women-3.jpg",
+        alt: "Lavie Signature Manhattan Satchel interior capacity view",
+      },
+      {
+        src: "/images/products/lavie-manhattan-satchel-women-4.jpg",
+        alt: "Lavie Signature Manhattan Satchel carry presentation view",
+      },
+    ],
+    highlights: [
+      "Monogram Satchel Silhouette: Classic D-shaped structured frame holds shape seamlessly.",
+      "Work-Ready Organization: Dedicated compartments keep everyday work and travel items sorted.",
+      "Lightweight 500 g Carry: Designed for comfortable shoulder or hand-held all-day use.",
+      "Dual Carry Versatility: Includes structured top handles and detachable sling shoulder strap.",
+      "Thoughtful Gift Choice: Ready for corporate milestones, birthdays, and festive gifting.",
+    ],
+    specifications: [
+      { label: "Brand", value: "Lavie Signature" },
+      { label: "Model", value: "Manhattan (HPGH1636135N3)" },
+      { label: "Silhouette", value: "Structured D-Shaped Satchel" },
+      { label: "Pattern", value: "Printed Monogram" },
+      { label: "Weight", value: "500 Grams" },
+      { label: "Occasion", value: "Formal & Work" },
+    ],
+    variants: [
+      {
+        sku: "LAVIE-MANHATTAN-01",
+        label: "Monogram Edition",
+        colorName: "Mocha Monogram",
+        colorHex: "#6D5447",
+        seedStock: 10,
+      },
+    ],
+    published: true,
+    featured: false,
+    createdAt: "2026-11-28T03:00:00Z",
+    isSampleCatalogueItem: false,
+  },
+  {
+    id: "prod_bag_eume_briefcase_15",
+    slug: "eume-briefcase-laptop-bag-volcanic-black",
+    name: "EUME Briefcase 15.6 Inch Padded Office Laptop Bag - Volcanic Black",
+    shortDescription:
+      "Water-resistant EUME briefcase laptop bag crafted from vegan leather and ballistic nylon with a padded 15.6-inch laptop and MacBook compartment.",
+    fullDescription:
+      "Built for streamlined business commutes and flight cabins, the EUME Briefcase in Volcanic Black pairs textured vegan leather panels with durable water-resistant nylon fabric, smooth zipper closures, and a cushioned compartment fitting laptops up to 15.6 inches.",
+    productType: "single_product",
+    category: "Bags and Backpacks",
+    subcategory: "Executive Laptop Briefcase",
+    recipient: ["him", "her", "unisex", "corporate"],
+    occasions: ["Executive Welcome", "Work Anniversary", "Everyday Carry", "Client Appreciation"],
+    tags: ["eume", "briefcase", "laptop bag", "15.6 inch", "vegan leather", "office bag"],
+    sku: "EUME-BRIEF-VBLK",
+    sourcePricePaise: 399900, // Amazon listing price ₹3,999 -> +20% (₹4,798.80) -> next *99 = ₹4,799
+    sourceUrl: "https://amzn.in/d/0170zmbR",
+    pricePaise: 479900,
+    images: [
+      {
+        src: "/images/products/eume-briefcase-laptop-bag-1.jpg",
+        alt: "EUME Briefcase 15.6 Inch Laptop Bag Volcanic Black front view",
+      },
+      {
+        src: "/images/products/eume-briefcase-laptop-bag-2.jpg",
+        alt: "EUME Briefcase Laptop Bag open interior organization view",
+      },
+      {
+        src: "/images/products/eume-briefcase-laptop-bag-3.jpg",
+        alt: "EUME Briefcase Laptop Bag detail craftsmanship view",
+      },
+      {
+        src: "/images/products/eume-briefcase-laptop-bag-4.jpg",
+        alt: "EUME Briefcase Laptop Bag side travel view",
+      },
+    ],
+    highlights: [
+      "Padded 15.6\" Device Sleeve: Shock-cushioned bay keeps laptops and MacBooks protected in transit.",
+      "Vegan Leather & Nylon Hybrid: Contemporary weather-resistant build resists daily scuffs.",
+      "Business & Travel Ready: Clean rectangular structure tailored for boardrooms and commutes.",
+      "Zipper Closure Security: Smooth heavy-duty zippers with organized quick-access pockets.",
+      "Unisex Minimalist Styling: Sleek Volcanic Black finish suits corporate onboarding suites.",
+    ],
+    specifications: [
+      { label: "Brand", value: "EUME" },
+      { label: "Colour", value: "Volcanic Black" },
+      { label: "Laptop Compatibility", value: "Up to 15.6 Inches" },
+      { label: "Materials", value: "Vegan Leather & Water-Resistant Nylon" },
+      { label: "Closure Type", value: "Zipper" },
+      { label: "Recommended Use", value: "Office & Business Travel" },
+    ],
+    variants: [
+      {
+        sku: "EUME-BRIEF-VBLK",
+        label: "Volcanic Black / 15.6\" Briefcase",
+        colorName: "Volcanic Black",
+        colorHex: "#1D1E20",
+        seedStock: 10,
+      },
+    ],
+    published: true,
+    featured: true,
+    createdAt: "2026-11-28T03:01:00Z",
+    isSampleCatalogueItem: false,
+  },
+  {
+    id: "prod_bag_eume_executive_13l",
+    slug: "eume-executive-13l-laptop-messenger-bag-charcoal",
+    name: "EUME Executive 13L Padded Laptop Office Bag - Charcoal Black",
+    shortDescription:
+      "Waterproof EUME 13L executive office messenger bag in vegan leather and nylon featuring padded 15.6-inch laptop storage and shoulder harness.",
+    fullDescription:
+      "Engineered in a clean 13-litre silhouette for daily commuters, the EUME Executive Laptop Bag blends charcoal vegan leather and waterproof nylon with jetted utility pockets, padded 15.6-inch MacBook protection, and an ergonomic shoulder strap.",
+    productType: "single_product",
+    category: "Bags and Backpacks",
+    subcategory: "Executive Laptop Briefcase",
+    recipient: ["him", "her", "unisex", "corporate"],
+    occasions: ["Executive Welcome", "Everyday Carry", "Work Anniversary"],
+    tags: ["eume", "executive", "13l", "laptop bag", "charcoal", "waterproof"],
+    sku: "EUME-EXEC-13L-BLK",
+    sourcePricePaise: 339900, // Amazon listing price ₹3,399 -> +20% (₹4,078.80) -> next *99 = ₹4,099
+    sourceUrl: "https://amzn.in/d/0bbTgVOF",
+    pricePaise: 409900,
+    images: [
+      {
+        src: "/images/products/eume-executive-laptop-bag-1.jpg",
+        alt: "EUME Executive 13L Laptop Bag Charcoal Black front view",
+      },
+      {
+        src: "/images/products/eume-executive-laptop-bag-2.jpg",
+        alt: "EUME Executive Laptop Bag shoulder strap and trim detail",
+      },
+      {
+        src: "/images/products/eume-executive-laptop-bag-3.jpg",
+        alt: "EUME Executive Laptop Bag interior pockets view",
+      },
+      {
+        src: "/images/products/eume-executive-laptop-bag-4.jpg",
+        alt: "EUME Executive Laptop Bag commuter presentation view",
+      },
+    ],
+    highlights: [
+      "13L Slim Commuter Capacity: Holds a 15.6\" laptop, charger, notebook, and daily essentials without bulk.",
+      "Waterproof Vegan Leather & Nylon: Protects sensitive devices during monsoon commutes.",
+      "Comfortable Shoulder Harness: Padded detachable strap distributes weight evenly.",
+      "Organized Jetted Pockets: Dedicated slots keep cords, passes, and accessories accessible.",
+      "Contemporary Business Look: Minimalist Charcoal Black aesthetic fits modern teams.",
+    ],
+    specifications: [
+      { label: "Brand", value: "EUME" },
+      { label: "Capacity", value: "13 Litres" },
+      { label: "Colour", value: "Charcoal Black" },
+      { label: "Laptop Compatibility", value: "Up to 15.6 Inches" },
+      { label: "Weather Protection", value: "Waterproof / Water-Resistant" },
+      { label: "Strap Type", value: "Detachable Shoulder Strap" },
+    ],
+    variants: [
+      {
+        sku: "EUME-EXEC-13L-BLK",
+        label: "Charcoal Black / 13L Executive",
+        colorName: "Charcoal Black",
+        colorHex: "#2B2D30",
+        seedStock: 10,
+      },
+    ],
+    published: true,
+    featured: false,
+    createdAt: "2026-11-28T03:02:00Z",
+    isSampleCatalogueItem: false,
+  },
+  {
+    id: "prod_bag_lavie_winslet_quad",
+    slug: "lavie-signature-winslet-quad-quilted-satchel-women",
+    name: "Lavie Signature Women's Winslet Quad Quilted Satchel Bag",
+    shortDescription:
+      "Quilted Lavie Signature Winslet Quad satchel handbag combining structured architectural lines with stylish everyday work carrying comfort.",
+    fullDescription:
+      "Finished with rich quilted stitching across a balanced everyday carry profile, the Lavie Signature Winslet Quad Satchel elevates office attire and weekend outings alike with durable structure and refined metallic accents.",
+    productType: "single_product",
+    category: "Bags and Backpacks",
+    subcategory: "Women's Quilted Satchel",
+    recipient: ["her"],
+    occasions: ["Birthday", "Diwali & Festive", "Client Appreciation", "Everyday Carry"],
+    tags: ["lavie signature", "winslet", "quilted", "satchel", "handbag", "women"],
+    sku: "LAVIE-WINSLET-QUAD",
+    sourcePricePaise: 219900, // Amazon listing price ₹2,199 -> +20% (₹2,638.80) -> next *99 = ₹2,699
+    sourceUrl: "https://amzn.in/d/063kcf0y",
+    pricePaise: 269900,
+    images: [
+      {
+        src: "/images/products/lavie-winslet-quad-satchel-women-1.jpg",
+        alt: "Lavie Signature Winslet Quad Quilted Satchel front view",
+      },
+      {
+        src: "/images/products/lavie-winslet-quad-satchel-women-2.jpg",
+        alt: "Lavie Signature Winslet Quad Satchel angled quilted view",
+      },
+      {
+        src: "/images/products/lavie-winslet-quad-satchel-women-3.jpg",
+        alt: "Lavie Signature Winslet Quad Satchel interior organization",
+      },
+      {
+        src: "/images/products/lavie-winslet-quad-satchel-women-4.jpg",
+        alt: "Lavie Signature Winslet Quad Satchel back zipper detail",
+      },
+    ],
+    highlights: [
+      "Tactile Quilted Pattern: Classic quad quilting delivers an elevated designer silhouette.",
+      "Structured All-Season Bag: Holds upright posture smoothly on desks and travel counters.",
+      "Multi-Use Everyday Storage: Spacious interior tailored for daily work and personal essentials.",
+      "Versatile Carrying Options: Carry cleanly by curved top handles or crossbody strap.",
+      "Gift-Ready Craft: Ideal choice for birthdays, anniversaries, and festive celebrations.",
+    ],
+    specifications: [
+      { label: "Brand", value: "Lavie Signature" },
+      { label: "Model", value: "Winslet Quad (HSGH3020106N3)" },
+      { label: "Silhouette", value: "Satchel Handbag" },
+      { label: "Pattern", value: "Quilted" },
+      { label: "Weight", value: "800 Grams" },
+    ],
+    variants: [
+      {
+        sku: "LAVIE-WINSLET-QUAD",
+        label: "Quilted Edition / Satchel",
+        colorName: "Espresso Slate",
+        colorHex: "#3C322D",
+        seedStock: 10,
+      },
+    ],
+    published: true,
+    featured: false,
+    createdAt: "2026-11-28T03:03:00Z",
+    isSampleCatalogueItem: false,
+  },
+  {
+    id: "prod_bag_hyatt_leather_16l",
+    slug: "hyatt-genuine-leather-16l-executive-office-bag",
+    name: "HYATT Genuine Leather 16L Executive Office Briefcase Bag - Brown",
+    shortDescription:
+      "Handcrafted Indian genuine leather 16L office briefcase in rich brown with rectangular structured profile and lifetime leather durability.",
+    fullDescription:
+      "Handcrafted in India by HYATT Leather Accessories, the Konaflap 16-litre office briefcase pairs genuine brown leather with spacious document and device storage, backed by a lifetime peel-free leather assurance and 1-year craftsmanship warranty.",
+    productType: "single_product",
+    category: "Bags and Backpacks",
+    subcategory: "Genuine Leather Briefcase",
+    recipient: ["him", "unisex", "corporate"],
+    occasions: ["Executive Welcome", "Milestone Celebration", "Work Anniversary", "Everyday Carry"],
+    tags: ["hyatt", "genuine leather", "office bag", "briefcase", "16l", "brown leather"],
+    sku: "HYATT-KONAFLAP-BRN",
+    sourcePricePaise: 548400, // Amazon listing price ₹5,484 -> +20% (₹6,580.80) -> next *99 = ₹6,599
+    sourceUrl: "https://amzn.in/d/0fHUFbwe",
+    pricePaise: 659900,
+    images: [
+      {
+        src: "/images/products/hyatt-leather-office-bag-16l-1.jpg",
+        alt: "HYATT Genuine Leather 16L Office Briefcase front view",
+      },
+      {
+        src: "/images/products/hyatt-leather-office-bag-16l-2.jpg",
+        alt: "HYATT Leather Office Bag open interior compartment view",
+      },
+      {
+        src: "/images/products/hyatt-leather-office-bag-16l-3.jpg",
+        alt: "HYATT Leather Office Bag side profile and strap",
+      },
+      {
+        src: "/images/products/hyatt-leather-office-bag-16l-4.jpg",
+        alt: "HYATT Leather Office Bag stitched leather detail",
+      },
+    ],
+    highlights: [
+      "100% Genuine Leather: Supple Indian full-grain leather that develops rich patina over years.",
+      "Generous 16L Capacity: Accommodates laptops, legal folders, chargers, and travel gear cleanly.",
+      "Executive Flap Silhouette: Classic rectangular frame suited for senior leadership and travel.",
+      "Crafted in India: Made by seasoned leather artisans with reinforced hardware.",
+      "Lifetime Leather Assurance: Never peels like synthetic faux leather, plus 1-year hardware warranty.",
+    ],
+    specifications: [
+      { label: "Brand", value: "HYATT Leather Accessories" },
+      { label: "Model", value: "KONAFLAP" },
+      { label: "Material", value: "Genuine Leather (Brown)" },
+      { label: "Capacity", value: "16 Litres (30.5 cm height)" },
+      { label: "Country of Origin", value: "India" },
+      { label: "Warranty", value: "Lifetime Leather / 1 Year Manufacturing" },
+    ],
+    variants: [
+      {
+        sku: "HYATT-KONAFLAP-BRN",
+        label: "Classic Brown Genuine Leather / 16L",
+        colorName: "Rich Chestnut",
+        colorHex: "#5C3A28",
+        seedStock: 10,
+      },
+    ],
+    published: true,
+    featured: true,
+    createdAt: "2026-11-28T03:04:00Z",
+    isSampleCatalogueItem: false,
+  },
+  {
+    id: "prod_bag_lavie_luxe_wella",
+    slug: "lavie-luxe-wella-14-inch-laptop-tote-women",
+    name: "Lavie Luxe Women's Monogram Wella 3-Compartment 14-Inch Laptop Tote Bag",
+    shortDescription:
+      "Lavie Luxe Wella monogram tote handbag featuring 3 spacious compartments, cushioned 14-inch laptop sleeve, and refined work-to-evening silhouette.",
+    fullDescription:
+      "Thoughtfully proportioned for modern workdays, the Lavie Luxe Wella Tote organizes laptops up to 14 inches, planners, and daily essentials across three dedicated zip compartments inside an iconic monogram finish.",
+    productType: "single_product",
+    category: "Bags and Backpacks",
+    subcategory: "Women's Laptop Tote",
+    recipient: ["her", "corporate"],
+    occasions: ["Executive Welcome", "Work Anniversary", "Birthday", "Client Appreciation"],
+    tags: ["lavie luxe", "wella", "laptop tote", "14 inch", "women", "monogram"],
+    sku: "LAVIE-WELLA-TOTE",
+    sourcePricePaise: 419900, // Amazon listing price ₹4,199 -> +20% (₹5,038.80) -> next *99 = ₹5,099
+    sourceUrl: "https://amzn.in/d/0iUza8oX",
+    pricePaise: 509900,
+    images: [
+      {
+        src: "/images/products/lavie-luxe-wella-laptop-tote-women-1.jpg",
+        alt: "Lavie Luxe Wella 14-Inch Laptop Tote front view",
+      },
+      {
+        src: "/images/products/lavie-luxe-wella-laptop-tote-women-2.jpg",
+        alt: "Lavie Luxe Wella Tote 3-compartment organization view",
+      },
+      {
+        src: "/images/products/lavie-luxe-wella-laptop-tote-women-3.jpg",
+        alt: "Lavie Luxe Wella Tote stitched handle and hardware detail",
+      },
+      {
+        src: "/images/products/lavie-luxe-wella-laptop-tote-women-4.jpg",
+        alt: "Lavie Luxe Wella Tote carried on shoulder",
+      },
+    ],
+    highlights: [
+      "3 Organized Compartments: Keeps laptops, cosmetics, chargers, and documents separated.",
+      "Fits 14-Inch Laptops: Tailored interior width protects ultrabooks and notebooks smoothly.",
+      "Luxury Monogram Silhouette: Crisp structured rectangular body stands effortlessly.",
+      "Comfortable Twin Shoulder Straps: Ergonomic drop length built for busy daily commutes.",
+      "Refined Corporate Gift: Polished everyday tote suited for leadership onboarding and milestones.",
+    ],
+    specifications: [
+      { label: "Brand", value: "Lavie Luxe" },
+      { label: "Model", value: "WELLA (HTGI3312135M5)" },
+      { label: "Laptop Compatibility", value: "Up to 14 Inches" },
+      { label: "Compartments", value: "3 Main Compartments" },
+      { label: "Pattern", value: "Signature Monogram" },
+      { label: "Weight", value: "900 Grams" },
+    ],
+    variants: [
+      {
+        sku: "LAVIE-WELLA-TOTE",
+        label: "Monogram Wella / 14\" Laptop Tote",
+        colorName: "Espresso Monogram",
+        colorHex: "#4E3C34",
+        seedStock: 10,
+      },
+    ],
+    published: true,
+    featured: true,
+    createdAt: "2026-11-28T03:05:00Z",
+    isSampleCatalogueItem: false,
+  },
+  {
+    id: "prod_bag_gear_classic4_31l",
+    slug: "gear-classic-4-31l-faux-leather-laptop-backpack",
+    name: "Gear Classic 4 31L Faux Leather Water-Resistant Anti-Theft Laptop Backpack",
+    shortDescription:
+      "Gear Classic 4 31L faux leather backpack in Black-Brown with padded 15.6-inch laptop sleeve, airflow back panel, and hidden anti-theft pocket.",
+    fullDescription:
+      "Built for daily commutes, college campuses, and short business trips, the Gear Classic 4 packs 31 litres of intelligent storage inside water-resistant black-and-brown faux leather with ergonomic back cushioning, padded 15.6-inch laptop protection, and heavy-duty zippers.",
+    productType: "single_product",
+    category: "Bags and Backpacks",
+    subcategory: "Laptop Backpack",
+    recipient: ["him", "her", "unisex", "corporate"],
+    occasions: ["Executive Welcome", "Everyday Carry", "Birthday"],
+    tags: ["gear", "backpack", "31l", "anti theft", "laptop backpack", "faux leather"],
+    sku: "GEAR-CLASSIC4-31L",
+    sourcePricePaise: 139900, // Amazon listing price ₹1,399 -> +20% (₹1,678.80) -> next *99 = ₹1,699
+    sourceUrl: "https://amzn.in/d/0adWIoHJ",
+    pricePaise: 169900,
+    images: [
+      {
+        src: "/images/products/gear-classic-4-31l-backpack-1.jpg",
+        alt: "Gear Classic 4 31L Faux Leather Laptop Backpack front view",
+      },
+      {
+        src: "/images/products/gear-classic-4-31l-backpack-2.jpg",
+        alt: "Gear Classic 4 Backpack side compartment and pocket view",
+      },
+      {
+        src: "/images/products/gear-classic-4-31l-backpack-3.jpg",
+        alt: "Gear Classic 4 Backpack padded airflow back panel",
+      },
+      {
+        src: "/images/products/gear-classic-4-31l-backpack-4.jpg",
+        alt: "Gear Classic 4 Backpack lifestyle travel view",
+      },
+    ],
+    highlights: [
+      "31L Spacious Storage: Two large compartments plus 3 utility pockets and hidden anti-theft pocket.",
+      "Padded 15.6\" Laptop & Tab Sleeve: Cushioned divider keeps laptops safe during transit.",
+      "Water-Resistant Faux Leather: Classic Black-Brown colourway handles daily weather with ease.",
+      "Breathable Back Panel: Premium cushioned airflow backing and padded base reduce shoulder strain.",
+      "Bar-Tacked Load Points: Reinforced stitching and heavy-duty zippers for long-term durability.",
+    ],
+    specifications: [
+      { label: "Brand", value: "Gear" },
+      { label: "Capacity", value: "31 Litres (19 Inch)" },
+      { label: "Colour", value: "Black - Brown" },
+      { label: "Material", value: "Water-Resistant Faux Leather" },
+      { label: "Laptop Compatibility", value: "Up to 15.6 Inches" },
+      { label: "Compartments", value: "2 Main + Anti-Theft Pocket" },
+    ],
+    variants: [
+      {
+        sku: "GEAR-CLASSIC4-31L",
+        label: "Black & Brown / 31L Backpack",
+        colorName: "Black & Brown",
+        colorHex: "#3A2D26",
+        seedStock: 10,
+      },
+    ],
+    published: true,
+    featured: false,
+    createdAt: "2026-11-28T03:06:00Z",
+    isSampleCatalogueItem: false,
+  },
+  {
+    id: "prod_bag_rionto_elite_tan",
+    slug: "rionto-elite-vegan-leather-laptop-office-bag-tan",
+    name: "RIONTO Elite Vegan Leather Expandable 15.6-Inch Office Laptop Bag - Tan",
+    shortDescription:
+      "Tan vegan leather RIONTO Elite office messenger bag featuring 3 zippered compartments, expandable bottom, mobile/pen organizer, and 1-year warranty.",
+    fullDescription:
+      "Tailored in classic tan vegan leather, the RIONTO Elite Office Bag expands cleanly when carrying extra files while keeping a 15.6-inch laptop, pens, and accessories organized across three zippered compartments with convertible hand-carry and crossbody straps.",
+    productType: "single_product",
+    category: "Bags and Backpacks",
+    subcategory: "Messenger & Office Bag",
+    recipient: ["him", "her", "unisex", "corporate"],
+    occasions: ["Executive Welcome", "Everyday Carry", "Work Anniversary"],
+    tags: ["rionto", "vegan leather", "tan", "laptop bag", "office bag", "messenger"],
+    sku: "RIONTO-ELITE-TAN",
+    sourcePricePaise: 157900, // Amazon listing price ₹1,579 -> +20% (₹1,894.80) -> next *99 = ₹1,899
+    sourceUrl: "https://amzn.in/d/0bqnddkb",
+    pricePaise: 189900,
+    images: [
+      {
+        src: "/images/products/rionto-elite-vegan-leather-laptop-bag-1.jpg",
+        alt: "RIONTO Elite Vegan Leather Laptop Bag Tan front view",
+      },
+      {
+        src: "/images/products/rionto-elite-vegan-leather-laptop-bag-2.jpg",
+        alt: "RIONTO Elite Laptop Bag expandable bottom and compartment view",
+      },
+      {
+        src: "/images/products/rionto-elite-vegan-leather-laptop-bag-3.jpg",
+        alt: "RIONTO Elite Laptop Bag organizer slots view",
+      },
+      {
+        src: "/images/products/rionto-elite-vegan-leather-laptop-bag-4.jpg",
+        alt: "RIONTO Elite Laptop Bag side profile",
+      },
+    ],
+    highlights: [
+      "Expandable Bottom Gusset: Unzips to add extra depth for documents and travel essentials.",
+      "Fits 15.6\" Laptops Easily: Three zippered sections plus dedicated mobile and pen holders.",
+      "Multi-Carry Versatility: Carry comfortably as a briefcase, shoulder sling, or crossbody messenger.",
+      "Classic Tan Finish: Textured vegan leather complements everyday office attire.",
+      "365-Day Warranty: Backed by 1-year RIONTO quality coverage.",
+    ],
+    specifications: [
+      { label: "Brand", value: "RIONTO" },
+      { label: "Colour", value: "Tan" },
+      { label: "Material", value: "Vegan Leather" },
+      { label: "Laptop Compatibility", value: "Up to 15.6 Inches" },
+      { label: "Compartments", value: "3 Zippered Sections" },
+      { label: "Warranty", value: "365 Days" },
+    ],
+    variants: [
+      {
+        sku: "RIONTO-ELITE-TAN",
+        label: "Classic Tan / 15.6\" Expandable",
+        colorName: "Cognac Tan",
+        colorHex: "#9B623B",
+        seedStock: 10,
+      },
+    ],
+    published: true,
+    featured: false,
+    createdAt: "2026-11-28T03:07:00Z",
+    isSampleCatalogueItem: false,
+  },
+  {
+    id: "prod_bag_hammonds_black_napa",
+    slug: "hammonds-flycatcher-genuine-leather-office-bag-black",
+    name: "HAMMONDS FLYCATCHER Genuine Leather 15.6-Inch Office Laptop Bag - Black Napa",
+    shortDescription:
+      "HAMMONDS FLYCATCHER Black Napa genuine leather briefcase featuring 2 main compartments, padded 15.6-inch laptop pocket, trolley strap, and 1-year warranty.",
+    fullDescription:
+      "Cut from supple black Napa genuine leather (41 × 11 × 30 cm), the HAMMONDS FLYCATCHER Executive Office Bag blends two spacious compartments, padded 15.6-inch laptop protection, organizer pockets, a rear luggage trolley strap, and a removable shoulder strap.",
+    productType: "single_product",
+    category: "Bags and Backpacks",
+    subcategory: "Genuine Leather Briefcase",
+    recipient: ["him", "unisex", "corporate"],
+    occasions: ["Executive Welcome", "Milestone Celebration", "Work Anniversary", "Client Appreciation"],
+    tags: ["hammonds flycatcher", "genuine leather", "black napa", "briefcase", "15.6 inch"],
+    sku: "HF-LEATHER-BLK-NAPA",
+    sourcePricePaise: 554900, // Amazon listing price ₹5,549 -> +20% (₹6,658.80) -> next *99 = ₹6,699
+    sourceUrl: "https://amzn.in/d/04xVqyQ2",
+    pricePaise: 669900,
+    images: [
+      {
+        src: "/images/products/hammonds-flycatcher-leather-briefcase-1.jpg",
+        alt: "HAMMONDS FLYCATCHER Genuine Leather Black Napa Briefcase front view",
+      },
+      {
+        src: "/images/products/hammonds-flycatcher-leather-briefcase-2.jpg",
+        alt: "HAMMONDS FLYCATCHER Black Napa Briefcase open dual compartments",
+      },
+      {
+        src: "/images/products/hammonds-flycatcher-leather-briefcase-3.jpg",
+        alt: "HAMMONDS FLYCATCHER Briefcase trolley strap back view",
+      },
+      {
+        src: "/images/products/hammonds-flycatcher-leather-briefcase-4.jpg",
+        alt: "HAMMONDS FLYCATCHER Briefcase stitched Napa leather closeup",
+      },
+    ],
+    highlights: [
+      "Genuine Napa Leather: Fine-grain black leather offering executive presence and longevity.",
+      "Trolley Pass-Through Strap: Slides smoothly over cabin luggage handles during flights.",
+      "Dual Main Compartments: Padded 15.6\" laptop bay plus dedicated phone, wallet, and pen organizers.",
+      "Expandable & Water-Resistant: Adapts neatly for business trips and daily office commutes.",
+      "1-Year Manufacturer Warranty: Supported with cushioned removable strap and twin leather handles.",
+    ],
+    specifications: [
+      { label: "Brand", value: "HAMMONDS FLYCATCHER" },
+      { label: "Material", value: "Genuine Leather (Black Napa)" },
+      { label: "Dimensions", value: "41 × 11 × 30 cm" },
+      { label: "Laptop Compatibility", value: "Up to 15.6 Inches" },
+      { label: "Compartments", value: "2 Main + Organizer Pockets" },
+      { label: "Warranty", value: "1 Year" },
+    ],
+    variants: [
+      {
+        sku: "HF-LEATHER-BLK-NAPA",
+        label: "Black Napa Genuine Leather",
+        colorName: "Black Napa",
+        colorHex: "#1A1A1C",
+        seedStock: 10,
+      },
+    ],
+    published: true,
+    featured: true,
+    createdAt: "2026-11-28T03:08:00Z",
+    isSampleCatalogueItem: false,
+  },
+  {
+    id: "prod_bag_hammonds_brown",
+    slug: "hammonds-flycatcher-genuine-leather-office-bag-brown",
+    name: "HAMMONDS FLYCATCHER Genuine Leather 15.6-Inch Office Laptop Bag - Brown",
+    shortDescription:
+      "HAMMONDS FLYCATCHER genuine brown leather slim executive laptop bag with padded 15.6-inch bay, front and rear zip pockets, and adjustable shoulder strap.",
+    fullDescription:
+      "Tailored in rich brown genuine leather (40 × 8 × 27 cm), this HAMMONDS FLYCATCHER Executive Messenger Briefcase balances slim commute posture with a padded 15.6-inch laptop compartment, front and back zip pockets, wallet and pen organizers, and a 1-year warranty.",
+    productType: "single_product",
+    category: "Bags and Backpacks",
+    subcategory: "Genuine Leather Briefcase",
+    recipient: ["him", "unisex", "corporate"],
+    occasions: ["Executive Welcome", "Work Anniversary", "Birthday", "Everyday Carry"],
+    tags: ["hammonds flycatcher", "genuine leather", "brown", "office bag", "15.6 inch"],
+    sku: "HF-LEATHER-BRN",
+    sourcePricePaise: 367900, // Amazon listing price ₹3,679 -> +20% (₹4,414.80) -> next *99 = ₹4,499
+    sourceUrl: "https://amzn.in/d/0duH6UdL",
+    pricePaise: 449900,
+    images: [
+      {
+        src: "/images/products/hammonds-flycatcher-leather-laptop-bag-1.jpg",
+        alt: "HAMMONDS FLYCATCHER Genuine Leather Brown Laptop Bag front view",
+      },
+      {
+        src: "/images/products/hammonds-flycatcher-leather-laptop-bag-2.jpg",
+        alt: "HAMMONDS FLYCATCHER Brown Laptop Bag interior layout",
+      },
+      {
+        src: "/images/products/hammonds-flycatcher-leather-laptop-bag-3.jpg",
+        alt: "HAMMONDS FLYCATCHER Brown Laptop Bag back zip pocket",
+      },
+      {
+        src: "/images/products/hammonds-flycatcher-leather-laptop-bag-4.jpg",
+        alt: "HAMMONDS FLYCATCHER Brown Laptop Bag stitched handle detail",
+      },
+    ],
+    highlights: [
+      "Premium Brown Genuine Leather: Timeless executive aesthetic for boardrooms and daily carry.",
+      "Slim 8 cm Profile: 40 × 8 × 27 cm frame offers structured capacity without unnecessary bulk.",
+      "Protected 15.6\" Bay: Padded divider plus front, back, wallet, mobile, and pen pockets.",
+      "Branded Hardware & Sliders: Smooth metallic zippers with padded detachable strap.",
+      "1-Year Manufacturer Warranty: Built for dependable everyday office and travel commutes.",
+    ],
+    specifications: [
+      { label: "Brand", value: "HAMMONDS FLYCATCHER" },
+      { label: "Material", value: "Genuine Leather (Brown)" },
+      { label: "Dimensions", value: "40 × 8 × 27 cm" },
+      { label: "Laptop Compatibility", value: "Up to 15.6 Inches" },
+      { label: "Pockets", value: "Padded Laptop + 3 Exterior/Inner Zip Pockets" },
+      { label: "Warranty", value: "1 Year" },
+    ],
+    variants: [
+      {
+        sku: "HF-LEATHER-BRN",
+        label: "Classic Brown Genuine Leather",
+        colorName: "Chestnut Brown",
+        colorHex: "#69412C",
+        seedStock: 10,
+      },
+    ],
+    published: true,
+    featured: false,
+    createdAt: "2026-11-28T03:09:00Z",
+    isSampleCatalogueItem: false,
+  },
+  {
+    id: "prod_wallet_scarters_trifold_blue",
+    slug: "scarters-slim-vertical-trifold-rfid-wallet-deep-blue",
+    name: "Scarters Slim Vertical Trifold RFID Wallet with 9 Card Slots - Deep Blue",
+    shortDescription:
+      "Scarters slim portrait vegan leather trifold wallet in Deep Blue featuring 9 card slots, quick-thumb front slot, full currency compartment, and magnetic snap closure.",
+    fullDescription:
+      "Engineered in India for front-pocket comfort without sacrificing capacity, the Scarters Slim Vertical Trifold Wallet fits 9 cards, unfolds flat currency notes without folding, locks cleanly with a magnetic closure, and shields contactless cards with integrated RFID blocking.",
+    productType: "single_product",
+    category: "Leather Wallets",
+    subcategory: "RFID Vertical Trifold Wallet",
+    recipient: ["him", "her", "unisex"],
+    occasions: ["Birthday", "Work Anniversary", "Everyday Carry", "Client Appreciation"],
+    tags: ["scarters", "wallet", "trifold", "rfid", "deep blue", "minimalist"],
+    sku: "SCARTERS-TRIFOLD-DBL",
+    sourcePricePaise: 249900, // Amazon listing price ₹2,499 -> +20% (₹2,998.80) -> next *99 = ₹2,999
+    sourceUrl: "https://amzn.in/d/07MaATGI",
+    pricePaise: 299900,
+    images: [
+      {
+        src: "/images/products/scarters-slim-trifold-wallet-men-1.jpg",
+        alt: "Scarters Slim Vertical Trifold Wallet Deep Blue front view",
+      },
+      {
+        src: "/images/products/scarters-slim-trifold-wallet-men-2.jpg",
+        alt: "Scarters Trifold Wallet open card slot layout",
+      },
+      {
+        src: "/images/products/scarters-slim-trifold-wallet-men-3.jpg",
+        alt: "Scarters Trifold Wallet currency compartment view",
+      },
+      {
+        src: "/images/products/scarters-slim-trifold-wallet-men-4.jpg",
+        alt: "Scarters Trifold Wallet slim front pocket profile",
+      },
+    ],
+    highlights: [
+      "9 Card Slots + Quick Thumb Notch: Dedicated slot pushes your primary card out with one swipe.",
+      "Flat Currency Compartment: Stores unfolded notes neatly without pocket bulk.",
+      "Firm Magnetic Closure: Snaps shut effortlessly to keep cards secure in bags or pockets.",
+      "RFID Protection Included: Shields contactless debit, credit, and transit cards from scans.",
+      "82g Slim Portrait Build: Deep Blue vegan leather silhouette ideal for gifting.",
+    ],
+    specifications: [
+      { label: "Brand", value: "Scarters" },
+      { label: "Style", value: "Slim Vertical Tri-Fold" },
+      { label: "Material", value: "Vegan Leather (Deep Blue)" },
+      { label: "Capacity", value: "9 Card Slots + Cash Bay" },
+      { label: "Dimensions", value: "10 × 9 × 2.5 cm" },
+      { label: "Weight", value: "82 Grams" },
+      { label: "Country of Origin", value: "India" },
+    ],
+    variants: [
+      {
+        sku: "SCARTERS-TRIFOLD-DBL",
+        label: "Deep Blue / 9 Card Slots",
+        colorName: "Deep Blue",
+        colorHex: "#1E3250",
+        seedStock: 10,
+      },
+    ],
+    published: true,
+    featured: true,
+    createdAt: "2026-11-28T03:10:00Z",
+    isSampleCatalogueItem: false,
+  },
+  {
+    id: "prod_wallet_tommy_burges_coin",
+    slug: "tommy-hilfiger-burges-leather-coin-wallet-navy-burgundy",
+    name: "Tommy Hilfiger Burges Genuine Leather Global Coin Wallet - Navy & Burgundy",
+    shortDescription:
+      "Tommy Hilfiger solid genuine leather bifold wallet in signature Navy, Burgundy & White palette featuring snap coin pocket, 4 card slots, RFID shield, and twill lining.",
+    fullDescription:
+      "Crafted in India from genuine leather with a polyester twill interior lining, the Tommy Hilfiger Burges Global Coin Wallet pairs the iconic colour-block stripe aesthetic with 2 currency compartments, 2 slip pockets, 4 card slots, RFID protection, and a snap-closure coin pouch.",
+    productType: "single_product",
+    category: "Leather Wallets",
+    subcategory: "Bifold Coin Wallet",
+    recipient: ["him", "unisex"],
+    occasions: ["Birthday", "Diwali & Festive", "Work Anniversary", "Everyday Carry"],
+    tags: ["tommy hilfiger", "burges", "leather wallet", "coin pocket", "rfid", "navy"],
+    sku: "TOMMY-BURGES-COIN",
+    sourcePricePaise: 144900, // Amazon listing price ₹1,449 -> +20% (₹1,738.80) -> next *99 = ₹1,799
+    sourceUrl: "https://amzn.in/d/0eDn52r8",
+    pricePaise: 179900,
+    images: [
+      {
+        src: "/images/products/tommy-hilfiger-burges-coin-wallet-1.jpg",
+        alt: "Tommy Hilfiger Burges Genuine Leather Coin Wallet Navy Burgundy front view",
+      },
+      {
+        src: "/images/products/tommy-hilfiger-burges-coin-wallet-2.jpg",
+        alt: "Tommy Hilfiger Burges Coin Wallet interior compartments view",
+      },
+      {
+        src: "/images/products/tommy-hilfiger-burges-coin-wallet-3.jpg",
+        alt: "Tommy Hilfiger Burges Coin Wallet back leather finish",
+      },
+      {
+        src: "/images/products/tommy-hilfiger-burges-coin-wallet-4.jpg",
+        alt: "Tommy Hilfiger Burges Coin Wallet box packaging",
+      },
+    ],
+    highlights: [
+      "Solid Genuine Leather: Smooth leather exterior built to develop rich patina over daily carry.",
+      "Iconic Colour-Block Trim: Classic Tommy Hilfiger Navy, Burgundy, and White signature accent.",
+      "Snap-Closure Coin Pocket: Organizes loose change alongside 2 note compartments and 4 card slots.",
+      "RFID Shield & Twill Lining: Polyester twill interior with contactless scan protection.",
+      "Compact 65g Pocket Frame: 10.7 × 8.7 × 2 cm size with 6-month manufacturer warranty.",
+    ],
+    specifications: [
+      { label: "Brand", value: "Tommy Hilfiger" },
+      { label: "Collection", value: "Burges" },
+      { label: "Material", value: "Genuine Leather (Polyester Twill Lining)" },
+      { label: "Colour", value: "Navy, Burgundy & White" },
+      { label: "Organization", value: "4 Card Slots, 2 Note Bays, Snap Coin Pocket" },
+      { label: "Dimensions", value: "10.7 × 8.7 × 2 cm (65 g)" },
+      { label: "Country of Origin", value: "India" },
+    ],
+    variants: [
+      {
+        sku: "TOMMY-BURGES-COIN",
+        label: "Navy, Burgundy & White / Coin Bifold",
+        colorName: "Navy & Burgundy",
+        colorHex: "#1F2B47",
+        seedStock: 10,
+      },
+    ],
+    published: true,
+    featured: true,
+    createdAt: "2026-11-28T03:11:00Z",
+    isSampleCatalogueItem: false,
+  },
+  {
+    id: "prod_wallet_urban_oliver_black",
+    slug: "urban-forest-oliver-aniline-black-leather-wallet",
+    name: "URBAN FOREST Oliver Aniline Black Leather RFID Wallet for Men",
+    shortDescription:
+      "URBAN FOREST Oliver genuine leather bifold wallet in Aniline Black with 6 card slots, 2 currency compartments, 3 transparent ID slots, and RFID shield.",
+    fullDescription:
+      "Handcrafted in India from sleek Aniline Black leather, the URBAN FOREST Oliver Bifold packs 6 in-built card slots, 2 note compartments, 3 transparent ID sleeves, and full RFID blocking protection in a versatile gift-ready everyday wallet.",
+    productType: "single_product",
+    category: "Leather Wallets",
+    subcategory: "RFID Leather Bifold",
+    recipient: ["him", "unisex"],
+    occasions: ["Birthday", "Diwali & Festive", "Everyday Carry"],
+    tags: ["urban forest", "oliver", "aniline black", "leather wallet", "rfid"],
+    sku: "UF-OLIVER-BLK",
+    sourcePricePaise: 49800, // Amazon listing price ₹498 -> +20% (₹597.60) -> next *99 = ₹599
+    sourceUrl: "https://amzn.in/d/0bpoyyKg",
+    pricePaise: 59900,
+    images: [
+      {
+        src: "/images/products/urban-forest-oliver-black-wallet-1.jpg",
+        alt: "URBAN FOREST Oliver Aniline Black Leather Wallet front view",
+      },
+      {
+        src: "/images/products/urban-forest-oliver-black-wallet-2.jpg",
+        alt: "URBAN FOREST Oliver Wallet open interior compartments",
+      },
+      {
+        src: "/images/products/urban-forest-oliver-black-wallet-3.jpg",
+        alt: "URBAN FOREST Oliver Wallet gift box view",
+      },
+      {
+        src: "/images/products/urban-forest-oliver-black-wallet-4.jpg",
+        alt: "URBAN FOREST Oliver Wallet stitching closeup",
+      },
+    ],
+    highlights: [
+      "Aniline Black Leather: Smooth contemporary black finish crafted in India.",
+      "11 Organized Sections: 6 card slots, 2 currency compartments, and 3 clear ID sleeves.",
+      "RFID Protected Interior: Guards cards against unauthorized electronic skimming.",
+      "Classic Bi-Fold Profile: Comfortable 130 g hand feel with snap closure.",
+      "Thoughtful Gift Value: Suited for birthdays, Diwali, and casual gifting.",
+    ],
+    specifications: [
+      { label: "Brand", value: "URBAN FOREST" },
+      { label: "Model", value: "Oliver" },
+      { label: "Material", value: "Leather (Aniline Black)" },
+      { label: "Compartments", value: "6 Card Slots, 2 Currency, 3 ID Windows" },
+      { label: "Dimensions", value: "13 × 11 × 2.5 cm (130 g)" },
+      { label: "Country of Origin", value: "India" },
+    ],
+    variants: [
+      {
+        sku: "UF-OLIVER-BLK",
+        label: "Aniline Black Leather",
+        colorName: "Aniline Black",
+        colorHex: "#1C1C1E",
+        seedStock: 10,
+      },
+    ],
+    published: true,
+    featured: false,
+    createdAt: "2026-11-28T03:12:00Z",
+    isSampleCatalogueItem: false,
+  },
+  {
+    id: "prod_wallet_urban_seattle_green",
+    slug: "urban-forest-seattle-green-sand-leather-wallet",
+    name: "URBAN FOREST Seattle Green & Sand Genuine Leather Wallet for Men",
+    shortDescription:
+      "URBAN FOREST Seattle two-tone Green & Sand genuine leather bifold wallet featuring 6 card slots, secret stash bay, zipper pocket, coin pouch, and 2 ID windows.",
+    fullDescription:
+      "Crafted in India from two-tone Green and Sand genuine leather with polyester lining, the URBAN FOREST Seattle Wallet delivers high-utility organization across 6 card slots, 2 note compartments, 1 zipped section, 1 hidden pocket, a coin pocket, and 2 transparent ID windows.",
+    productType: "single_product",
+    category: "Leather Wallets",
+    subcategory: "Casual Leather Bifold",
+    recipient: ["him", "unisex"],
+    occasions: ["Birthday", "Everyday Carry", "Diwali & Festive"],
+    tags: ["urban forest", "seattle", "green sand", "genuine leather", "wallet"],
+    sku: "UF-SEATTLE-GRN",
+    sourcePricePaise: 49900, // Amazon listing price ₹499 -> +20% (₹598.80) -> next *99 = ₹599
+    sourceUrl: "https://amzn.in/d/072n2pju",
+    pricePaise: 59900,
+    images: [
+      {
+        src: "/images/products/urban-forest-seattle-green-wallet-1.jpg",
+        alt: "URBAN FOREST Seattle Green & Sand Leather Wallet front view",
+      },
+      {
+        src: "/images/products/urban-forest-seattle-green-wallet-2.jpg",
+        alt: "URBAN FOREST Seattle Wallet open interior pockets",
+      },
+      {
+        src: "/images/products/urban-forest-seattle-green-wallet-3.jpg",
+        alt: "URBAN FOREST Seattle Wallet two-tone green leather grain",
+      },
+      {
+        src: "/images/products/urban-forest-seattle-green-wallet-4.jpg",
+        alt: "URBAN FOREST Seattle Wallet zippered security pocket",
+      },
+    ],
+    highlights: [
+      "Two-Tone Green & Sand Leather: Genuine leather build weighing just 80 grams.",
+      "High-Capacity Layout: 6 card slots, 2 currency bays, coin pocket, and 2 ID windows.",
+      "Zipper & Secret Compartment: Discreet zippered slot secures spare notes or keys.",
+      "Snap Bifold Construction: Compact pocket form built for daily casual carry.",
+      "Crafted in India: Backed by manufacturer warranty.",
+    ],
+    specifications: [
+      { label: "Brand", value: "URBAN FOREST" },
+      { label: "Collection", value: "Seattle" },
+      { label: "Material", value: "Genuine Leather (Polyester Lining)" },
+      { label: "Colour", value: "Green / Sand" },
+      { label: "Organization", value: "6 Card Slots, 2 Note Bays, Coin & Zip Pockets" },
+      { label: "Weight", value: "80 Grams" },
+      { label: "Country of Origin", value: "India" },
+    ],
+    variants: [
+      {
+        sku: "UF-SEATTLE-GRN",
+        label: "Green & Sand Genuine Leather",
+        colorName: "Forest & Sand",
+        colorHex: "#31493C",
+        seedStock: 10,
+      },
+    ],
+    published: true,
+    featured: false,
+    createdAt: "2026-11-28T03:13:00Z",
+    isSampleCatalogueItem: false,
+  },
+  {
+    id: "prod_travel_spigen_passport_green",
+    slug: "spigen-rfid-blocking-passport-travel-wallet-military-green",
+    name: "Spigen Vegan Leather RFID Passport Holder & Travel Wallet - Military Green",
+    shortDescription:
+      "Spigen Velo vegan leather travel organizer in Military Green with click-down flap lock, RFID shield, boarding pass sleeve, 4 card slots, SIM bays, and SIM pin.",
+    fullDescription:
+      "Purpose-built for international departures, the Spigen Passport Holder combines a Military Green Velo vegan leather exterior and fabric lining with a click-down lock, RFID blocking protection, passport & boarding pass pockets, 4 card slots, 2 SIM card bays with SIM tool, pen loop, and zinc alloy D-ring.",
+    productType: "single_product",
+    category: "Travel Accessories",
+    subcategory: "Passport & Boarding Organizer",
+    recipient: ["him", "her", "unisex", "corporate"],
+    occasions: ["Executive Welcome", "Work Anniversary", "Birthday", "Everyday Carry"],
+    tags: ["spigen", "passport holder", "travel wallet", "rfid", "military green", "sim holder"],
+    sku: "SPIGEN-PASS-MGRN",
+    sourcePricePaise: 209800, // Amazon listing price ₹2,098 -> +20% (₹2,517.60) -> next *99 = ₹2,599
+    sourceUrl: "https://amzn.in/d/0661O5j1",
+    pricePaise: 259900,
+    images: [
+      {
+        src: "/images/products/spigen-rfid-passport-travel-wallet-1.jpg",
+        alt: "Spigen Military Green RFID Passport Holder Travel Wallet front view",
+      },
+      {
+        src: "/images/products/spigen-rfid-passport-travel-wallet-2.jpg",
+        alt: "Spigen Passport Wallet open organizer layout",
+      },
+      {
+        src: "/images/products/spigen-rfid-passport-travel-wallet-3.jpg",
+        alt: "Spigen Passport Wallet SIM storage and pen holder view",
+      },
+      {
+        src: "/images/products/spigen-rfid-passport-travel-wallet-4.jpg",
+        alt: "Spigen Passport Wallet click-down lock & D-ring detail",
+      },
+    ],
+    highlights: [
+      "Complete Flight Organizer: Holds passport, boarding passes, 4 cards, pen, 2 SIMs & SIM pin.",
+      "Click-Down Lock Mechanism: Keeps essential travel documents firmly closed on the move.",
+      "RFID Shielded Interior: Protects biometric passport chips and travel credit cards.",
+      "Zinc Alloy EDC D-Ring: Easily clips to air-tags, carabiners, or carry lanyards.",
+      "Military Green Velo Leather: Sleek tactical-modern travel sleeve ideal for frequent flyers.",
+    ],
+    specifications: [
+      { label: "Brand", value: "Spigen" },
+      { label: "Material", value: "Velo Vegan Leather (Fabric Lined)" },
+      { label: "Colour", value: "Military Green" },
+      { label: "Locking Type", value: "Click-Down Flap Lock + D-Ring" },
+      { label: "Storage", value: "Passport, Boarding Pass, 4 Cards, 2 SIMs + Tool, Pen Loop" },
+      { label: "Security", value: "RFID-Blocking Protection" },
+    ],
+    variants: [
+      {
+        sku: "SPIGEN-PASS-MGRN",
+        label: "Military Green / RFID Travel Folio",
+        colorName: "Military Green",
+        colorHex: "#3F4B3B",
+        seedStock: 10,
+      },
+    ],
+    published: true,
+    featured: true,
+    createdAt: "2026-11-28T03:14:00Z",
+    isSampleCatalogueItem: false,
+  },
+  {
+    id: "prod_desk_dailyobjects_turf_mat_tan",
+    slug: "dailyobjects-large-vegan-leather-desk-mat-tan",
+    name: "DailyObjects Large Reversible Vegan Leather Desk Mat 85x45cm - Tan",
+    shortDescription:
+      "Handcrafted in India, the DailyObjects Turf reversible vegan leather desk mat features an anti-skid 85 x 45 cm splash-proof workspace pad in rich Tan.",
+    fullDescription:
+      "Designed for uncluttered executive desks and work-from-home setups, this reversible 85 × 45 cm Turf Desk Mat from DailyObjects pairs handcrafted splash-proof vegan leather with smooth lag-free mouse tracking and a 1-year warranty.",
+    productType: "single_product",
+    category: "Desk Essentials",
+    subcategory: "Reversible Desk Mat",
+    recipient: ["him", "her", "unisex", "corporate"],
+    occasions: ["Executive Welcome", "Everyday Carry", "Work Anniversary", "Birthday"],
+    tags: ["dailyobjects", "desk mat", "vegan leather", "tan", "mouse pad", "work from home"],
+    sku: "DO-TURF-MAT-TAN",
+    sourcePricePaise: 89900, // Amazon listing price ₹899 -> +20% (₹1,078.80) -> next *99 = ₹1,099
+    sourceUrl: "https://amzn.in/d/008zVyXF",
+    pricePaise: 109900,
+    images: [
+      {
+        src: "/images/products/dailyobjects-vegan-leather-desk-mat-1.jpg",
+        alt: "DailyObjects Large Vegan Leather Desk Mat Tan front view",
+      },
+      {
+        src: "/images/products/dailyobjects-vegan-leather-desk-mat-2.jpg",
+        alt: "DailyObjects Desk Mat workspace keyboard and mouse setup",
+      },
+      {
+        src: "/images/products/dailyobjects-vegan-leather-desk-mat-3.jpg",
+        alt: "DailyObjects Desk Mat reversible tan surface detail",
+      },
+      {
+        src: "/images/products/dailyobjects-vegan-leather-desk-mat-4.jpg",
+        alt: "DailyObjects Desk Mat water-resistant protection view",
+      },
+    ],
+    highlights: [
+      "Generous 85 × 45 cm Footprint: Comfortably frames laptop, keyboard, mouse, and stationery.",
+      "Reversible Tan Vegan Leather: Protects wooden and glass desks from scratches and ring marks.",
+      "Lag-Free Tracking Surface: Smooth matte texture engineered for optical and laser mice.",
+      "Splash-Proof & Wipe-Clean: Resists accidental coffee spills and cleans easily with a cloth.",
+      "100% Handcrafted in India: Backed by a 1-year DailyObjects manufacturer warranty.",
+    ],
+    specifications: [
+      { label: "Brand", value: "DailyObjects" },
+      { label: "Dimensions", value: "85 × 45 cm (0.1 cm slim)" },
+      { label: "Colour", value: "Tan (Reversible)" },
+      { label: "Material", value: "Water-Resistant Vegan Leather" },
+      { label: "Weight", value: "760 Grams" },
+      { label: "Country of Origin", value: "India" },
+      { label: "Warranty", value: "1 Year" },
+    ],
+    variants: [
+      {
+        sku: "DO-TURF-MAT-TAN",
+        label: "Tan / 85 × 45 cm Large Mat",
+        colorName: "Warm Tan",
+        colorHex: "#9E6A42",
+        seedStock: 10,
+      },
+    ],
+    published: true,
+    featured: false,
+    createdAt: "2026-11-28T03:15:00Z",
+    isSampleCatalogueItem: false,
+  },
+  {
+    id: "prod_desk_vcube_5comp_tan",
+    slug: "vcube-designs-vegan-leather-5-compartment-desk-organizer-tan",
+    name: "V-CUBE DESIGNS Vegan Leather 5-Compartment Desk Organizer - Tan",
+    shortDescription:
+      "Handcrafted V-CUBE Tan vegan leather and sturdy MDF desk organizer with 5 sorted compartments for pens, business cards, stationery, and remotes.",
+    fullDescription:
+      "Handcrafted in India by V-CUBE DESIGNS, this compact 26.1 × 19.2 × 11.3 cm organizer wraps an engineered wood core in smooth water-resistant tan vegan leather across 5 tiered compartments built for office desks and corporate gifting.",
+    productType: "single_product",
+    category: "Desk Essentials",
+    subcategory: "Workspace Caddy & Pen Stand",
+    recipient: ["him", "her", "unisex", "corporate"],
+    occasions: ["Executive Welcome", "Work Anniversary", "Diwali & Festive", "Client Appreciation"],
+    tags: ["vcube", "desk organizer", "pen holder", "vegan leather", "tan", "stationery"],
+    sku: "VCUBE-ORG5-TAN",
+    sourcePricePaise: 219800, // Amazon listing price ₹2,198 -> +20% (₹2,637.60) -> next *99 = ₹2,699
+    sourceUrl: "https://amzn.in/d/036FV425",
+    pricePaise: 269900,
+    images: [
+      {
+        src: "/images/products/vcube-leather-5-comp-desk-organizer-1.jpg",
+        alt: "V-CUBE DESIGNS 5-Compartment Vegan Leather Desk Organizer Tan front view",
+      },
+      {
+        src: "/images/products/vcube-leather-5-comp-desk-organizer-2.jpg",
+        alt: "V-CUBE Desk Organizer filled with office stationery",
+      },
+      {
+        src: "/images/products/vcube-leather-5-comp-desk-organizer-3.jpg",
+        alt: "V-CUBE Desk Organizer side compartments detail",
+      },
+      {
+        src: "/images/products/vcube-leather-5-comp-desk-organizer-4.jpg",
+        alt: "V-CUBE Desk Organizer stitched tan leather texture",
+      },
+    ],
+    highlights: [
+      "5 Tiered Storage Compartments: Keeps pens, notepads, scissors, cards, and remotes neatly sorted.",
+      "Solid MDF Core & Vegan Leather: Sturdy weighted structure wrapped in wipe-clean faux leather.",
+      "Compact Desk Footprint: 26.1 × 19.2 × 11.3 cm size fits reception counters and home offices.",
+      "Versatile Multi-Use Caddy: Ideal for office stationery, personal tech, or bedside organization.",
+      "Proudly Made in India: Cruelty-free handcrafted craftsmanship suited for corporate gifting.",
+    ],
+    specifications: [
+      { label: "Brand", value: "V-CUBE DESIGNS" },
+      { label: "Model", value: "VCD-DOL2619-T" },
+      { label: "Compartments", value: "5 Storage Bays" },
+      { label: "Materials", value: "Engineered Wood (MDF Core) & Vegan Leather" },
+      { label: "Dimensions", value: "26.1 × 19.2 × 11.3 cm (800 g)" },
+      { label: "Country of Origin", value: "India" },
+    ],
+    variants: [
+      {
+        sku: "VCUBE-ORG5-TAN",
+        label: "Tan Vegan Leather / 5 Compartments",
+        colorName: "Tan",
+        colorHex: "#A66E46",
+        seedStock: 10,
+      },
+    ],
+    published: true,
+    featured: false,
+    createdAt: "2026-11-28T03:16:00Z",
+    isSampleCatalogueItem: false,
+  },
+  {
+    id: "prod_kit_vcube_executive_set6",
+    slug: "vcube-designs-executive-vegan-leather-desk-set-of-6-tan",
+    name: "V-CUBE DESIGNS Executive Vegan Leather Desk Gift Set of 6 - Tan",
+    shortDescription:
+      "6-piece V-CUBE Executive Desk Set crafted in Tan vegan leather including a 90x45cm desk mat, valet tray, tissue box holder, 4 coasters with stand, pen holder, and phone dock.",
+    fullDescription:
+      "Built as a cohesive full-table transformation kit handcrafted in India, the V-CUBE DESIGNS Executive Set of 6 coordinates a 2.4 mm reversible desk mat (90 × 45 cm), minimalist valet tray, MDF tissue holder, 4 matching coasters with holder, pen stand, and mobile holder in rich Tan vegan leather.",
+    productType: "gift_kit",
+    category: "Executive Gift Sets",
+    subcategory: "6-Piece Executive Desk Suite",
+    recipient: ["him", "her", "unisex", "corporate"],
+    occasions: ["Executive Welcome", "Client Appreciation", "Diwali & Festive", "Milestone Celebration"],
+    tags: ["vcube", "executive set", "gift set", "desk mat", "valet tray", "coaster", "corporate gift"],
+    sku: "VCUBE-EXEC-SET6-TAN",
+    sourcePricePaise: 499900, // Amazon listing price ₹4,999 -> +20% (₹5,998.80) -> next *99 = ₹5,999
+    sourceUrl: "https://amzn.in/d/09b3GXdP",
+    pricePaise: 599900,
+    images: [
+      {
+        src: "/images/products/vcube-executive-desk-set-of-6-1.jpg",
+        alt: "V-CUBE DESIGNS Executive Vegan Leather Set of 6 Desk Suite front view",
+      },
+      {
+        src: "/images/products/vcube-executive-desk-set-of-6-2.jpg",
+        alt: "V-CUBE Executive Set 90x45cm stitched desk mat view",
+      },
+      {
+        src: "/images/products/vcube-executive-desk-set-of-6-3.jpg",
+        alt: "V-CUBE Executive Set valet tray and coaster stand detail",
+      },
+      {
+        src: "/images/products/vcube-executive-desk-set-of-6-4.jpg",
+        alt: "V-CUBE Executive Set complete office table arrangement",
+      },
+    ],
+    highlights: [
+      "Complete 6-Piece Desk Suite: Coordinated Desk Mat, Valet Tray, Tissue Holder, Pen Stand, Mobile Stand & 4 Coasters.",
+      "90 × 45 cm Reversible Desk Mat: Thick 2.4 mm stitched vegan leather pad cushions daily typing.",
+      "Rigid MDF & Faux Leather Build: Weighted organizer bases stay firmly planted on desks.",
+      "Heat & Water Resistant: Easy-to-clean non-slip surfaces crafted for leadership workspaces.",
+      "Turnkey Corporate Gift Set: Ideal for founder desks, new office launches, and festive gifting.",
+    ],
+    specifications: [
+      { label: "Brand", value: "V-CUBE DESIGNS" },
+      { label: "Model", value: "VCD-OHES6E-T" },
+      { label: "Set Contents", value: "6 Coordinated Desk Accessories (Incl. 4 Coasters)" },
+      { label: "Desk Mat Size", value: "90 × 45 cm (2.4 mm thick)" },
+      { label: "Materials", value: "Vegan Leather & Engineered Wood" },
+      { label: "Country of Origin", value: "India" },
+    ],
+    variants: [
+      {
+        sku: "VCUBE-EXEC-SET6-TAN",
+        label: "Complete Set of 6 / Warm Tan",
+        colorName: "Executive Tan",
+        colorHex: "#9F6842",
+        seedStock: 10,
+      },
+    ],
+    kitDetails: {
+      packaging:
+        "Complete 6-piece matched leather suite packaged securely for immediate executive desk setup and gift handover.",
+      includedItems: [
+        { name: "Reversible Stitched Desk Mat", detail: "90 × 45 cm · 2.4 mm vegan leather", quantity: 1 },
+        { name: "Minimalist Valet Tray", detail: "20 × 24 × 2 cm watch & key catchall", quantity: 1 },
+        { name: "Tissue Box Holder", detail: "25.3 × 15 × 7.2 cm MDF & faux leather", quantity: 1 },
+        { name: "Coasters with Matching Holder", detail: "Set of 4 coasters (10.2 cm) + caddy", quantity: 1 },
+        { name: "Executive Pen Stand", detail: "10.8 × 8.4 × 8.4 cm structured holder", quantity: 1 },
+        { name: "Matching Mobile Stand", detail: "Angled desktop phone holder", quantity: 1 },
+      ],
+      personalisationNote: "Complimentary printed gift greeting card can be enclosed at checkout.",
+      giftMessageSupported: true,
+    },
+    published: true,
+    featured: true,
+    createdAt: "2026-11-28T03:17:00Z",
+    isSampleCatalogueItem: false,
+  },
+  {
+    id: "prod_office_dailyobjects_bar_slate",
+    slug: "dailyobjects-bar-modular-aluminium-desk-organizer-slate",
+    name: "DailyObjects Bar Modular Aluminium Desk Organizer Set - Slate",
+    shortDescription:
+      "DailyObjects Bar weighted anodized aluminium desk organizer featuring a 40 cm grooved base rail, detachable wave-pattern pen pod, shallow tray, and phone stand.",
+    fullDescription:
+      "Engineered cleanly to sit between your keyboard and monitor, the DailyObjects Bar Desk Organizer in Slate pairs a 40 cm weighted aluminium base tray with three lock-in modules—a wave-textured pen stand with detachable pod, a shallow utility tray, and an ergonomic phone stand.",
+    productType: "single_product",
+    category: "Premium Office Accessories",
+    subcategory: "Modular Metal Desk Organizer",
+    recipient: ["him", "her", "unisex", "corporate"],
+    occasions: ["Executive Welcome", "Milestone Celebration", "Work Anniversary", "Birthday"],
+    tags: ["dailyobjects", "bar desk organizer", "aluminium", "slate", "phone stand", "pen stand"],
+    sku: "DO-BAR-ORG-SLATE",
+    sourcePricePaise: 399900, // Amazon listing price ₹3,999 -> +20% (₹4,798.80) -> next *99 = ₹4,799
+    sourceUrl: "https://amzn.in/d/0bSYfLTC",
+    pricePaise: 479900,
+    images: [
+      {
+        src: "/images/products/dailyobjects-bar-desk-organizer-1.jpg",
+        alt: "DailyObjects Bar Modular Aluminium Desk Organizer Slate front view",
+      },
+      {
+        src: "/images/products/dailyobjects-bar-desk-organizer-2.jpg",
+        alt: "DailyObjects Bar Desk Organizer monitor desk placement",
+      },
+      {
+        src: "/images/products/dailyobjects-bar-desk-organizer-3.jpg",
+        alt: "DailyObjects Bar modular pen pod and phone stand detail",
+      },
+      {
+        src: "/images/products/dailyobjects-bar-desk-organizer-4.jpg",
+        alt: "DailyObjects Bar wave-pattern tray texture",
+      },
+    ],
+    highlights: [
+      "Weighted Aluminium Base Rail: 40 cm centre groove locks each module neatly in position.",
+      "4 Modular Pieces Included: Slate base tray, wave-finish pen stand, shallow tray & metallic phone stand.",
+      "Fits Keyboard-to-Monitor Gap: Slim 40 × 10 cm footprint maximises desk surface area.",
+      "Ergonomic Metallic Phone Stand: Keeps notifications visible at a comfortable viewing angle.",
+      "Anti-Slip Base Pads: Rubberised underside anchors the 400 g organizer cleanly on glass or wood.",
+    ],
+    specifications: [
+      { label: "Brand", value: "DailyObjects" },
+      { label: "Model", value: "BAR-DESK-COMBO-1" },
+      { label: "Included Modules", value: "Slate Base Tray, Pen Stand, Shallow Tray, Phone Stand" },
+      { label: "Colour", value: "Slate / Quartz Silver" },
+      { label: "Dimensions", value: "40 × 10 × 1.2 cm (400 g)" },
+      { label: "Country of Origin", value: "India" },
+    ],
+    variants: [
+      {
+        sku: "DO-BAR-ORG-SLATE",
+        label: "Slate Aluminium / 4-Piece Bar",
+        colorName: "Slate Grey",
+        colorHex: "#4D535B",
+        seedStock: 10,
+      },
+    ],
+    published: true,
+    featured: true,
+    createdAt: "2026-11-28T03:18:00Z",
+    isSampleCatalogueItem: false,
+  },
 ];
 
 export const PRODUCT_CATEGORIES = [
