@@ -122,40 +122,6 @@ async function sendViaBrevo(params: {
   }
 }
 
-export async function sendOrderPlacedEmail(order: OrderRecord): Promise<{
-  sent: boolean;
-  skippedReason?: string;
-}> {
-  const trackUrl = buildOrderTrackingUrl(order);
-  const body = `
-    <p style="font-size:14px;line-height:1.6;">
-      Dear ${escapeHtml(order.customerName)}, we have reserved your selected items under order reference
-      <strong>${escapeHtml(order.orderRef)}</strong> while online payment verification completes.
-    </p>
-    <table style="width:100%;border-collapse:collapse;margin:16px 0;">
-      ${renderOrderItemsRows(order)}
-    </table>
-    <p style="font-size:14px;text-align:right;margin:12px 0 24px;">
-      <strong>Total: ${escapeHtml(formatInrFromPaise(order.grandTotalPaise))}</strong>
-    </p>
-    <a href="${escapeHtml(trackUrl)}" style="display:inline-block;background:#243b31;color:#faf8f4;text-decoration:none;padding:12px 22px;font-size:13px;letter-spacing:0.06em;text-transform:uppercase;">
-      View Order Status
-    </a>`;
-
-  return sendViaBrevo({
-    toEmail: order.customerEmail,
-    toName: order.customerName,
-    subject: `Order Received — ${order.orderRef} | ${brandConfig.name}`,
-    htmlContent: wrapEmailLayout(
-      "Order Reserved",
-      "Your items are held safely while payment confirmation completes.",
-      body
-    ),
-    orderRef: order.orderRef,
-    kind: "order-placed",
-  });
-}
-
 export async function sendCodOrderConfirmedEmail(order: OrderRecord): Promise<{
   sent: boolean;
   skippedReason?: string;

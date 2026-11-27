@@ -74,6 +74,9 @@ function OrderDetailInner() {
   }
 
   const isCancelled = order.orderStatus === "cancelled";
+  const isFailed =
+    !isCancelled &&
+    (order.orderStatus === "failed" || order.paymentStatus === "failed");
   const expectedDelivery = getExpectedDeliveryRange(order.createdAt);
 
   return (
@@ -116,12 +119,16 @@ function OrderDetailInner() {
           </div>
         )}
 
-        {isCancelled && (
+        {(isCancelled || isFailed) && (
           <div className="mt-6 flex items-start gap-3 border border-[#8B2E2E]/40 bg-[#FDF6F6] p-4 text-sm sm:text-base text-[#8B2E2E]">
             <XCircle className="h-5 w-5 shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold">This order has been cancelled.</p>
-              {order.paymentStatus === "paid" && (
+              <p className="font-semibold">
+                {isFailed
+                  ? "This order failed because the payment was not completed."
+                  : "This order has been cancelled."}
+              </p>
+              {isCancelled && order.paymentStatus === "paid" && (
                 <p className="mt-1">
                   Your online payment is queued for manual refund by our team within 5–7 business days.
                 </p>
@@ -148,17 +155,19 @@ function OrderDetailInner() {
             <p className="mt-1.5 text-[#4A4640] capitalize">
               {isCancelled
                 ? "Cancelled"
-                : order.shipment?.shippingStatus.replace(/_/g, " ") ?? "Awaiting fulfilment"}
+                : isFailed
+                  ? "Failed"
+                  : order.shipment?.shippingStatus.replace(/_/g, " ") ?? "Awaiting fulfilment"}
             </p>
           </div>
 
           <div className="border border-[#C9BFB0] bg-[#FAF8F4] p-4">
             <div className="flex items-center gap-2 font-semibold text-[#1C1B19]">
               <Truck className="h-4 w-4 text-[#243B31]" />
-              <span>{isCancelled ? "Destination" : "Expected Delivery"}</span>
+              <span>{isCancelled || isFailed ? "Destination" : "Expected Delivery"}</span>
             </div>
             <p className="mt-1.5 font-medium text-[#1C1B19]">
-              {isCancelled
+              {isCancelled || isFailed
                 ? `${order.shippingDestination.city}, ${order.shippingDestination.state}`
                 : expectedDelivery.label}
             </p>

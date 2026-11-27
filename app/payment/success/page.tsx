@@ -126,20 +126,25 @@ function PaymentSuccessContent() {
   }
 
   const isCancelled = order.orderStatus === "cancelled";
+  const isFailed =
+    !isCancelled &&
+    (order.orderStatus === "failed" || order.paymentStatus === "failed");
   const isCodConfirmed =
     !isCancelled &&
+    !isFailed &&
     order.paymentMethod === "cod" &&
     order.orderStatus !== "refunded";
   const isPaid = order.paymentStatus === "paid";
-  const isConfirmed = !isCancelled && (isPaid || isCodConfirmed);
+  const isConfirmed = !isCancelled && !isFailed && (isPaid || isCodConfirmed);
   const isPending =
     !isCancelled &&
+    !isFailed &&
     !isCodConfirmed &&
     (order.paymentStatus === "pending" || order.paymentStatus === "unpaid");
 
   const expectedDelivery = getExpectedDeliveryRange(order.createdAt);
 
-  const bannerClass = isCancelled
+  const bannerClass = isCancelled || isFailed
     ? "bg-[#8B2E2E] text-[#FAF8F4]"
     : isConfirmed
       ? "bg-[#243B31] text-[#FAF8F4]"
@@ -152,7 +157,7 @@ function PaymentSuccessContent() {
       {/* High-contrast Status Header Banner */}
       <div className={`px-7 py-8 sm:px-10 sm:py-9 ${bannerClass}`}>
         <div className="flex items-start gap-4">
-          {isCancelled ? (
+          {isCancelled || isFailed ? (
             <XCircle className="h-9 w-9 shrink-0 text-[#FAF8F4] mt-1" />
           ) : isConfirmed ? (
             <CheckCircle2 className="h-9 w-9 shrink-0 text-[#FAF8F4] mt-1" />
@@ -169,26 +174,30 @@ function PaymentSuccessContent() {
             <h1 className="mt-1.5 font-editorial text-3xl sm:text-5xl font-semibold leading-tight text-[#FAF8F4]">
               {isCancelled
                 ? "Order Cancelled"
-                : isCodConfirmed
-                  ? "Thank You — Order Confirmed (COD)"
-                  : isPaid
-                    ? "Thank You — Payment Confirmed"
-                    : isPending
-                      ? "Payment Pending Verification"
-                      : "Payment Not Confirmed"}
+                : isFailed
+                  ? "Order Failed — Payment Unsuccessful"
+                  : isCodConfirmed
+                    ? "Thank You — Order Confirmed (COD)"
+                    : isPaid
+                      ? "Thank You — Payment Confirmed"
+                      : isPending
+                        ? "Payment Pending Verification"
+                        : "Order Not Confirmed"}
             </h1>
             <p className="mt-3 text-base sm:text-lg leading-relaxed text-[#FAF8F4]/95">
               {isCancelled
                 ? isPaid
                   ? "Your order is cancelled. Our team will process your refund manually within 5–7 business days."
-                  : "Your order has been cancelled and reserved inventory has been released."
-                : isCodConfirmed
-                  ? "Your Cash on Delivery order is confirmed and queued for dispatch. Please keep the payable amount ready upon delivery."
-                  : isPaid
-                    ? "Your payment has been verified on our server and your items are allocated for dispatch."
-                    : isPending
-                      ? "Your transaction is awaiting final confirmation from the payment gateway or webhook. Do not create a duplicate order yet."
-                      : "Your payment did not complete. Any reserved inventory has been released."}
+                  : "Your order has been cancelled."
+                : isFailed
+                  ? "Your payment did not succeed, so this order failed and was not confirmed. No amount was captured."
+                  : isCodConfirmed
+                    ? "Your Cash on Delivery order is confirmed and queued for dispatch. Please keep the payable amount ready upon delivery."
+                    : isPaid
+                      ? "Your payment has been verified on our server and your order is confirmed for dispatch."
+                      : isPending
+                        ? "Your transaction is awaiting final confirmation from the payment gateway or webhook. Do not create a duplicate order yet."
+                        : "Your payment did not complete and this order was not confirmed."}
             </p>
           </div>
         </div>
@@ -203,7 +212,7 @@ function PaymentSuccessContent() {
         )}
 
         {/* Expected Delivery Banner */}
-        {!isCancelled && (
+        {!isCancelled && !isFailed && (
           <div className="flex items-start gap-3.5 border border-[#C9BFB0] bg-[#F3EFE7] p-5">
             <Truck className="h-6 w-6 shrink-0 text-[#243B31] mt-0.5" />
             <div>

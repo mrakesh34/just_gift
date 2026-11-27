@@ -5,6 +5,7 @@ export type OrderStatus =
   | "dispatched"
   | "delivered"
   | "cancelled"
+  | "failed"
   | "refunded";
 
 export type PaymentStatus =

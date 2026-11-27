@@ -823,3 +823,123 @@ values ('DO-BAR-ORG-SLATE', 'prod_office_dailyobjects_bar_slate', 'Slate Alumini
 on conflict (sku) do update set
   product_id = excluded.product_id,
   variant_label = excluded.variant_label;
+
+insert into public.products (id, slug, name, product_type, category, subcategory, price_paise, compare_at_price_paise, published, featured, created_at)
+values ('prod_stat_sheaffer_300_9314_set', 'sheaffer-300-9314-ballpoint-pen-card-holder-set', 'Sheaffer Gift 300 Glossy Black Ballpoint Pen & Card Holder Set - 9314', 'gift_kit', 'Stationery', 'Executive Pen Gift Sets', 309900, null, true, true, '2026-11-28T03:43:00Z')
+on conflict (id) do update set
+  slug = excluded.slug,
+  name = excluded.name,
+  product_type = excluded.product_type,
+  category = excluded.category,
+  subcategory = excluded.subcategory,
+  price_paise = excluded.price_paise,
+  compare_at_price_paise = excluded.compare_at_price_paise,
+  published = excluded.published,
+  featured = excluded.featured,
+  updated_at = now();
+
+insert into public.product_inventory (sku, product_id, variant_label, stock_quantity, reserved_quantity, units_sold)
+values ('SHEAFFER-9314-SET', 'prod_stat_sheaffer_300_9314_set', 'Glossy Black & Chrome / Pen + Card Case', 10, 0, 0)
+on conflict (sku) do update set
+  product_id = excluded.product_id,
+  variant_label = excluded.variant_label;
+
+insert into public.products (id, slug, name, product_type, category, subcategory, price_paise, compare_at_price_paise, published, featured, created_at)
+values ('prod_stat_sheaffer_9306_set', 'sheaffer-9306-contemporary-silver-pen-card-holder-set', 'Sheaffer 9306 Brushed Silver Ballpoint Pen & Card Holder Set', 'gift_kit', 'Stationery', 'Executive Pen Gift Sets', 249900, null, true, false, '2026-11-28T03:43:30Z')
+on conflict (id) do update set
+  slug = excluded.slug,
+  name = excluded.name,
+  product_type = excluded.product_type,
+  category = excluded.category,
+  subcategory = excluded.subcategory,
+  price_paise = excluded.price_paise,
+  compare_at_price_paise = excluded.compare_at_price_paise,
+  published = excluded.published,
+  featured = excluded.featured,
+  updated_at = now();
+
+insert into public.product_inventory (sku, product_id, variant_label, stock_quantity, reserved_quantity, units_sold)
+values ('SHEAFFER-9306-SET', 'prod_stat_sheaffer_9306_set', 'Contemporary Silver / Pen + Card Holder', 10, 0, 0)
+on conflict (sku) do update set
+  product_id = excluded.product_id,
+  variant_label = excluded.variant_label;
+
+insert into public.products (id, slug, name, product_type, category, subcategory, price_paise, compare_at_price_paise, published, featured, created_at)
+values ('prod_stat_sheaffer_100_9317_set', 'sheaffer-100-9317-ballpoint-pen-card-holder-set', 'Sheaffer 100 Glossy Black Ballpoint Pen & Card Holder Set - 9317', 'gift_kit', 'Stationery', 'Executive Pen Gift Sets', 229900, null, true, false, '2026-11-28T03:44:00Z')
+on conflict (id) do update set
+  slug = excluded.slug,
+  name = excluded.name,
+  product_type = excluded.product_type,
+  category = excluded.category,
+  subcategory = excluded.subcategory,
+  price_paise = excluded.price_paise,
+  compare_at_price_paise = excluded.compare_at_price_paise,
+  published = excluded.published,
+  featured = excluded.featured,
+  updated_at = now();
+
+insert into public.product_inventory (sku, product_id, variant_label, stock_quantity, reserved_quantity, units_sold)
+values ('SHEAFFER-9317-SET', 'prod_stat_sheaffer_100_9317_set', 'Glossy Black & Chrome / 20-Card Holder Set', 10, 0, 0)
+on conflict (sku) do update set
+  product_id = excluded.product_id,
+  variant_label = excluded.variant_label;
+
+insert into public.products (id, slug, name, product_type, category, subcategory, price_paise, compare_at_price_paise, published, featured, created_at)
+values ('prod_stat_sheaffer_300_9312_set', 'sheaffer-300-9312-glossy-black-chrome-pen-card-holder-set', 'Sheaffer Gift 300 Full Glossy Black Pen & Card Holder Set - 9312', 'gift_kit', 'Stationery', 'Executive Pen Gift Sets', 369900, null, true, true, '2026-11-28T03:44:30Z')
+on conflict (id) do update set
+  slug = excluded.slug,
+  name = excluded.name,
+  product_type = excluded.product_type,
+  category = excluded.category,
+  subcategory = excluded.subcategory,
+  price_paise = excluded.price_paise,
+  compare_at_price_paise = excluded.compare_at_price_paise,
+  published = excluded.published,
+  featured = excluded.featured,
+  updated_at = now();
+
+insert into public.product_inventory (sku, product_id, variant_label, stock_quantity, reserved_quantity, units_sold)
+values ('SHEAFFER-9312-SET', 'prod_stat_sheaffer_300_9312_set', 'Full Glossy Black & Chrome / 9312 Box', 10, 0, 0)
+on conflict (sku) do update set
+  product_id = excluded.product_id,
+  variant_label = excluded.variant_label;
+
+insert into public.products (id, slug, name, product_type, category, subcategory, price_paise, compare_at_price_paise, published, featured, created_at)
+values ('prod_stat_reduck_nk002_pen', 'reduck-vintage-burgundy-gold-ballpoint-pen-gift-box', 'REDUCK Classic Burgundy & Gold Metal Ballpoint Pen Gift Box', 'single_product', 'Stationery', 'Signature Metal Pens', 39900, null, true, false, '2026-11-28T03:45:00Z')
+on conflict (id) do update set
+  slug = excluded.slug,
+  name = excluded.name,
+  product_type = excluded.product_type,
+  category = excluded.category,
+  subcategory = excluded.subcategory,
+  price_paise = excluded.price_paise,
+  compare_at_price_paise = excluded.compare_at_price_paise,
+  published = excluded.published,
+  featured = excluded.featured,
+  updated_at = now();
+
+insert into public.product_inventory (sku, product_id, variant_label, stock_quantity, reserved_quantity, units_sold)
+values ('REDUCK-NK002-PEN', 'prod_stat_reduck_nk002_pen', 'Burgundy & Gold / +2 Extra Refills', 15, 0, 0)
+on conflict (sku) do update set
+  product_id = excluded.product_id,
+  variant_label = excluded.variant_label;
+
+insert into public.products (id, slug, name, product_type, category, subcategory, price_paise, compare_at_price_paise, published, featured, created_at)
+values ('prod_stat_sheaffer_100_9338_pen', 'sheaffer-gift-100-9338-glossy-black-chrome-ballpoint-pen', 'Sheaffer Gift 100 Glossy Black Ballpoint Pen Chrome Trim - 9338', 'single_product', 'Stationery', 'Signature Metal Pens', 289900, null, true, true, '2026-11-28T03:45:30Z')
+on conflict (id) do update set
+  slug = excluded.slug,
+  name = excluded.name,
+  product_type = excluded.product_type,
+  category = excluded.category,
+  subcategory = excluded.subcategory,
+  price_paise = excluded.price_paise,
+  compare_at_price_paise = excluded.compare_at_price_paise,
+  published = excluded.published,
+  featured = excluded.featured,
+  updated_at = now();
+
+insert into public.product_inventory (sku, product_id, variant_label, stock_quantity, reserved_quantity, units_sold)
+values ('SHEAFFER-9338-PEN', 'prod_stat_sheaffer_100_9338_pen', 'Glossy Black & Chrome / 9338 Gift Box', 10, 0, 0)
+on conflict (sku) do update set
+  product_id = excluded.product_id,
+  variant_label = excluded.variant_label;

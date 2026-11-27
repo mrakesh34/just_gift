@@ -9,9 +9,9 @@ export const COLLECTIONS: CollectionDefinition[] = [
       "Multi-piece presentation boxes crafted for leadership transitions, board appointments, and thoughtful personal milestones.",
     editorialIntro:
       "Every curated kit arrives inside a rigid matte-olive presentation box with custom foam-free moulded paper inserts and an optional hand-lettered linen card.",
-    image: "/images/collections/executive-gifting.png",
+    image: "/images/products/vcube-executive-desk-set-of-6-1.jpg",
     imageAlt:
-      "Rigid forest-olive executive gift box presenting a leather journal, brass pen, and walnut valet tray",
+      "V-CUBE DESIGNS 6-piece executive tan vegan leather desk gift set arranged on a walnut desk",
     filter: {
       productType: "gift_kit",
     },
@@ -24,9 +24,9 @@ export const COLLECTIONS: CollectionDefinition[] = [
       "Architectural watches, full-grain bifold wallets, travel watch rolls, and brass instruments designed to age with quiet character.",
     editorialIntro:
       "Objects selected for daily utility across boardrooms, flights, and private studies—free of loud logos and fleeting gimmicks.",
-    image: "/images/collections/gifts-for-him.png",
+    image: "/images/products/tommy-hilfiger-skeletal-dial-leather-b0f1mvj9sp-1.jpg",
     imageAlt:
-      "Curated flatlay of a chronograph wristwatch, espresso leather bifold wallet, and brass pen on linen",
+      "Tommy Hilfiger rose gold skeletal dial watch with textured brown leather strap",
     filter: {
       recipient: "him",
     },
@@ -39,9 +39,9 @@ export const COLLECTIONS: CollectionDefinition[] = [
       "Slim dress timepieces, archival stationery, structured totes, and warm desk accents tailored for women who lead with clarity.",
     editorialIntro:
       "Balanced proportions, supple pebbled hides, and muted neutral palettes designed to elevate daily work and travel rituals.",
-    image: "/images/collections/gifts-for-her.png",
+    image: "/images/products/lavie-luxe-wella-laptop-tote-women-1.jpg",
     imageAlt:
-      "Minimalist dress watch with ivory dial beside a cognac leather cardholder and linen archival journal",
+      "Lavie Luxe structured monogrammed work tote handbag for women",
     filter: {
       recipient: "her",
     },
@@ -54,9 +54,9 @@ export const COLLECTIONS: CollectionDefinition[] = [
       "Cohesive employee welcome kits, leadership milestone hampers, and client appreciation sets scalable for Indian teams.",
     editorialIntro:
       "Whether welcoming a founding hire in Bengaluru or sending festive gratitude across 200 partner offices, our corporate edits prioritise durable daily utility over disposable swag.",
-    image: "/images/collections/corporate-gifting.png",
+    image: "/images/categories/corporate-gifts.jpg",
     imageAlt:
-      "Neatly aligned corporate welcome gift boxes with woven ribbon and understated desk essentials",
+      "Neatly aligned corporate welcome gift boxes with woven linen bands",
     filter: {
       recipient: "corporate",
     },
@@ -69,9 +69,9 @@ export const COLLECTIONS: CollectionDefinition[] = [
       "Individual collector-worthy objects—timepieces, full-grain wallets, walnut desk trays, and solid brass stationery.",
     editorialIntro:
       "Purchase any piece individually for personal use or pair items together with our signature gift box sleeve at checkout.",
-    image: "/images/collections/premium-accessories.png",
+    image: "/images/products/dailyobjects-bar-desk-organizer-1.jpg",
     imageAlt:
-      "Studio arrangement of brass desk accessories, leather padfolio, and fine timepiece on warm travertine",
+      "DailyObjects Bar Modular Aluminium Desk Organizer Set in Slate",
     filter: {
       categories: [
         "Watches",
@@ -91,9 +91,9 @@ export const COLLECTIONS: CollectionDefinition[] = [
       "Weekender duffels, structured laptop backpacks, passport folios, and watch rolls built for domestic and international departures.",
     editorialIntro:
       "Cabin-proportioned silhouettes with discreet padded compartments, solid brass zips, and weather-resistant full-grain trims.",
-    image: "/images/collections/travel-essentials.png",
+    image: "/images/products/spigen-rfid-passport-travel-wallet-1.jpg",
     imageAlt:
-      "Cognac leather weekender bag, passport wallet, and travel watch roll staged on warm sand surface",
+      "Spigen military green vegan leather RFID passport holder and travel wallet",
     filter: {
       categories: ["Bags and Backpacks", "Travel Accessories"],
     },

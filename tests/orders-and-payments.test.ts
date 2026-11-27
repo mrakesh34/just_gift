@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as createOrderRoute } from "@/app/api/orders/route";
 import { POST as cashfreeCreateRoute } from "@/app/api/payments/cashfree/create/route";
+import { POST as paymentFailRoute } from "@/app/api/payments/fail/route";
 import { POST as onlineCreateRoute } from "@/app/api/payments/online/create/route";
 import { POST as cashfreeWebhookRoute } from "@/app/api/webhooks/cashfree/route";
 import { POST as razorpayWebhookRoute } from "@/app/api/webhooks/razorpay/route";
@@ -102,16 +103,99 @@ describe("Orders, inventory concurrency, and security rules", () => {
     expect(res.status).toBe(400);
   });
 
-  it("prevents overselling under simultaneous checkout attempts and releases expired holds", async () => {
+  it("does not reserve stock or send reminder emails for unpaid online orders, and fails the order when payment fails", async () => {
+    setLocalSandboxSkuStock("TITAN-NT1802NL02", 3);
+    process.env.BREVO_API_KEY = "xkeysib-test-brevo-key";
+    process.env.EMAIL_FROM = "Krishiv Enterprise <djdahibara@gmail.com>";
+
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(new Response(JSON.stringify({ messageId: "<msg-paid>" }), { status: 201 }));
+
+    const orderRes = await createOrderRoute(
+      new Request("http://localhost:3000/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-forwarded-for": "10.0.0.3" },
+        body: JSON.stringify(
+          validOrderBody({
+            items: [
+              {
+                productId: "prod_watch_titan_nt1802nl02",
+                sku: "TITAN-NT1802NL02",
+                quantity: 2,
+              },
+            ],
+          })
+        ),
+      })
+    );
+    expect(orderRes.status).toBe(201);
+    const { order, trackingToken } = await orderRes.json();
+
+    // No payment reminder / reservation email sent on online order initiation
+    expect(fetchSpy).not.toHaveBeenCalled();
+
+    // Inventory is NOT reserved before payment completes
+    const repo = getStoreRepository();
+    let inv = await repo.getInventorySnapshot(["TITAN-NT1802NL02"]);
+    expect(inv["TITAN-NT1802NL02"].reservedQuantity).toBe(0);
+    expect(inv["TITAN-NT1802NL02"].available).toBe(3);
+
+    // Initiate gateway session then mark payment failed
+    const payRes = await onlineCreateRoute(
+      new Request("http://localhost:3000/api/payments/online/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderRef: order.orderRef,
+          trackingToken,
+          idempotencyKey: "pay_fail_test_01",
+        }),
+      })
+    );
+    const payJson = await payRes.json();
+    expect(payRes.status).toBe(200);
+
+    const failRes = await paymentFailRoute(
+      new Request("http://localhost:3000/api/payments/fail", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderRef: order.orderRef,
+          trackingToken,
+          provider: payJson.session.provider,
+          providerOrderId: payJson.session.providerOrderId,
+          status: "failed",
+          reason: "Card declined",
+        }),
+      })
+    );
+    const failJson = await failRes.json();
+    expect(failRes.status).toBe(200);
+    expect(failJson.status).toBe("failed");
+    expect(failJson.order.orderStatus).toBe("failed");
+    expect(failJson.order.paymentStatus).toBe("failed");
+    expect(failJson.order.canCancel).toBe(false);
+
+    // Stock remains untouched and no reminder/confirmation email was sent on failure
+    inv = await repo.getInventorySnapshot(["TITAN-NT1802NL02"]);
+    expect(inv["TITAN-NT1802NL02"].stockQuantity).toBe(3);
+    expect(inv["TITAN-NT1802NL02"].available).toBe(3);
+    expect(fetchSpy).not.toHaveBeenCalled();
+    fetchSpy.mockRestore();
+  });
+
+  it("prevents overselling under simultaneous COD checkout attempts", async () => {
     setLocalSandboxSkuStock("TITAN-NT1802NL02", 3);
 
-    const makeReq = (qty: number, ip: string) =>
+    const makeCodReq = (qty: number, ip: string) =>
       createOrderRoute(
         new Request("http://localhost:3000/api/orders", {
           method: "POST",
           headers: { "Content-Type": "application/json", "x-forwarded-for": ip },
           body: JSON.stringify(
             validOrderBody({
+              paymentMethod: "cod",
               items: [
                 {
                   productId: "prod_watch_titan_nt1802nl02",
@@ -124,18 +208,13 @@ describe("Orders, inventory concurrency, and security rules", () => {
         })
       );
 
-    const [res1, res2] = await Promise.all([makeReq(2, "10.0.0.3"), makeReq(2, "10.0.0.4")]);
+    const [res1, res2] = await Promise.all([makeCodReq(2, "10.0.0.4"), makeCodReq(2, "10.0.0.6")]);
     const statuses = [res1.status, res2.status].sort();
     expect(statuses).toEqual([201, 409]);
 
     const repo = getStoreRepository();
-    let inv = await repo.getInventorySnapshot(["TITAN-NT1802NL02"]);
+    const inv = await repo.getInventorySnapshot(["TITAN-NT1802NL02"]);
     expect(inv["TITAN-NT1802NL02"].available).toBe(1);
-
-    // Expire reservations and confirm available stock returns to 3
-    expireLocalSandboxReservationsNow();
-    inv = await repo.getInventorySnapshot(["TITAN-NT1802NL02"]);
-    expect(inv["TITAN-NT1802NL02"].available).toBe(3);
   });
 
   it("deduplicates duplicate order requests using idempotencyKey", async () => {

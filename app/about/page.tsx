@@ -31,13 +31,13 @@ export default function AboutPage() {
       <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
           <div className="lg:col-span-6">
-            <div className="relative aspect-[4/3] w-full overflow-hidden border border-[#E2DBD0] bg-[#F3EFE7]">
+            <div className="relative aspect-[4/3] w-full overflow-hidden border border-[#E2DBD0] bg-[#FFFFFF]">
               <Image
-                src="/images/brand/story-atelier.png"
-                alt="Leather swatches, solid brass instruments, and archival stationery samples"
+                src="/images/products/dailyobjects-vegan-leather-desk-mat-1.jpg"
+                alt="Reversible tan vegan leather desk mat styled with minimalist laptop and stationery"
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover"
+                className="object-contain p-4"
               />
             </div>
           </div>

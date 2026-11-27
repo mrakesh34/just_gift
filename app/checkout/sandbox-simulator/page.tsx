@@ -79,7 +79,7 @@ function SandboxSimulatorInner() {
         Simulated Online Checkout
       </h1>
       <p className="mt-2 text-sm leading-relaxed text-[#59554E]">
-        Online payment gateway credentials are not configured in this sandbox environment. Select an outcome below to exercise the real server-side order reconciliation, stock reservation, and tracking pipeline.
+        Online payment gateway credentials are not configured in this sandbox environment. Select an outcome below to exercise the real server-side order confirmation, payment verification, and tracking pipeline.
       </p>
 
       <div className="mt-5 border border-[#E2DBD0] bg-[#FAF8F4] p-4 text-xs font-mono space-y-1 text-[#59554E]">
@@ -122,7 +122,7 @@ function SandboxSimulatorInner() {
           className="flex items-center justify-center gap-2 border border-[#8B2E2E]/50 bg-[#FDF6F6] px-4 py-3.5 text-xs font-medium uppercase tracking-[0.14em] text-[#8B2E2E] hover:bg-[#FAEAEA] disabled:opacity-50"
         >
           <XCircle className="h-4 w-4" />
-          {submitting === "failed" ? "Releasing..." : "Simulate Failure"}
+          {submitting === "failed" ? "Updating..." : "Simulate Failure"}
         </button>
 
         <button
@@ -131,7 +131,7 @@ function SandboxSimulatorInner() {
           onClick={() => triggerOutcome("cancelled")}
           className="flex items-center justify-center gap-2 border border-[#C9BFB0] bg-transparent px-4 py-3.5 text-xs font-medium uppercase tracking-[0.14em] text-[#59554E] hover:text-[#1C1B19] disabled:opacity-50"
         >
-          Cancel &amp; Release Stock
+          Simulate Cancel
         </button>
       </div>
     </div>

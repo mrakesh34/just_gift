@@ -267,12 +267,51 @@ export class SupabaseStore implements StoreRepository {
       throw new Error("Order creation RPC did not return an order ID.");
     }
 
-    const order = await this.fetchFullOrderById(String(row.order_id));
+    const orderId = String(row.order_id);
+    const createdNew = Boolean(row.created_new);
+
+    // Ensure unpaid online orders never hold reserved stock even if pre-004 RPC ran
+    if (createdNew && params.preferredGateway !== "cod") {
+      const { data: activeRes } = await supabase
+        .from("inventory_reservations")
+        .select("id, sku, quantity")
+        .eq("order_id", orderId)
+        .eq("status", "active");
+
+      if (activeRes && activeRes.length > 0) {
+        const resIds = activeRes.map((r) => String(r.id));
+        await supabase
+          .from("inventory_reservations")
+          .update({ status: "released", updated_at: new Date().toISOString() })
+          .in("id", resIds);
+
+        for (const r of activeRes) {
+          const sku = String(r.sku);
+          const qty = Number(r.quantity);
+          const { data: invRow } = await supabase
+            .from("product_inventory")
+            .select("reserved_quantity")
+            .eq("sku", sku)
+            .maybeSingle();
+          if (invRow) {
+            await supabase
+              .from("product_inventory")
+              .update({
+                reserved_quantity: Math.max(0, Number(invRow.reserved_quantity) - qty),
+                updated_at: new Date().toISOString(),
+              })
+              .eq("sku", sku);
+          }
+        }
+      }
+    }
+
+    const order = await this.fetchFullOrderById(orderId);
     if (!order) throw new Error("Created order could not be retrieved.");
 
     return {
       order,
-      createdNew: Boolean(row.created_new),
+      createdNew,
     };
   }
 
@@ -417,7 +456,38 @@ export class SupabaseStore implements StoreRepository {
       p_failure_reason: params.reason ?? null,
     });
     if (error) throw new Error(error.message);
-    return this.fetchFullOrderById(params.orderId);
+
+    // Ensure order_status reflects failed payment (falls back gracefully if pre-004 check constraint exists)
+    const order = await this.fetchFullOrderById(params.orderId);
+    if (
+      order &&
+      order.paymentStatus !== "paid" &&
+      order.orderStatus !== params.targetStatus
+    ) {
+      const { error: statusErr } = await supabase
+        .from("orders")
+        .update({
+          order_status: params.targetStatus,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", params.orderId)
+        .neq("payment_status", "paid");
+
+      if (statusErr && statusErr.code === "23514" && params.targetStatus === "failed") {
+        await supabase
+          .from("orders")
+          .update({
+            order_status: "cancelled",
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", params.orderId)
+          .neq("payment_status", "paid");
+      }
+
+      return this.fetchFullOrderById(params.orderId);
+    }
+
+    return order;
   }
 
   async markOrderRefunded(params: {

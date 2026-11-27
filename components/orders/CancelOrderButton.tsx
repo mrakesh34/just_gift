@@ -86,7 +86,7 @@ export function CancelOrderButton({
           <p className="mt-1 text-xs sm:text-sm text-[#59554E]">
             {isPaidOnline
               ? "Your order will be cancelled immediately. Refunds are not triggered automatically on the payment gateway—our team will process your refund manually within 5–7 business days."
-              : "Your order will be cancelled immediately and reserved inventory will be released."}
+              : "Your order will be cancelled immediately."}
           </p>
 
           <input

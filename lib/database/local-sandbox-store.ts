@@ -254,18 +254,8 @@ export class LocalSandboxStore implements StoreRepository {
           status: "confirmed",
           expiresAtMs,
         });
-      } else {
-        inv.reservedQuantity += qty;
-        inv.available = Math.max(0, inv.stockQuantity - inv.reservedQuantity);
-        state.reservations.push({
-          id: crypto.randomUUID(),
-          orderId,
-          sku,
-          quantity: qty,
-          status: "active",
-          expiresAtMs,
-        });
       }
+      // Online orders do not reserve stock upfront; stock is deducted only when payment succeeds.
     }
 
     state.ordersById.set(orderId, order);
@@ -400,13 +390,15 @@ export class LocalSandboxStore implements StoreRepository {
     }
 
     order.paymentStatus = "paid";
-    if (order.orderStatus === "pending_payment") {
+    if (order.orderStatus === "pending_payment" || order.orderStatus === "failed") {
       order.orderStatus = "confirmed";
     }
     order.updatedAt = nowIso;
 
+    let handledViaReservations = false;
     for (const res of state.reservations) {
       if (res.orderId !== params.orderId) continue;
+      handledViaReservations = true;
       const inv = state.inventory.get(res.sku);
       if (res.status === "active") {
         if (inv) {
@@ -423,6 +415,17 @@ export class LocalSandboxStore implements StoreRepository {
           inv.unitsSold += res.quantity;
         }
         res.status = "confirmed";
+      }
+    }
+
+    if (!handledViaReservations) {
+      for (const item of order.items) {
+        const inv = state.inventory.get(item.sku);
+        if (inv) {
+          inv.stockQuantity = Math.max(0, inv.stockQuantity - item.quantity);
+          inv.available = Math.max(0, inv.stockQuantity - inv.reservedQuantity);
+          inv.unitsSold += item.quantity;
+        }
       }
     }
 
@@ -443,8 +446,9 @@ export class LocalSandboxStore implements StoreRepository {
 
     const nowIso = new Date().toISOString();
     order.paymentStatus = params.targetStatus;
-    if (params.targetStatus === "cancelled") {
-      order.orderStatus = "cancelled";
+    order.orderStatus = params.targetStatus;
+    if (params.reason) {
+      order.cancellationReason = params.reason;
     }
     order.updatedAt = nowIso;
 
@@ -704,6 +708,7 @@ export class LocalSandboxStore implements StoreRepository {
 
     if (
       order.orderStatus === "cancelled" ||
+      order.orderStatus === "failed" ||
       order.orderStatus === "refunded" ||
       order.orderStatus === "delivered"
     ) {
@@ -728,6 +733,7 @@ export class LocalSandboxStore implements StoreRepository {
       throw new Error("ORDER_ALREADY_DISPATCHED");
     }
 
+    const wasPaidOrCod = order.paymentStatus === "paid" || order.preferredGateway === "cod";
     const nowIso = new Date().toISOString();
     order.orderStatus = "cancelled";
     if (order.paymentStatus !== "paid") {
@@ -745,8 +751,10 @@ export class LocalSandboxStore implements StoreRepository {
       }
     }
 
+    let restoredViaReservations = false;
     for (const res of state.reservations) {
       if (res.orderId !== params.orderId) continue;
+      restoredViaReservations = true;
       const inv = state.inventory.get(res.sku);
       if (res.status === "active") {
         if (inv) {
@@ -761,6 +769,17 @@ export class LocalSandboxStore implements StoreRepository {
           inv.available = Math.max(0, inv.stockQuantity - inv.reservedQuantity);
         }
         res.status = "released";
+      }
+    }
+
+    if (!restoredViaReservations && wasPaidOrCod) {
+      for (const item of order.items) {
+        const inv = state.inventory.get(item.sku);
+        if (inv) {
+          inv.stockQuantity += item.quantity;
+          inv.unitsSold = Math.max(0, inv.unitsSold - item.quantity);
+          inv.available = Math.max(0, inv.stockQuantity - inv.reservedQuantity);
+        }
       }
     }
 

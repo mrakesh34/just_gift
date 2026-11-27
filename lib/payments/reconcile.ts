@@ -67,8 +67,8 @@ export async function initiateGatewayPayment(params: {
 
   if (order.paymentStatus === "failed" || order.paymentStatus === "cancelled") {
     throw new PaymentWorkflowError(
-      "ORDER_RESERVATION_RELEASED",
-      "The previous payment attempt failed or was cancelled and its stock hold was released. Please confirm your cart to place a fresh order.",
+      "ORDER_PAYMENT_CLOSED",
+      "The previous payment attempt failed or was cancelled. Please place a fresh order to try again.",
       409
     );
   }

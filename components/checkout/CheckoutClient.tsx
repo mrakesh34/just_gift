@@ -349,7 +349,7 @@ function CheckoutFormContent({
       if (!orderRes.ok || !orderData.ok || !orderData.order || !orderData.trackingToken) {
         setUiState("failed");
         setErrorMessage(
-          orderData.error ?? "Unable to reserve items and create order."
+          orderData.error ?? "Unable to create your order."
         );
         return;
       }
@@ -515,7 +515,7 @@ function CheckoutFormContent({
               );
               const statusJson = (await statusRes.json()) as {
                 ok?: boolean;
-                order?: { paymentStatus: string };
+                order?: { paymentStatus: string; orderStatus: string };
               };
               if (statusJson.order?.paymentStatus === "paid") {
                 clearCart();
@@ -524,10 +524,24 @@ function CheckoutFormContent({
                 );
                 return;
               }
-              if (statusJson.order?.paymentStatus === "pending") {
-                setUiState("pending_verification");
+              if (statusJson.order?.paymentStatus === "failed") {
+                setUiState("failed");
+                setErrorMessage("Payment failed. Your order was not placed.");
+                setAttemptSeed(crypto.randomUUID());
                 return;
               }
+              await fetch("/api/payments/fail", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  orderRef,
+                  trackingToken,
+                  provider: "razorpay",
+                  providerOrderId: session.providerOrderId,
+                  status: "cancelled",
+                  reason: "Payment window closed before completion.",
+                }),
+              });
             } catch {
               // ignore network errors on modal close
             }
@@ -537,12 +551,28 @@ function CheckoutFormContent({
         },
       });
 
-      rzp.on("payment.failed", (resp) => {
+      rzp.on("payment.failed", async (resp) => {
         const desc =
           (resp?.error as { description?: string } | undefined)?.description ??
           "Payment declined by issuing bank or wallet.";
+        try {
+          await fetch("/api/payments/fail", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              orderRef,
+              trackingToken,
+              provider: "razorpay",
+              providerOrderId: session.providerOrderId,
+              status: "failed",
+              reason: desc,
+            }),
+          });
+        } catch {
+          // ignore secondary sync failure
+        }
         setUiState("failed");
-        setErrorMessage(desc);
+        setErrorMessage(`${desc} Your order was marked failed.`);
         setAttemptSeed(crypto.randomUUID());
       });
 
@@ -561,7 +591,7 @@ function CheckoutFormContent({
   const onlineButtonLabel =
     isBusy && activeMethod === "online"
       ? uiState === "validating_order"
-        ? "Reserving Stock..."
+        ? "Creating Order..."
         : uiState === "initiating_payment"
           ? "Connecting Gateway..."
           : uiState === "processing"
@@ -572,7 +602,7 @@ function CheckoutFormContent({
   const codButtonLabel =
     isBusy && activeMethod === "cod"
       ? uiState === "validating_order"
-        ? "Reserving Stock..."
+        ? "Creating Order..."
         : "Confirming COD Order..."
       : `Cash on Delivery (COD) · ${formatInrFromPaise(grandTotalPaise)}`;
 

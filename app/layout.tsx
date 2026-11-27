@@ -47,7 +47,7 @@ export const metadata: Metadata = {
     description: brandConfig.description,
     images: [
       {
-        url: "/images/brand/hero-editorial.png",
+        url: "/images/products/vcube-executive-desk-set-of-6-1.jpg",
         width: 1200,
         height: 675,
         alt: `${brandConfig.name} Executive Gifting Collection`,

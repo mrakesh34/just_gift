@@ -335,6 +335,13 @@ export function ProfileClient({
             <div className="space-y-4">
               {orders.map((order) => {
                 const isCancelled = order.orderStatus === "cancelled";
+                const isFailed =
+                  !isCancelled &&
+                  (order.orderStatus === "failed" || order.paymentStatus === "failed");
+                const isPendingPayment =
+                  !isCancelled &&
+                  !isFailed &&
+                  order.orderStatus === "pending_payment";
                 const expectedDelivery = getExpectedDeliveryRange(order.createdAt);
                 const placedDate = new Intl.DateTimeFormat("en-IN", {
                   day: "numeric",
@@ -356,12 +363,16 @@ export function ProfileClient({
                           </span>
                           <span
                             className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
-                              isCancelled
+                              isCancelled || isFailed
                                 ? "border border-[#8B2E2E]/35 bg-[#FDF6F6] text-[#8B2E2E]"
-                                : "bg-[#243B31] text-[#FAF8F4]"
+                                : isPendingPayment
+                                  ? "border border-[#9A7B4F]/40 bg-[#FFFDF8] text-[#9A7B4F]"
+                                  : "bg-[#243B31] text-[#FAF8F4]"
                             }`}
                           >
-                            {order.orderStatus.replace(/_/g, " ")}
+                            {isFailed
+                              ? "failed"
+                              : order.orderStatus.replace(/_/g, " ")}
                           </span>
                         </div>
                         <p className="mt-1 text-xs text-[#59554E]">
@@ -378,19 +389,27 @@ export function ProfileClient({
                       </p>
                     </div>
 
-                    {!isCancelled ? (
-                      <div className="mt-3 flex items-center gap-2 rounded-lg bg-[#F7F4ED] px-3 py-2 text-xs text-[#1C1B19]">
-                        <Truck className="h-3.5 w-3.5 shrink-0 text-[#243B31]" />
-                        <span>
-                          <strong>Expected Delivery:</strong> {expectedDelivery.label}
-                        </span>
+                    {isFailed ? (
+                      <div className="mt-3 rounded-lg border border-[#8B2E2E]/25 bg-[#FDF6F6] px-3 py-2 text-xs text-[#8B2E2E]">
+                        Payment failed — order was not confirmed.
                       </div>
-                    ) : (
+                    ) : isCancelled ? (
                       <div className="mt-3 rounded-lg border border-[#8B2E2E]/25 bg-[#FDF6F6] px-3 py-2 text-xs text-[#8B2E2E]">
                         Order cancelled.
                         {order.paymentStatus === "paid"
                           ? " Refund will be processed within 5–7 business days."
                           : ""}
+                      </div>
+                    ) : isPendingPayment ? (
+                      <div className="mt-3 rounded-lg border border-[#9A7B4F]/30 bg-[#FFFDF8] px-3 py-2 text-xs text-[#59554E]">
+                        Awaiting payment confirmation.
+                      </div>
+                    ) : (
+                      <div className="mt-3 flex items-center gap-2 rounded-lg bg-[#F7F4ED] px-3 py-2 text-xs text-[#1C1B19]">
+                        <Truck className="h-3.5 w-3.5 shrink-0 text-[#243B31]" />
+                        <span>
+                          <strong>Expected Delivery:</strong> {expectedDelivery.label}
+                        </span>
                       </div>
                     )}
 

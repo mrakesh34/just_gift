@@ -2792,6 +2792,428 @@ export const SAMPLE_CATALOGUE: Product[] = [
     createdAt: "2026-11-28T03:18:00Z",
     isSampleCatalogueItem: false,
   },
+  {
+    id: "prod_stat_sheaffer_300_9314_set",
+    slug: "sheaffer-300-9314-ballpoint-pen-card-holder-set",
+    name: "Sheaffer Gift 300 Glossy Black Ballpoint Pen & Card Holder Set - 9314",
+    shortDescription:
+      "Sheaffer 300 glossy black & chrome twist ballpoint pen paired with a textured leatherette & metal business card holder in a presentation box.",
+    fullDescription:
+      "Combining Sheaffer's bold Gift 300 writing silhouette with a sleek metal-trimmed visiting card holder, the 9314 executive pen set delivers balanced weight, smooth twist action, and everyday boardroom poise in a ready-to-gift box.",
+    productType: "gift_kit",
+    category: "Stationery",
+    subcategory: "Executive Pen Gift Sets",
+    recipient: ["him", "her", "unisex", "corporate"],
+    occasions: ["Executive Welcome", "Client Appreciation", "Work Anniversary", "Milestone Celebration"],
+    tags: ["sheaffer", "9314", "ballpoint pen", "card holder", "stationery", "corporate gift"],
+    sku: "SHEAFFER-9314-SET",
+    sourcePricePaise: 250000, // Amazon listing price ₹2,500 -> +20% (₹3,000) -> next *99 = ₹3,099
+    sourceUrl: "https://amzn.in/d/019n4erf",
+    pricePaise: 309900,
+    images: [
+      {
+        src: "/images/products/sheaffer-300-9314-pen-cardholder-set-1.jpg",
+        alt: "Sheaffer Gift 300 9314 Glossy Black Ballpoint Pen and Business Card Holder",
+      },
+      {
+        src: "/images/products/sheaffer-300-9314-pen-cardholder-set-2.jpg",
+        alt: "Sheaffer 300 9314 gift box packaging presentation",
+      },
+      {
+        src: "/images/products/sheaffer-300-9314-pen-cardholder-set-3.jpg",
+        alt: "Sheaffer 9314 leatherette and steel visiting card holder",
+      },
+      {
+        src: "/images/products/sheaffer-300-9314-pen-cardholder-set-4.jpg",
+        alt: "Sheaffer 300 ballpoint pen slotted chrome clip detail",
+      },
+    ],
+    highlights: [
+      "Matched Executive Pairing: Includes Sheaffer Gift 300 ballpoint pen and a slim 8–10 card business holder.",
+      "Iconic Slotted Clip & White Dot: Signature Sheaffer chrome barrel cap and precision pocket clip.",
+      "Smooth Twist-Action Mechanism: Fitted with black oil-base ballpoint ink for effortless daily writing.",
+      "Magnetic Card Case: Textured leatherette with brushed steel edge protects visiting cards.",
+      "Gift-Ready Rigid Box: Ideal for leadership welcomes, client appreciation, and milestone awards.",
+    ],
+    specifications: [
+      { label: "Brand", value: "Sheaffer" },
+      { label: "Model", value: "9314 (Gift 300)" },
+      { label: "Pen Type", value: "Twist-Action Ballpoint Pen" },
+      { label: "Finish", value: "Glossy Black Barrel with Chrome Cap" },
+      { label: "Card Holder Capacity", value: "8–10 Business Cards" },
+      { label: "Dimensions", value: "13 × 3 × 2 cm" },
+    ],
+    variants: [
+      {
+        sku: "SHEAFFER-9314-SET",
+        label: "Glossy Black & Chrome / Pen + Card Case",
+        colorName: "Black & Chrome",
+        colorHex: "#1E1F22",
+        seedStock: 10,
+      },
+    ],
+    kitDetails: {
+      packaging:
+        "Rigid Sheaffer signature gift box housing the ballpoint pen and card case securely for instant gifting.",
+      includedItems: [
+        { name: "Sheaffer Gift 300 Ballpoint Pen", detail: "Glossy black lacquer barrel with chrome trim", quantity: 1 },
+        { name: "Leatherette Business Card Holder", detail: "Textured magnetic case with steel clasp", quantity: 1 },
+      ],
+      personalisationNote: "Complimentary printed gift message card available at checkout.",
+      giftMessageSupported: true,
+    },
+    published: true,
+    featured: true,
+    createdAt: "2026-11-28T03:43:00Z",
+    isSampleCatalogueItem: false,
+  },
+  {
+    id: "prod_stat_sheaffer_9306_set",
+    slug: "sheaffer-9306-contemporary-silver-pen-card-holder-set",
+    name: "Sheaffer 9306 Brushed Silver Ballpoint Pen & Card Holder Set",
+    shortDescription:
+      "Contemporary Sheaffer 9306 all-metal refillable fine ballpoint pen paired with a magnetic folding business card holder.",
+    fullDescription:
+      "Crafted with a crisp contemporary brushed-silver metal body, the Sheaffer 9306 Ballpoint Pen pairs effortlessly with its included textured business card case inside an executive gift box built for daily office travel.",
+    productType: "gift_kit",
+    category: "Stationery",
+    subcategory: "Executive Pen Gift Sets",
+    recipient: ["him", "her", "unisex", "corporate"],
+    occasions: ["Executive Welcome", "Work Anniversary", "Client Appreciation", "Birthday"],
+    tags: ["sheaffer", "9306", "silver ballpoint pen", "card holder", "stationery", "corporate gift"],
+    sku: "SHEAFFER-9306-SET",
+    sourcePricePaise: 206500, // Amazon listing price ₹2,065 -> +20% (₹2,478) -> next *99 = ₹2,499
+    sourceUrl: "https://amzn.in/d/0a7txHrw",
+    pricePaise: 249900,
+    images: [
+      {
+        src: "/images/products/sheaffer-9306-pen-cardholder-set-1.jpg",
+        alt: "Sheaffer 9306 Contemporary Silver Ballpoint Pen and Business Card Holder",
+      },
+      {
+        src: "/images/products/sheaffer-9306-pen-cardholder-set-2.jpg",
+        alt: "Sheaffer 9306 visiting card holder side view",
+      },
+      {
+        src: "/images/products/sheaffer-9306-pen-cardholder-set-3.jpg",
+        alt: "Sheaffer 9306 pen clip and metal cap detail",
+      },
+      {
+        src: "/images/products/sheaffer-9306-pen-cardholder-set-4.jpg",
+        alt: "Sheaffer 9306 presentation gift box packaging",
+      },
+    ],
+    highlights: [
+      "All-Metal Refillable Pen: Balanced cylindrical brass barrel finished in contemporary silver.",
+      "Fine 0.5 mm Writing Tip: Crisp, controlled ink flow suited to signatures and daily notes.",
+      "Foldable Magnetic Card Case: Slim textured exterior keeps business cards crisp in transit.",
+      "Presentation Box Included: Cleanly nested in molded inserts ready for client handover.",
+    ],
+    specifications: [
+      { label: "Brand", value: "Sheaffer" },
+      { label: "Model", value: "SHEAFFER 9306" },
+      { label: "Colour", value: "Brushed Silver & Black Card Case" },
+      { label: "Tip Size", value: "0.5 mm Fine Point" },
+      { label: "Material", value: "Metal Barrel & Textured Card Holder" },
+      { label: "Dimensions", value: "13 × 3 × 2 cm" },
+    ],
+    variants: [
+      {
+        sku: "SHEAFFER-9306-SET",
+        label: "Contemporary Silver / Pen + Card Holder",
+        colorName: "Brushed Silver",
+        colorHex: "#B5B9BF",
+        seedStock: 10,
+      },
+    ],
+    kitDetails: {
+      packaging: "Rigid Sheaffer gift box with velvet-flocked insert cradling pen and card case.",
+      includedItems: [
+        { name: "Sheaffer 9306 Ballpoint Pen", detail: "Refillable brushed metal barrel (0.5 mm fine)", quantity: 1 },
+        { name: "Magnetic Business Card Holder", detail: "Foldable textured pocket card case", quantity: 1 },
+      ],
+      personalisationNote: "Complimentary printed greeting card can be added at checkout.",
+      giftMessageSupported: true,
+    },
+    published: true,
+    featured: false,
+    createdAt: "2026-11-28T03:43:30Z",
+    isSampleCatalogueItem: false,
+  },
+  {
+    id: "prod_stat_sheaffer_100_9317_set",
+    slug: "sheaffer-100-9317-ballpoint-pen-card-holder-set",
+    name: "Sheaffer 100 Glossy Black Ballpoint Pen & Card Holder Set - 9317",
+    shortDescription:
+      "Sheaffer 100 glossy black & chrome twist ballpoint pen with black Medium K-Type refill and 20-card business card holder in a gift box.",
+    fullDescription:
+      "Streamlined and effortlessly balanced, the Sheaffer 100 Series 9317 set pairs a glossy black twist ballpoint pen (fitted with a black Medium K-Type refill) alongside a higher-capacity 20-card foldable business holder in a presentation box.",
+    productType: "gift_kit",
+    category: "Stationery",
+    subcategory: "Executive Pen Gift Sets",
+    recipient: ["him", "her", "unisex", "corporate"],
+    occasions: ["Executive Welcome", "Client Appreciation", "Work Anniversary", "Birthday"],
+    tags: ["sheaffer 100", "9317", "ballpoint pen", "card holder", "stationery", "gift set"],
+    sku: "SHEAFFER-9317-SET",
+    sourcePricePaise: 185000, // Amazon listing price ₹1,850 -> +20% (₹2,220) -> next *99 = ₹2,299
+    sourceUrl: "https://amzn.in/d/0iQWdJog",
+    pricePaise: 229900,
+    images: [
+      {
+        src: "/images/products/sheaffer-100-9317-pen-cardholder-set-1.jpg",
+        alt: "Sheaffer 100 9317 Glossy Black Ballpoint Pen and Business Card Holder Gift Set",
+      },
+      {
+        src: "/images/products/sheaffer-100-9317-pen-cardholder-set-2.jpg",
+        alt: "Sheaffer 100 9317 open gift box with pen and cardholder",
+      },
+      {
+        src: "/images/products/sheaffer-100-9317-pen-cardholder-set-3.jpg",
+        alt: "Sheaffer 9317 business card holder front detail",
+      },
+      {
+        src: "/images/products/sheaffer-100-9317-pen-cardholder-set-4.jpg",
+        alt: "Sheaffer 100 chrome pocket clip close-up",
+      },
+    ],
+    highlights: [
+      "Sheaffer 100 Series Pen: Streamlined metal barrel with smooth twist-action deployment.",
+      "Medium K-Type Black Refill: Rich black ink flow suited for everyday executive writing.",
+      "20-Card Business Holder: Expanded capacity foldable holder fits extra visiting cards.",
+      "Luxury Gift Presentation: Branded rigid box ideal for corporate onboarding and awards.",
+    ],
+    specifications: [
+      { label: "Brand", value: "Sheaffer" },
+      { label: "Model", value: "9317 (Sheaffer 100)" },
+      { label: "Mechanism", value: "Twist-Action Ballpoint" },
+      { label: "Refill Type", value: "Black Medium K-Type Refill" },
+      { label: "Card Holder Capacity", value: "Up to 20 Business Cards" },
+      { label: "Dimensions", value: "14 × 1 × 1 cm" },
+    ],
+    variants: [
+      {
+        sku: "SHEAFFER-9317-SET",
+        label: "Glossy Black & Chrome / 20-Card Holder Set",
+        colorName: "Glossy Black",
+        colorHex: "#1C1C1E",
+        seedStock: 10,
+      },
+    ],
+    kitDetails: {
+      packaging: "Rigid Sheaffer presentation box with moulded trays for both accessories.",
+      includedItems: [
+        { name: "Sheaffer 100 Ballpoint Pen", detail: "Glossy black lacquer with chrome trim", quantity: 1 },
+        { name: "Foldable Card Holder", detail: "Holds up to 20 visiting cards", quantity: 1 },
+      ],
+      personalisationNote: "Complimentary gift message card printed at checkout.",
+      giftMessageSupported: true,
+    },
+    published: true,
+    featured: false,
+    createdAt: "2026-11-28T03:44:00Z",
+    isSampleCatalogueItem: false,
+  },
+  {
+    id: "prod_stat_sheaffer_300_9312_set",
+    slug: "sheaffer-300-9312-glossy-black-chrome-pen-card-holder-set",
+    name: "Sheaffer Gift 300 Full Glossy Black Pen & Card Holder Set - 9312",
+    shortDescription:
+      "Sheaffer Gift 300 full glossy black twist ballpoint pen with chrome trim and matching leatherette business card holder in presentation box.",
+    fullDescription:
+      "Finished end-to-end in deep glossy black lacquer accented by bright chrome trim, the Sheaffer Gift 300 Model 9312 pairing arrives in an open-lid display gift box alongside a textured black visiting card case.",
+    productType: "gift_kit",
+    category: "Stationery",
+    subcategory: "Executive Pen Gift Sets",
+    recipient: ["him", "her", "unisex", "corporate"],
+    occasions: ["Executive Welcome", "Milestone Celebration", "Client Appreciation", "Work Anniversary"],
+    tags: ["sheaffer", "300", "9312", "glossy black pen", "card holder", "luxury gift box"],
+    sku: "SHEAFFER-9312-SET",
+    sourcePricePaise: 300000, // Amazon listing price ₹3,000 -> +20% (₹3,600) -> next *99 = ₹3,699
+    sourceUrl: "https://amzn.in/d/0baBmfDx",
+    pricePaise: 369900,
+    images: [
+      {
+        src: "/images/products/sheaffer-300-9312-pen-cardholder-set-1.jpg",
+        alt: "Sheaffer Gift 300 9312 Glossy Black Ballpoint Pen and Card Holder in display box",
+      },
+      {
+        src: "/images/products/sheaffer-300-9312-pen-cardholder-set-2.jpg",
+        alt: "Sheaffer 9312 black ballpoint pen closeup",
+      },
+      {
+        src: "/images/products/sheaffer-300-9312-pen-cardholder-set-3.jpg",
+        alt: "Sheaffer 9312 leatherette and steel card holder detail",
+      },
+      {
+        src: "/images/products/sheaffer-300-9312-pen-cardholder-set-4.jpg",
+        alt: "Sheaffer 300 cylindrical black barrel and slotted chrome clip",
+      },
+    ],
+    highlights: [
+      "Flagship Gift 300 Silhouette: Heavy cylindrical black lacquer body with polished chrome trim.",
+      "Iconic Slotted Clip & White Dot: Recognised worldwide as a mark of executive writing quality.",
+      "Magnetic Textured Card Case: Holds 8–10 crisp business cards inside steel-framed leatherette.",
+      "Signature Sheaffer Presentation Box: Rigid stone-grey outer box for high-tier corporate gifting.",
+    ],
+    specifications: [
+      { label: "Brand", value: "Sheaffer" },
+      { label: "Model", value: "9312 (Gift 300)" },
+      { label: "Finish", value: "Full Glossy Black with Chrome Appointments" },
+      { label: "Mechanism", value: "Twist-Action Ballpoint" },
+      { label: "Card Holder Capacity", value: "8–10 Business Cards" },
+      { label: "Country of Origin", value: "USA" },
+    ],
+    variants: [
+      {
+        sku: "SHEAFFER-9312-SET",
+        label: "Full Glossy Black & Chrome / 9312 Box",
+        colorName: "Piano Black & Chrome",
+        colorHex: "#121315",
+        seedStock: 10,
+      },
+    ],
+    kitDetails: {
+      packaging: "Signature Sheaffer hinged rigid gift box with custom velvet-foam fitted cutouts.",
+      includedItems: [
+        { name: "Sheaffer Gift 300 (9312) Pen", detail: "Full piano-black lacquer barrel with chrome trim", quantity: 1 },
+        { name: "Steel-Clasp Card Holder", detail: "Textured black leatherette case (8–10 cards)", quantity: 1 },
+      ],
+      personalisationNote: "Complimentary printed gift note enclosed on request at checkout.",
+      giftMessageSupported: true,
+    },
+    published: true,
+    featured: true,
+    createdAt: "2026-11-28T03:44:30Z",
+    isSampleCatalogueItem: false,
+  },
+  {
+    id: "prod_stat_reduck_nk002_pen",
+    slug: "reduck-vintage-burgundy-gold-ballpoint-pen-gift-box",
+    name: "REDUCK Classic Burgundy & Gold Metal Ballpoint Pen Gift Box",
+    shortDescription:
+      "Weighted burgundy and gold-filigree metal executive ballpoint pen packaged in a lined black gift box with two extra black ink refills.",
+    fullDescription:
+      "Styled with lattice-engraved gold accents over a rich burgundy lacquer barrel, the REDUCK Executive Metal Pen offers balanced 39 g hand feel, smooth 0.5 mm glide, and two spare black refills inside a presentation box.",
+    productType: "single_product",
+    category: "Stationery",
+    subcategory: "Signature Metal Pens",
+    recipient: ["him", "her", "unisex", "corporate"],
+    occasions: ["Everyday Carry", "Birthday", "Work Anniversary", "Executive Welcome"],
+    tags: ["reduck", "metal pen", "ballpoint", "gift box", "refills", "stationery"],
+    sku: "REDUCK-NK002-PEN",
+    sourcePricePaise: 28700, // Amazon listing price ₹287 -> +20% (₹344.40) -> next *99 = ₹399
+    sourceUrl: "https://amzn.in/d/01TO8lvJ",
+    pricePaise: 39900,
+    images: [
+      {
+        src: "/images/products/reduck-executive-ballpoint-pen-gift-box-1.jpg",
+        alt: "REDUCK burgundy and gold metal ballpoint pen with gift box and 2 extra refills",
+      },
+      {
+        src: "/images/products/reduck-executive-ballpoint-pen-gift-box-2.jpg",
+        alt: "REDUCK gold engraved centre band detail",
+      },
+      {
+        src: "/images/products/reduck-executive-ballpoint-pen-gift-box-3.jpg",
+        alt: "REDUCK smooth brass tip and barrel balance view",
+      },
+      {
+        src: "/images/products/reduck-executive-ballpoint-pen-gift-box-4.jpg",
+        alt: "REDUCK black gift presentation case",
+      },
+    ],
+    highlights: [
+      "Weighted Metal Barrel (39 g): Balanced weight sits comfortably for effortless signatures.",
+      "Includes 2 Extra Ink Refills: Sealed black 0.5 mm refills packed inside the velvet-lined box.",
+      "Engraved Gold Accents: Filigree mid-ring, curved clip, and deep glossy lacquer finish.",
+      "Ready-to-Gift Box: Clean budget-friendly addition to onboarding kits or appreciation notes.",
+    ],
+    specifications: [
+      { label: "Brand", value: "REDUCK" },
+      { label: "Model", value: "NK 002" },
+      { label: "Tip Size", value: "0.5 mm Medium" },
+      { label: "Closure Type", value: "Click-Off Cap" },
+      { label: "Dimensions & Weight", value: "14.8 × 2 × 1.8 cm (39 g)" },
+      { label: "Included Refills", value: "1 Installed + 2 Extra Black Refills" },
+    ],
+    variants: [
+      {
+        sku: "REDUCK-NK002-PEN",
+        label: "Burgundy & Gold / +2 Extra Refills",
+        colorName: "Burgundy & Gold",
+        colorHex: "#6B1D1D",
+        seedStock: 15,
+      },
+    ],
+    published: true,
+    featured: false,
+    createdAt: "2026-11-28T03:45:00Z",
+    isSampleCatalogueItem: false,
+  },
+  {
+    id: "prod_stat_sheaffer_100_9338_pen",
+    slug: "sheaffer-gift-100-9338-glossy-black-chrome-ballpoint-pen",
+    name: "Sheaffer Gift 100 Glossy Black Ballpoint Pen Chrome Trim - 9338",
+    shortDescription:
+      "Signature Sheaffer Gift 100 9338 brass ballpoint pen in glossy black lacquer with stylish chrome cut-out clip and White Dot emblem.",
+    fullDescription:
+      "Making an unmistakable impression at every desk, the Sheaffer Gift 100 Model 9338 pairs a solid brass barrel finished in deep glossy black lacquer with a signature chrome cut-out clip, smooth twist deployment, and a Sheaffer presentation gift box.",
+    productType: "single_product",
+    category: "Stationery",
+    subcategory: "Signature Metal Pens",
+    recipient: ["him", "her", "unisex", "corporate"],
+    occasions: ["Executive Welcome", "Work Anniversary", "Milestone Celebration", "Birthday"],
+    tags: ["sheaffer 100", "9338", "ballpoint pen", "brass barrel", "white dot", "stationery"],
+    sku: "SHEAFFER-9338-PEN",
+    sourcePricePaise: 239500, // Amazon listing price ₹2,395 -> +20% (₹2,874) -> next *99 = ₹2,899
+    sourceUrl: "https://amzn.in/d/02gc5t61",
+    pricePaise: 289900,
+    images: [
+      {
+        src: "/images/products/sheaffer-100-9338-glossy-black-ballpoint-pen-1.jpg",
+        alt: "Sheaffer Gift 100 9338 Glossy Black Ballpoint Pen with Chrome Trim",
+      },
+      {
+        src: "/images/products/sheaffer-100-9338-glossy-black-ballpoint-pen-2.jpg",
+        alt: "Sheaffer 100 9338 luxury gift box presentation",
+      },
+      {
+        src: "/images/products/sheaffer-100-9338-glossy-black-ballpoint-pen-3.jpg",
+        alt: "Sheaffer 100 White Dot slotted chrome clip detail",
+      },
+      {
+        src: "/images/products/sheaffer-100-9338-glossy-black-ballpoint-pen-4.jpg",
+        alt: "Sheaffer Gift 100 contoured grip profile",
+      },
+    ],
+    highlights: [
+      "Solid Brass Core: Weighted glossy black lacquer body for balanced daily control.",
+      "Cut-Out Chrome Clip & White Dot: Signature Sheaffer emblem marking writing distinction.",
+      "Contoured Comfort Grip: Smooth twist-action 0.5 mm black ballpoint writing tip.",
+      "Luxury Gift Box Included: Ideal standalone executive pen gift ready for presentation.",
+    ],
+    specifications: [
+      { label: "Brand", value: "Sheaffer" },
+      { label: "Model", value: "Gift 100 (9338)" },
+      { label: "Body Material", value: "Solid Brass with Glossy Black Lacquer" },
+      { label: "Trim", value: "Polished Chrome Cut-Out Clip" },
+      { label: "Ink Colour & Tip", value: "Black · 0.5 mm Medium" },
+      { label: "Packaging", value: "Sheaffer Luxury Presentation Box" },
+    ],
+    variants: [
+      {
+        sku: "SHEAFFER-9338-PEN",
+        label: "Glossy Black & Chrome / 9338 Gift Box",
+        colorName: "Glossy Black",
+        colorHex: "#16171A",
+        seedStock: 10,
+      },
+    ],
+    published: true,
+    featured: true,
+    createdAt: "2026-11-28T03:45:30Z",
+    isSampleCatalogueItem: false,
+  },
 ];
 
 export const PRODUCT_CATEGORIES = [

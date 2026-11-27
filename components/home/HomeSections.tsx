@@ -80,16 +80,16 @@ export function HeroSection() {
             </dl>
           </div>
 
-          {/* Full Uncropped Editorial Photography */}
+          {/* Editorial Product Showcase */}
           <div className="lg:col-span-7">
-            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-[#E2DBD0] bg-[#F3EFE7] shadow-xs">
+            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-[#E2DBD0] bg-[#FFFFFF] shadow-xs">
               <Image
-                src="/images/brand/hero-editorial.png"
-                alt="Krishiv Enterprise executive desk curation featuring a matte olive gift box, walnut valet tray, brass pen, leather folio, and wristwatch"
+                src="/images/products/vcube-executive-desk-set-of-6-1.jpg"
+                alt="Krishiv Enterprise 6-piece executive tan vegan leather desk gift set arranged on a walnut executive desk"
                 fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 58vw"
-                className="object-contain"
+                className="object-cover"
               />
             </div>
           </div>
@@ -157,21 +157,30 @@ export function CollectionsShowcase() {
         </div>
 
         <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {COLLECTIONS.map((col) => (
-            <Link
-              key={col.slug}
-              href={`/collections/${col.slug}`}
-              className="group flex flex-col overflow-hidden rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] shadow-xs transition-all hover:border-[#243B31] hover:shadow-md"
-            >
-              <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EAE3D5]">
-                <Image
-                  src={col.image}
-                  alt={col.imageAlt}
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                />
-              </div>
+          {COLLECTIONS.map((col) => {
+            const isFullScene =
+              col.slug === "executive-gifting" || col.slug === "corporate-gifting";
+            return (
+              <Link
+                key={col.slug}
+                href={`/collections/${col.slug}`}
+                className="group flex flex-col overflow-hidden rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] shadow-xs transition-all hover:border-[#243B31] hover:shadow-md"
+              >
+                <div
+                  className={`relative aspect-[4/3] w-full overflow-hidden ${
+                    isFullScene ? "bg-[#EAE3D5]" : "bg-[#FFFFFF]"
+                  }`}
+                >
+                  <Image
+                    src={col.image}
+                    alt={col.imageAlt}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className={`${
+                      isFullScene ? "object-cover" : "object-contain p-4"
+                    } transition-transform duration-500 group-hover:scale-[1.03]`}
+                  />
+                </div>
               <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
                 <div>
                   <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#9A7B4F]">
@@ -189,8 +198,9 @@ export function CollectionsShowcase() {
                   <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
                 </span>
               </div>
-            </Link>
-          ))}
+              </Link>
+            );
+          })}
         </div>
       </div>
     </section>
@@ -283,45 +293,64 @@ export function FeaturedProductsSection({
 
 const CATEGORY_MEDIA: Record<
   (typeof PRODUCT_CATEGORIES)[number],
-  { image?: string; alt?: string; subtitle: string }
+  { image?: string; alt?: string; subtitle: string; fit?: "cover" | "contain" }
 > = {
   "Executive Gift Sets": {
-    image: "/images/categories/executive-gift-sets.jpg",
-    alt: "Open matte forest-green executive gift box with leather journal, brass pen, and walnut valet tray",
+    image: "/images/products/vcube-executive-desk-set-of-6-1.jpg",
+    alt: "V-CUBE DESIGNS Executive Vegan Leather Desk Gift Set of 6 in Tan",
     subtitle: "Rigid Presentation Suites",
+    fit: "cover",
   },
   Watches: {
-    image: "/images/categories/watches.jpg",
-    alt: "Luxury analog wristwatch in brushed sunlight studio setting",
+    image: "/images/products/tommy-hilfiger-skeletal-dial-leather-b0f1mvj9sp-1.jpg",
+    alt: "Tommy Hilfiger Rose Gold & Navy Skeletal Dial Leather Watch",
     subtitle: "Quartz & Multifunction",
+    fit: "contain",
   },
   "Bags and Backpacks": {
-    image: "/images/categories/bags-and-backpacks.jpg",
-    alt: "Structured espresso leather briefcase and matte black commuter backpack on travertine stone",
+    image: "/images/products/hyatt-leather-office-bag-16l-1.jpg",
+    alt: "HYATT Genuine Leather 16L Executive Office Briefcase",
     subtitle: "Briefcases & Commuter Carry",
+    fit: "contain",
   },
   "Leather Wallets": {
+    image: "/images/products/scarters-slim-trifold-wallet-men-1.jpg",
+    alt: "Scarters Slim Vertical Trifold RFID Leather Wallet in Deep Blue",
     subtitle: "Slim Bifolds & Cardholders",
+    fit: "contain",
   },
   "Premium Office Accessories": {
+    image: "/images/products/dailyobjects-bar-desk-organizer-1.jpg",
+    alt: "DailyObjects Bar Modular Aluminium Desk Organizer Set in Slate",
     subtitle: "Padfolios & Desk Organization",
+    fit: "contain",
   },
   "Desk Essentials": {
-    subtitle: "Walnut & Brass Catchalls",
+    image: "/images/products/vcube-leather-5-comp-desk-organizer-1.jpg",
+    alt: "V-CUBE DESIGNS 5-Compartment Vegan Leather Desk Organizer in Tan",
+    subtitle: "Mats & Desk Organizers",
+    fit: "contain",
   },
   Stationery: {
+    image: "/images/products/sheaffer-300-9312-pen-cardholder-set-1.jpg",
+    alt: "Sheaffer Gift 300 9312 Glossy Black Ballpoint Pen and Business Card Holder in presentation box",
     subtitle: "Archival Journals & Pens",
+    fit: "contain",
   },
   "Travel Accessories": {
+    image: "/images/products/spigen-rfid-passport-travel-wallet-1.jpg",
+    alt: "Spigen RFID Blocking Passport Holder & Travel Wallet in Military Green",
     subtitle: "Watch Rolls & Passport Sleeves",
+    fit: "contain",
   },
   "Personal Accessories": {
-    subtitle: "Cufflinks, Ties & Silk",
+    subtitle: "Cufflinks, Ties & Belts",
   },
   "Corporate Gifts": {
     image: "/images/categories/corporate-gifts.jpg",
     alt: "Matching forest-green corporate presentation gift boxes tied with linen belly-bands",
     subtitle: "Bulk Onboarding Suites",
+    fit: "cover",
   },
 };
 
@@ -373,14 +402,24 @@ export function CategoryDirectorySection() {
                 href={`/shop?category=${encodeURIComponent(category)}`}
                 className="group flex flex-col overflow-hidden border border-[#E2DBD0] bg-[#FAF8F4] hover:border-[#243B31] transition-colors"
               >
-                <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-[#E2DBD0] bg-[#F3EFE7]">
+                <div
+                  className={`relative aspect-[4/3] w-full overflow-hidden border-b border-[#E2DBD0] ${
+                    media.image && media.fit === "contain"
+                      ? "bg-[#FFFFFF]"
+                      : "bg-[#F3EFE7]"
+                  }`}
+                >
                   {media.image ? (
                     <Image
                       src={media.image}
                       alt={media.alt ?? category}
                       fill
                       sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
-                      className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                      className={`${
+                        media.fit === "contain"
+                          ? "object-contain p-3"
+                          : "object-cover"
+                      } transition-transform duration-500 group-hover:scale-[1.04]`}
                     />
                   ) : (
                     <div className="flex h-full w-full flex-col items-center justify-center bg-[radial-gradient(circle_at_top,_#FAF8F4_0%,_#EAE3D5_100%)] p-4">
@@ -528,13 +567,13 @@ export function RecipientEditorialSplit() {
             href="/collections/gifts-for-him"
             className="group border border-[#E2DBD0] bg-[#FAF8F4] hover:border-[#243B31] transition-colors"
           >
-            <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EAE3D5]">
+            <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#FFFFFF]">
               <Image
-                src="/images/collections/gifts-for-him.png"
-                alt="Curated gifts for him featuring chronograph watch, bifold wallet, and cufflinks"
+                src="/images/products/titan-workwear-hunter-green-leather-nt1802nl02-1.jpg"
+                alt="Titan Workwear Quartz Analog Hunter Green Dial Leather Watch for Men"
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
-                className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                className="object-contain p-5 transition-transform duration-500 group-hover:scale-[1.03]"
               />
             </div>
             <div className="p-6 sm:p-8">
@@ -558,13 +597,13 @@ export function RecipientEditorialSplit() {
             href="/collections/gifts-for-her"
             className="group border border-[#E2DBD0] bg-[#FAF8F4] hover:border-[#243B31] transition-colors"
           >
-            <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EAE3D5]">
+            <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#FFFFFF]">
               <Image
-                src="/images/collections/gifts-for-her.png"
-                alt="Curated gifts for her featuring dress watch, structured work tote, and linen stationery"
+                src="/images/products/titan-raga-grace-mother-of-pearl-women-1.jpg"
+                alt="Titan Raga Grace Mother of Pearl Dial Rose Gold Watch for Women"
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
-                className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                className="object-contain p-5 transition-transform duration-500 group-hover:scale-[1.03]"
               />
             </div>
             <div className="p-6 sm:p-8">
@@ -625,7 +664,7 @@ export function CorporateGiftingBanner() {
           <div className="lg:col-span-6">
             <div className="relative aspect-[4/3] w-full overflow-hidden border border-[#FAF8F4]/20">
               <Image
-                src="/images/brand/corporate-gifting.png"
+                src="/images/categories/corporate-gifts.jpg"
                 alt="Corporate employee onboarding gift boxes and desk essentials prepared for dispatch"
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
@@ -700,13 +739,13 @@ export function WhyShopAndStorySection() {
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
             <div className="lg:col-span-6">
-              <div className="relative aspect-[4/3] w-full overflow-hidden border border-[#E2DBD0]">
+              <div className="relative aspect-[4/3] w-full overflow-hidden border border-[#E2DBD0] bg-[#FFFFFF]">
                 <Image
-                  src="/images/brand/story-atelier.png"
-                  alt="Artisan leather swatches, brass instruments, and archival linen paper on workbench"
+                  src="/images/products/dailyobjects-vegan-leather-desk-mat-1.jpg"
+                  alt="Vegan leather desk mat arranged with minimalist laptop, notebook, and desk essentials"
                   fill
                   sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-cover"
+                  className="object-contain p-4"
                 />
               </div>
             </div>

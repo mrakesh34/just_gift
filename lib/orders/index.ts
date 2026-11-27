@@ -12,7 +12,7 @@ import {
   type OrderPaymentChannel,
   type OrderRecord,
 } from "@/lib/database";
-import { sendCodOrderConfirmedEmail, sendOrderPlacedEmail } from "@/lib/email/brevo";
+import { sendCodOrderConfirmedEmail } from "@/lib/email/brevo";
 import { generateOrderReference } from "@/lib/utilities/crypto";
 import type { CreateOrderInput } from "@/lib/validation/checkout";
 import { createOrderAccessToken, hashOrderAccessToken } from "./tokens";
@@ -306,14 +306,10 @@ export async function createValidatedOrder(
       ? trackingToken
       : createOrderAccessToken(order.orderRef, order.customerEmail);
 
-    if (createdNew) {
-      if (order.preferredGateway === "cod") {
-        const claimed = await repo.claimConfirmationEmailSend(order.id);
-        if (claimed) {
-          await sendCodOrderConfirmedEmail(order);
-        }
-      } else {
-        await sendOrderPlacedEmail(order);
+    if (createdNew && order.preferredGateway === "cod") {
+      const claimed = await repo.claimConfirmationEmailSend(order.id);
+      if (claimed) {
+        await sendCodOrderConfirmedEmail(order);
       }
     }
 
