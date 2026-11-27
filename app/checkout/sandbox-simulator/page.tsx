@@ -10,7 +10,7 @@ function SandboxSimulatorInner() {
   const params = useSearchParams();
   const { clearCart } = useCart();
 
-  const provider = params.get("provider") ?? "razorpay";
+  const provider = params.get("provider") ?? "online";
   const orderRef = params.get("order_ref") ?? "";
   const providerOrderId = params.get("provider_order_id") ?? "";
   const token = params.get("token") ?? "";
@@ -72,14 +72,14 @@ function SandboxSimulatorInner() {
     <div className="mx-auto max-w-2xl border border-[#C9BFB0] bg-[#FFFFFF] p-8 sm:p-10">
       <div className="inline-flex items-center gap-2 border border-[#9A7B4F]/40 bg-[#F3EFE7] px-3 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-[#9A7B4F]">
         <ShieldAlert className="h-3.5 w-3.5" />
-        Local Sandbox Simulator ({provider.toUpperCase()})
+        Local Sandbox Simulator (Online Payment)
       </div>
 
       <h1 className="mt-4 font-editorial text-3xl sm:text-4xl font-medium text-[#1C1B19]">
-        Simulated Gateway Checkout
+        Simulated Online Checkout
       </h1>
       <p className="mt-2 text-sm leading-relaxed text-[#59554E]">
-        Merchant API keys for <span className="font-semibold uppercase">{provider}</span> are not configured in this sandbox environment. Select an outcome below to exercise the real server-side order reconciliation, stock reservation, and tracking pipeline.
+        Online payment gateway credentials are not configured in this sandbox environment. Select an outcome below to exercise the real server-side order reconciliation, stock reservation, and tracking pipeline.
       </p>
 
       <div className="mt-5 border border-[#E2DBD0] bg-[#FAF8F4] p-4 text-xs font-mono space-y-1 text-[#59554E]">

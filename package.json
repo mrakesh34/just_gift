@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "seed": "node scripts/generate-seed.mjs"
   },
   "dependencies": {
     "@cashfreepayments/cashfree-js": "^1.0.7",
@@ -19,7 +20,6 @@
     "razorpay": "^2.9.8",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "resend": "^6.40.1",
     "tailwind-merge": "^3.7.1",
     "zod": "^4.6.7"
   },

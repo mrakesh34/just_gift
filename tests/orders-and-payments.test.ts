@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as createOrderRoute } from "@/app/api/orders/route";
 import { POST as cashfreeCreateRoute } from "@/app/api/payments/cashfree/create/route";
+import { POST as onlineCreateRoute } from "@/app/api/payments/online/create/route";
 import { POST as cashfreeWebhookRoute } from "@/app/api/webhooks/cashfree/route";
 import { POST as razorpayWebhookRoute } from "@/app/api/webhooks/razorpay/route";
 import { POST as sandboxCompleteRoute } from "@/app/api/payments/sandbox/complete/route";
@@ -36,12 +37,12 @@ function validOrderBody(overrides: Record<string, unknown> = {}) {
     billingSameAsShipping: true,
     giftMessage: "Warm wishes",
     giftWrap: false,
-    paymentGateway: "cashfree",
+    paymentMethod: "online",
     acceptedPolicies: true,
     items: [
       {
-        productId: "prod_kit_founders_desk",
-        sku: "TGE-KIT-01-OLV",
+        productId: "prod_watch_titan_nt1802nl02",
+        sku: "TITAN-NT1802NL02",
         quantity: 1,
       },
     ],
@@ -53,11 +54,14 @@ describe("Orders, inventory concurrency, and security rules", () => {
   beforeEach(() => {
     resetLocalSandboxState();
     process.env.PAYMENT_ENV = "sandbox";
+    process.env.ONLINE_PAYMENT_GATEWAY = "razorpay";
+    process.env.COD_ENABLED = "true";
     process.env.CASHFREE_ENV = "sandbox";
     delete process.env.CASHFREE_APP_ID;
     delete process.env.CASHFREE_SECRET_KEY;
     delete process.env.RAZORPAY_KEY_ID;
     delete process.env.RAZORPAY_KEY_SECRET;
+    delete process.env.BREVO_API_KEY;
   });
 
   it("ignores any tampered client price and computes authoritative INR paise totals", async () => {
@@ -79,9 +83,9 @@ describe("Orders, inventory concurrency, and security rules", () => {
     };
     expect(res.status).toBe(201);
     expect(json.ok).toBe(true);
-    // Founder's Desk Ensemble is ₹6,490 = 649000 paise (free shipping >= ₹2,500)
-    expect(json.order.subtotalPaise).toBe(649000);
-    expect(json.order.grandTotalPaise).toBe(649000);
+    // Titan Workwear Hunter Green is ₹3,599 = 359900 paise (free shipping >= ₹2,500)
+    expect(json.order.subtotalPaise).toBe(359900);
+    expect(json.order.grandTotalPaise).toBe(359900);
   });
 
   it("rejects invalid SKUs cleanly", async () => {
@@ -99,7 +103,7 @@ describe("Orders, inventory concurrency, and security rules", () => {
   });
 
   it("prevents overselling under simultaneous checkout attempts and releases expired holds", async () => {
-    setLocalSandboxSkuStock("TGE-KIT-01-OLV", 3);
+    setLocalSandboxSkuStock("TITAN-NT1802NL02", 3);
 
     const makeReq = (qty: number, ip: string) =>
       createOrderRoute(
@@ -110,8 +114,8 @@ describe("Orders, inventory concurrency, and security rules", () => {
             validOrderBody({
               items: [
                 {
-                  productId: "prod_kit_founders_desk",
-                  sku: "TGE-KIT-01-OLV",
+                  productId: "prod_watch_titan_nt1802nl02",
+                  sku: "TITAN-NT1802NL02",
                   quantity: qty,
                 },
               ],
@@ -125,13 +129,13 @@ describe("Orders, inventory concurrency, and security rules", () => {
     expect(statuses).toEqual([201, 409]);
 
     const repo = getStoreRepository();
-    let inv = await repo.getInventorySnapshot(["TGE-KIT-01-OLV"]);
-    expect(inv["TGE-KIT-01-OLV"].available).toBe(1);
+    let inv = await repo.getInventorySnapshot(["TITAN-NT1802NL02"]);
+    expect(inv["TITAN-NT1802NL02"].available).toBe(1);
 
     // Expire reservations and confirm available stock returns to 3
     expireLocalSandboxReservationsNow();
-    inv = await repo.getInventorySnapshot(["TGE-KIT-01-OLV"]);
-    expect(inv["TGE-KIT-01-OLV"].available).toBe(3);
+    inv = await repo.getInventorySnapshot(["TITAN-NT1802NL02"]);
+    expect(inv["TITAN-NT1802NL02"].available).toBe(3);
   });
 
   it("deduplicates duplicate order requests using idempotencyKey", async () => {
@@ -155,10 +159,12 @@ describe("Orders, inventory concurrency, and security rules", () => {
   });
 });
 
-describe("Cashfree & Razorpay gateway verification, webhooks, and tracking security", () => {
+describe("Cashfree & Razorpay gateway verification, webhooks, COD, Brevo, and tracking security", () => {
   beforeEach(() => {
     resetLocalSandboxState();
     process.env.PAYMENT_ENV = "sandbox";
+    process.env.ONLINE_PAYMENT_GATEWAY = "cashfree";
+    process.env.COD_ENABLED = "true";
     process.env.CASHFREE_ENV = "sandbox";
     delete process.env.CASHFREE_APP_ID;
     delete process.env.CASHFREE_SECRET_KEY;
@@ -166,20 +172,74 @@ describe("Cashfree & Razorpay gateway verification, webhooks, and tracking secur
     delete process.env.RAZORPAY_KEY_ID;
     delete process.env.RAZORPAY_KEY_SECRET;
     delete process.env.RAZORPAY_WEBHOOK_SECRET;
+    delete process.env.BREVO_API_KEY;
   });
 
-  it("processes Cashfree sandbox flow, prevents duplicate payment on paid orders, and enforces tracking auth", async () => {
+  it("confirms COD orders immediately, deducts stock, sends Brevo email, and blocks online payment initiation", async () => {
+    setLocalSandboxSkuStock("TITAN-NT1802NL02", 5);
+    process.env.BREVO_API_KEY = "xkeysib-test-brevo-key";
+    process.env.EMAIL_FROM = "Krishiv Enterprise <djdahibara@gmail.com>";
+
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(new Response(JSON.stringify({ messageId: "<msg-1>" }), { status: 201 }));
+
+    const orderRes = await createOrderRoute(
+      new Request("http://localhost:3000/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-forwarded-for": "10.0.1.9" },
+        body: JSON.stringify(validOrderBody({ paymentMethod: "cod" })),
+      })
+    );
+    const json = await orderRes.json();
+
+    expect(orderRes.status).toBe(201);
+    expect(json.order.paymentMethod).toBe("cod");
+    expect(json.order.orderStatus).toBe("confirmed");
+    expect(json.order.paymentStatus).toBe("unpaid");
+
+    // Verify Brevo API called once with api-key header
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    const [brevoUrl, brevoInit] = fetchSpy.mock.calls[0];
+    expect(brevoUrl).toBe("https://api.brevo.com/v3/smtp/email");
+    expect((brevoInit?.headers as Record<string, string>)["api-key"]).toBe("xkeysib-test-brevo-key");
+    fetchSpy.mockRestore();
+
+    // Verify stock deducted immediately and not left as an expiring active reservation
+    const repo = getStoreRepository();
+    expireLocalSandboxReservationsNow();
+    const inv = await repo.getInventorySnapshot(["TITAN-NT1802NL02"]);
+    expect(inv["TITAN-NT1802NL02"].stockQuantity).toBe(4);
+    expect(inv["TITAN-NT1802NL02"].available).toBe(4);
+    expect(inv["TITAN-NT1802NL02"].unitsSold).toBe(1);
+
+    // Online payment initiation on COD order must be rejected (409)
+    const onlineRes = await onlineCreateRoute(
+      new Request("http://localhost:3000/api/payments/online/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderRef: json.order.orderRef,
+          trackingToken: json.trackingToken,
+          idempotencyKey: "pay_cod_block_01",
+        }),
+      })
+    );
+    expect(onlineRes.status).toBe(409);
+  });
+
+  it("processes single online gateway sandbox flow via /api/payments/online/create, prevents duplicate payment, and enforces tracking auth", async () => {
     const orderRes = await createOrderRoute(
       new Request("http://localhost:3000/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-forwarded-for": "10.0.1.1" },
-        body: JSON.stringify(validOrderBody({ paymentGateway: "cashfree" })),
+        body: JSON.stringify(validOrderBody({ paymentMethod: "online" })),
       })
     );
     const { order, trackingToken } = await orderRes.json();
 
-    const cfRes = await cashfreeCreateRoute(
-      new Request("http://localhost:3000/api/payments/cashfree/create", {
+    const cfRes = await onlineCreateRoute(
+      new Request("http://localhost:3000/api/payments/online/create", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -251,7 +311,7 @@ describe("Cashfree & Razorpay gateway verification, webhooks, and tracking secur
       new Response(
         JSON.stringify({
           order_id: "CF_ORD_TEST_01",
-          order_amount: 6490.0,
+          order_amount: 3599.0,
           order_currency: "INR",
           order_status: "ACTIVE",
           payment_session_id: "session_real_sandbox_123",
@@ -264,7 +324,7 @@ describe("Cashfree & Razorpay gateway verification, webhooks, and tracking secur
       new Request("http://localhost:3000/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-forwarded-for": "10.0.1.2" },
-        body: JSON.stringify(validOrderBody({ paymentGateway: "cashfree" })),
+        body: JSON.stringify(validOrderBody({ paymentMethod: "online" })),
       })
     );
     const { order, trackingToken } = await orderRes.json();
@@ -288,11 +348,11 @@ describe("Cashfree & Razorpay gateway verification, webhooks, and tracking secur
     const webhookBody = JSON.stringify({
       type: "PAYMENT_SUCCESS_WEBHOOK",
       data: {
-        order: { order_id: "CF_ORD_TEST_01", order_amount: 6490.0, order_currency: "INR" },
+        order: { order_id: "CF_ORD_TEST_01", order_amount: 3599.0, order_currency: "INR" },
         payment: {
           cf_payment_id: "99887766",
           payment_status: "SUCCESS",
-          payment_amount: 6490.0,
+          payment_amount: 3599.0,
           payment_currency: "INR",
         },
       },
@@ -351,6 +411,7 @@ describe("Cashfree & Razorpay gateway verification, webhooks, and tracking secur
   });
 
   it("verifies Razorpay webhook signature, rejects amount/currency mismatches, and handles delayed webhook reconciliation", async () => {
+    process.env.ONLINE_PAYMENT_GATEWAY = "razorpay";
     process.env.RAZORPAY_KEY_ID = "rzp_test_1234567890";
     process.env.RAZORPAY_KEY_SECRET = "rzp_secret_123456";
     process.env.RAZORPAY_WEBHOOK_SECRET = "rzp_wh_secret_123456";
@@ -359,7 +420,7 @@ describe("Cashfree & Razorpay gateway verification, webhooks, and tracking secur
       new Request("http://localhost:3000/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-forwarded-for": "10.0.1.3" },
-        body: JSON.stringify(validOrderBody({ paymentGateway: "razorpay" })),
+        body: JSON.stringify(validOrderBody({ paymentMethod: "online" })),
       })
     );
     const { order } = await orderRes.json();
@@ -415,7 +476,7 @@ describe("Cashfree & Razorpay gateway verification, webhooks, and tracking secur
         order: {
           entity: {
             id: "order_rzp_test_001",
-            amount: 649000,
+            amount: 359900,
             currency: "INR",
             status: "paid",
           },
@@ -424,7 +485,7 @@ describe("Cashfree & Razorpay gateway verification, webhooks, and tracking secur
           entity: {
             id: "pay_rzp_valid_001",
             order_id: "order_rzp_test_001",
-            amount: 649000,
+            amount: 359900,
             currency: "INR",
             status: "captured",
           },

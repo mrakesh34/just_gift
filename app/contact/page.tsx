@@ -4,9 +4,9 @@ import { ContactFormClient } from "@/components/shared/ContactFormClient";
 import { brandConfig } from "@/lib/config/brand";
 
 export const metadata: Metadata = {
-  title: "Contact Us & Corporate Concierge",
+  title: "Contact Us & Corporate Support",
   description:
-    "Reach The Gifting Edit client care or request corporate onboarding and leadership hamper quotes across India.",
+    "Reach Krishiv Enterprise client care or request corporate onboarding and leadership hamper quotes across India.",
   alternates: { canonical: "/contact" },
 };
 
@@ -35,7 +35,7 @@ export default function ContactPage() {
                 Direct Channels
               </h2>
               <p>
-                <strong className="text-[#1C1B19]">Client Concierge:</strong>{" "}
+                <strong className="text-[#1C1B19]">Customer Care:</strong>{" "}
                 {brandConfig.contact.supportEmail}
               </p>
               <p>
@@ -54,11 +54,11 @@ export default function ContactPage() {
 
             <div className="border border-[#E2DBD0] bg-[#F3EFE7] p-6 space-y-2 text-xs">
               <p className="font-semibold uppercase tracking-[0.14em] text-[#1C1B19]">
-                Configured Business Placeholders
+                Business Details
               </p>
               <p>Legal Entity: {brandConfig.legal.entityName}</p>
+              <p>Owner: {brandConfig.legal.ownerName}</p>
               <p>Registered Office: {brandConfig.legal.registeredAddress}</p>
-              <p>GSTIN: {brandConfig.legal.gstin}</p>
             </div>
           </div>
 

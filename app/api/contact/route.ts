@@ -31,7 +31,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       ok: true,
       message:
-        "Thank you for reaching out. Our gifting concierge will respond within one business day.",
+        "Thank you for reaching out. Our team will respond within one business day.",
     });
   } catch (err) {
     console.error("[Contact API] Error:", err);

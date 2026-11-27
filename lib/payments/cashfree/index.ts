@@ -197,7 +197,7 @@ export class CashfreePaymentAdapter implements PaymentGatewayAdapter {
         return_url: returnUrl,
         notify_url: notifyUrl.startsWith("https://") ? notifyUrl : undefined,
       },
-      order_note: `The Gifting Edit order ${params.order.orderRef}`,
+      order_note: `Krishiv Enterprise order ${params.order.orderRef}`,
     };
 
     const res = await fetch(`${cfg.baseUrl}/orders`, {

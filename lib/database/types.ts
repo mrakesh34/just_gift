@@ -17,6 +17,8 @@ export type PaymentStatus =
 
 export type PaymentProvider = "cashfree" | "razorpay";
 
+export type OrderPaymentChannel = PaymentProvider | "cod";
+
 export type PaymentAttemptStatus =
   | "created"
   | "pending"
@@ -88,11 +90,35 @@ export interface ShipmentRecord {
   updatedAt: string;
 }
 
+export interface UserRecord {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string | null;
+  defaultAddress: StoredAddress | null;
+  passwordHash: string;
+  emailVerifiedAt: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface EmailOtpRecord {
+  id: string;
+  email: string;
+  purpose: "signup";
+  otpHash: string;
+  attempts: number;
+  expiresAt: string;
+  consumedAt: string | null;
+  createdAt: string;
+}
+
 export interface OrderRecord {
   id: string;
   orderRef: string;
   idempotencyKey: string | null;
   accessTokenHash: string;
+  userId?: string | null;
   customerName: string;
   customerEmail: string;
   customerPhone: string;
@@ -108,8 +134,10 @@ export interface OrderRecord {
   currency: "INR";
   orderStatus: OrderStatus;
   paymentStatus: PaymentStatus;
-  preferredGateway: PaymentProvider;
+  preferredGateway: OrderPaymentChannel;
   confirmationEmailSentAt: string | null;
+  cancelledAt?: string | null;
+  cancellationReason?: string | null;
   createdAt: string;
   updatedAt: string;
   items: OrderItemRecord[];
@@ -131,6 +159,7 @@ export interface CreateOrderStoreParams {
   orderRef: string;
   idempotencyKey: string;
   accessTokenHash: string;
+  userId?: string | null;
   customerName: string;
   customerEmail: string;
   customerPhone: string;
@@ -143,7 +172,7 @@ export interface CreateOrderStoreParams {
   giftWrapPaise: number;
   taxPaise: number;
   grandTotalPaise: number;
-  preferredGateway: PaymentProvider;
+  preferredGateway: OrderPaymentChannel;
   reservationTtlMinutes: number;
   items: Array<{
     productId: string;
@@ -232,4 +261,32 @@ export interface StoreRepository {
     estimatedQuantity?: string;
     message: string;
   }): Promise<void>;
+  createEmailOtp(params: {
+    email: string;
+    purpose: "signup";
+    otpHash: string;
+    expiresAt: string;
+  }): Promise<void>;
+  getLatestActiveEmailOtp(email: string, purpose: "signup"): Promise<EmailOtpRecord | null>;
+  incrementEmailOtpAttempts(otpId: string): Promise<void>;
+  consumeEmailOtp(otpId: string): Promise<void>;
+  createUser(params: {
+    fullName: string;
+    email: string;
+    passwordHash: string;
+    phone?: string | null;
+  }): Promise<UserRecord>;
+  getUserByEmail(email: string): Promise<UserRecord | null>;
+  getUserById(userId: string): Promise<UserRecord | null>;
+  updateUserProfile(params: {
+    userId: string;
+    fullName: string;
+    phone: string | null;
+    defaultAddress: StoredAddress | null;
+  }): Promise<UserRecord>;
+  getOrdersForUser(userId: string, email: string): Promise<OrderRecord[]>;
+  cancelOrder(params: {
+    orderId: string;
+    reason?: string | null;
+  }): Promise<{ newlyCancelled: boolean; order: OrderRecord }>;
 }

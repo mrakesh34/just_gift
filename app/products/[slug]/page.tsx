@@ -14,6 +14,7 @@ import { brandConfig } from "@/lib/config/brand";
 import { getSiteUrl } from "@/lib/config/env";
 import { getStorefrontInventoryMap } from "@/lib/inventory";
 import { paiseToRupeesNumber } from "@/lib/utilities/currency";
+import { getExpectedDeliveryRange } from "@/lib/utilities/delivery";
 
 export function generateStaticParams() {
   return getPublishedProducts().map((p) => ({ slug: p.slug }));
@@ -86,7 +87,11 @@ async function ProductLiveSection({ slug }: { slug: string }) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <ProductDetailClient product={product} inventoryMap={inventoryMap} />
+      <ProductDetailClient
+        product={product}
+        inventoryMap={inventoryMap}
+        expectedDeliveryLabel={getExpectedDeliveryRange().label}
+      />
 
       {related.length > 0 && (
         <section className="mt-16 border-t border-[#E2DBD0] pt-14">
@@ -111,7 +116,7 @@ async function ProductLiveSection({ slug }: { slug: string }) {
   );
 }
 
-export default async function ProductDetailPage({
+async function ProductDetailContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -123,27 +128,48 @@ export default async function ProductDetailPage({
   }
 
   return (
+    <>
+      <nav aria-label="Breadcrumb" className="mb-8 flex flex-wrap items-center gap-2 text-xs text-[#59554E]">
+        <Link href="/" className="hover:text-[#1C1B19]">
+          Home
+        </Link>
+        <span>/</span>
+        <Link href="/shop" className="hover:text-[#1C1B19]">
+          Shop
+        </Link>
+        <span>/</span>
+        <Link
+          href={`/shop?category=${encodeURIComponent(product.category)}`}
+          className="hover:text-[#1C1B19]"
+        >
+          {product.category}
+        </Link>
+        <span>/</span>
+        <span className="text-[#1C1B19]">{product.name}</span>
+      </nav>
+
+      <Suspense
+        fallback={
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+            <div className="lg:col-span-7 aspect-[4/5] bg-[#F3EFE7] border border-[#E2DBD0] animate-pulse" />
+            <div className="lg:col-span-5 h-96 bg-[#F3EFE7] border border-[#E2DBD0] animate-pulse" />
+          </div>
+        }
+      >
+        <ProductLiveSection slug={slug} />
+      </Suspense>
+    </>
+  );
+}
+
+export default function ProductDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
     <div className="bg-[#FAF8F4]">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
-        <nav aria-label="Breadcrumb" className="mb-8 flex flex-wrap items-center gap-2 text-xs text-[#59554E]">
-          <Link href="/" className="hover:text-[#1C1B19]">
-            Home
-          </Link>
-          <span>/</span>
-          <Link href="/shop" className="hover:text-[#1C1B19]">
-            Shop
-          </Link>
-          <span>/</span>
-          <Link
-            href={`/shop?category=${encodeURIComponent(product.category)}`}
-            className="hover:text-[#1C1B19]"
-          >
-            {product.category}
-          </Link>
-          <span>/</span>
-          <span className="text-[#1C1B19]">{product.name}</span>
-        </nav>
-
         <Suspense
           fallback={
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
@@ -152,7 +178,7 @@ export default async function ProductDetailPage({
             </div>
           }
         >
-          <ProductLiveSection slug={slug} />
+          <ProductDetailContent params={params} />
         </Suspense>
       </div>
     </div>

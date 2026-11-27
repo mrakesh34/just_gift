@@ -33,9 +33,8 @@ export function PolicyLayout({
 
       <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="mb-8 border border-[#9A7B4F]/40 bg-[#F3EFE7] p-4 text-xs leading-relaxed text-[#59554E]">
-          <strong className="text-[#1C1B19]">Business Compliance Notice:</strong>{" "}
-          Before accepting live production transactions, ensure{" "}
-          <code className="font-mono text-[#1C1B19]">lib/config/brand.ts</code> is updated with your verified legal entity name, registered Indian office address, GSTIN, and statutory grievance officer details.
+          <strong className="text-[#1C1B19]">Merchant Information:</strong>{" "}
+          Operated by {brandConfig.legal.entityName} (Owner: {brandConfig.legal.ownerName}) · {brandConfig.legal.registeredAddress} · Phone: {brandConfig.contact.phoneDisplay}
         </div>
 
         <article className="space-y-6 text-sm sm:text-base leading-relaxed text-[#59554E] [&_h2]:font-editorial [&_h2]:text-2xl [&_h2]:font-medium [&_h2]:text-[#1C1B19] [&_h2]:pt-4 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1.5">

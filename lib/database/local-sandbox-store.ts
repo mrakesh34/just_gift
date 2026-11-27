@@ -2,13 +2,16 @@ import crypto from "node:crypto";
 import { getAllCatalogueSkus } from "@/lib/catalogue";
 import type {
   CreateOrderStoreParams,
+  EmailOtpRecord,
   OrderItemRecord,
   OrderRecord,
   PaymentProvider,
   PaymentRecord,
   ShipmentRecord,
   SkuInventorySnapshot,
+  StoredAddress,
   StoreRepository,
+  UserRecord,
 } from "./types";
 
 interface LocalReservation {
@@ -41,6 +44,9 @@ interface LocalSandboxState {
   webhookEvents: Map<string, LocalWebhookEvent>;
   newsletterEmails: Set<string>;
   inquiries: Array<Record<string, unknown>>;
+  usersById: Map<string, UserRecord>;
+  userIdByEmail: Map<string, string>;
+  emailOtps: EmailOtpRecord[];
 }
 
 function createInitialState(): LocalSandboxState {
@@ -65,6 +71,9 @@ function createInitialState(): LocalSandboxState {
     webhookEvents: new Map(),
     newsletterEmails: new Set(),
     inquiries: [],
+    usersById: new Map(),
+    userIdByEmail: new Map(),
+    emailOtps: [],
   };
 }
 
@@ -197,11 +206,14 @@ export class LocalSandboxStore implements StoreRepository {
       updatedAt: nowIso,
     };
 
+    const isCod = params.preferredGateway === "cod";
+
     const order: OrderRecord = {
       id: orderId,
       orderRef: params.orderRef,
       idempotencyKey: params.idempotencyKey,
       accessTokenHash: params.accessTokenHash,
+      userId: params.userId ?? null,
       customerName: params.customerName,
       customerEmail: params.customerEmail,
       customerPhone: params.customerPhone,
@@ -215,10 +227,12 @@ export class LocalSandboxStore implements StoreRepository {
       taxPaise: params.taxPaise,
       grandTotalPaise: params.grandTotalPaise,
       currency: "INR",
-      orderStatus: "pending_payment",
+      orderStatus: isCod ? "confirmed" : "pending_payment",
       paymentStatus: "unpaid",
       preferredGateway: params.preferredGateway,
       confirmationEmailSentAt: null,
+      cancelledAt: null,
+      cancellationReason: null,
       createdAt: nowIso,
       updatedAt: nowIso,
       items,
@@ -228,16 +242,30 @@ export class LocalSandboxStore implements StoreRepository {
 
     for (const [sku, qty] of qtyBySku.entries()) {
       const inv = state.inventory.get(sku)!;
-      inv.reservedQuantity += qty;
-      inv.available = Math.max(0, inv.stockQuantity - inv.reservedQuantity);
-      state.reservations.push({
-        id: crypto.randomUUID(),
-        orderId,
-        sku,
-        quantity: qty,
-        status: "active",
-        expiresAtMs,
-      });
+      if (isCod) {
+        inv.stockQuantity = Math.max(0, inv.stockQuantity - qty);
+        inv.unitsSold += qty;
+        inv.available = Math.max(0, inv.stockQuantity - inv.reservedQuantity);
+        state.reservations.push({
+          id: crypto.randomUUID(),
+          orderId,
+          sku,
+          quantity: qty,
+          status: "confirmed",
+          expiresAtMs,
+        });
+      } else {
+        inv.reservedQuantity += qty;
+        inv.available = Math.max(0, inv.stockQuantity - inv.reservedQuantity);
+        state.reservations.push({
+          id: crypto.randomUUID(),
+          orderId,
+          sku,
+          quantity: qty,
+          status: "active",
+          expiresAtMs,
+        });
+      }
     }
 
     state.ordersById.set(orderId, order);
@@ -541,5 +569,201 @@ export class LocalSandboxStore implements StoreRepository {
   }): Promise<void> {
     const state = getState();
     state.inquiries.push({ ...params, createdAt: new Date().toISOString() });
+  }
+
+  async createEmailOtp(params: {
+    email: string;
+    purpose: "signup";
+    otpHash: string;
+    expiresAt: string;
+  }): Promise<void> {
+    const state = getState();
+    state.emailOtps.push({
+      id: crypto.randomUUID(),
+      email: params.email.toLowerCase(),
+      purpose: params.purpose,
+      otpHash: params.otpHash,
+      attempts: 0,
+      expiresAt: params.expiresAt,
+      consumedAt: null,
+      createdAt: new Date().toISOString(),
+    });
+  }
+
+  async getLatestActiveEmailOtp(
+    email: string,
+    purpose: "signup"
+  ): Promise<EmailOtpRecord | null> {
+    const state = getState();
+    const targetEmail = email.toLowerCase();
+    const matches = state.emailOtps
+      .filter(
+        (otp) =>
+          otp.email === targetEmail &&
+          otp.purpose === purpose &&
+          otp.consumedAt === null
+      )
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+    return matches[0] ? structuredClone(matches[0]) : null;
+  }
+
+  async incrementEmailOtpAttempts(otpId: string): Promise<void> {
+    const state = getState();
+    const otp = state.emailOtps.find((o) => o.id === otpId);
+    if (otp) otp.attempts += 1;
+  }
+
+  async consumeEmailOtp(otpId: string): Promise<void> {
+    const state = getState();
+    const otp = state.emailOtps.find((o) => o.id === otpId);
+    if (otp) otp.consumedAt = new Date().toISOString();
+  }
+
+  async createUser(params: {
+    fullName: string;
+    email: string;
+    passwordHash: string;
+    phone?: string | null;
+  }): Promise<UserRecord> {
+    const state = getState();
+    const normalizedEmail = params.email.toLowerCase();
+    if (state.userIdByEmail.has(normalizedEmail)) {
+      throw new Error("USER_ALREADY_EXISTS");
+    }
+    const nowIso = new Date().toISOString();
+    const user: UserRecord = {
+      id: crypto.randomUUID(),
+      fullName: params.fullName,
+      email: normalizedEmail,
+      phone: params.phone ?? null,
+      defaultAddress: null,
+      passwordHash: params.passwordHash,
+      emailVerifiedAt: nowIso,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+    state.usersById.set(user.id, user);
+    state.userIdByEmail.set(normalizedEmail, user.id);
+    return structuredClone(user);
+  }
+
+  async getUserByEmail(email: string): Promise<UserRecord | null> {
+    const state = getState();
+    const id = state.userIdByEmail.get(email.toLowerCase());
+    if (!id) return null;
+    const user = state.usersById.get(id);
+    return user ? structuredClone(user) : null;
+  }
+
+  async getUserById(userId: string): Promise<UserRecord | null> {
+    const state = getState();
+    const user = state.usersById.get(userId);
+    return user ? structuredClone(user) : null;
+  }
+
+  async updateUserProfile(params: {
+    userId: string;
+    fullName: string;
+    phone: string | null;
+    defaultAddress: StoredAddress | null;
+  }): Promise<UserRecord> {
+    const state = getState();
+    const user = state.usersById.get(params.userId);
+    if (!user) throw new Error("USER_NOT_FOUND");
+    user.fullName = params.fullName;
+    user.phone = params.phone;
+    user.defaultAddress = params.defaultAddress ? structuredClone(params.defaultAddress) : null;
+    user.updatedAt = new Date().toISOString();
+    return structuredClone(user);
+  }
+
+  async getOrdersForUser(userId: string, email: string): Promise<OrderRecord[]> {
+    const state = getState();
+    const normalizedEmail = email.toLowerCase();
+    const results: OrderRecord[] = [];
+    for (const order of state.ordersById.values()) {
+      if (
+        order.userId === userId ||
+        order.customerEmail.toLowerCase() === normalizedEmail
+      ) {
+        results.push(structuredClone(order));
+      }
+    }
+    results.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    return results;
+  }
+
+  async cancelOrder(params: {
+    orderId: string;
+    reason?: string | null;
+  }): Promise<{ newlyCancelled: boolean; order: OrderRecord }> {
+    const state = getState();
+    const order = state.ordersById.get(params.orderId);
+    if (!order) throw new Error("ORDER_NOT_FOUND");
+
+    if (
+      order.orderStatus === "cancelled" ||
+      order.orderStatus === "refunded" ||
+      order.orderStatus === "delivered"
+    ) {
+      return { newlyCancelled: false, order: structuredClone(order) };
+    }
+
+    if (
+      order.orderStatus !== "pending_payment" &&
+      order.orderStatus !== "confirmed" &&
+      order.orderStatus !== "processing"
+    ) {
+      throw new Error("ORDER_NOT_CANCELLABLE");
+    }
+
+    const shipStatus = order.shipment?.shippingStatus;
+    if (
+      shipStatus === "dispatched" ||
+      shipStatus === "in_transit" ||
+      shipStatus === "out_for_delivery" ||
+      shipStatus === "delivered"
+    ) {
+      throw new Error("ORDER_ALREADY_DISPATCHED");
+    }
+
+    const nowIso = new Date().toISOString();
+    order.orderStatus = "cancelled";
+    if (order.paymentStatus !== "paid") {
+      order.paymentStatus = "cancelled";
+    }
+    order.cancelledAt = nowIso;
+    order.cancellationReason = params.reason?.trim() || order.cancellationReason || null;
+    order.updatedAt = nowIso;
+
+    for (const p of order.payments) {
+      if (p.status === "created" || p.status === "pending") {
+        p.status = "cancelled";
+        p.failureReason = params.reason?.trim() || "Cancelled by customer";
+        p.updatedAt = nowIso;
+      }
+    }
+
+    for (const res of state.reservations) {
+      if (res.orderId !== params.orderId) continue;
+      const inv = state.inventory.get(res.sku);
+      if (res.status === "active") {
+        if (inv) {
+          inv.reservedQuantity = Math.max(0, inv.reservedQuantity - res.quantity);
+          inv.available = Math.max(0, inv.stockQuantity - inv.reservedQuantity);
+        }
+        res.status = "released";
+      } else if (res.status === "confirmed") {
+        if (inv) {
+          inv.stockQuantity += res.quantity;
+          inv.unitsSold = Math.max(0, inv.unitsSold - res.quantity);
+          inv.available = Math.max(0, inv.stockQuantity - inv.reservedQuantity);
+        }
+        res.status = "released";
+      }
+    }
+
+    return { newlyCancelled: true, order: structuredClone(order) };
   }
 }

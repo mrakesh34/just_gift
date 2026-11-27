@@ -23,11 +23,13 @@ import { calculateDiscountPercentage, formatInrFromPaise } from "@/lib/utilities
 interface ProductDetailClientProps {
   product: Product;
   inventoryMap: Record<string, SkuInventorySnapshot>;
+  expectedDeliveryLabel: string;
 }
 
 export function ProductDetailClient({
   product,
   inventoryMap,
+  expectedDeliveryLabel,
 }: ProductDetailClientProps) {
   const router = useRouter();
   const { addItem } = useCart();
@@ -233,7 +235,9 @@ export function ProductDetailClient({
               )}
           </div>
           <p className="mt-1 text-xs text-[#59554E]">
-            Price in INR · Sample catalogue pricing (confirm GST treatment prior to live launch)
+            {product.isSampleCatalogueItem
+              ? "Price in INR · Sample catalogue pricing (confirm GST treatment prior to live launch)"
+              : "Price in INR · Verified server-side pricing"}
           </p>
 
           <p className="mt-5 text-sm sm:text-base leading-relaxed text-[#59554E]">
@@ -365,11 +369,11 @@ export function ProductDetailClient({
             <div className="flex items-start gap-3">
               <Truck className="h-4 w-4 shrink-0 text-[#243B31] mt-0.5" />
               <div>
-                <p className="font-medium text-[#1C1B19]">
-                  {brandConfig.shipping.estimatedDispatchText}
+                <p className="font-semibold text-[#1C1B19]">
+                  Expected Delivery: {expectedDeliveryLabel}
                 </p>
                 <p className="mt-0.5">
-                  {brandConfig.shipping.estimatedMetroDelivery}. Free Pan-India shipping above ₹2,500.
+                  {brandConfig.shipping.estimatedDispatchText}. Free Pan-India insured shipping above ₹2,500.
                 </p>
               </div>
             </div>
@@ -385,9 +389,9 @@ export function ProductDetailClient({
             <div className="flex items-start gap-3">
               <ShieldCheck className="h-4 w-4 shrink-0 text-[#243B31] mt-0.5" />
               <div>
-                <p className="font-medium text-[#1C1B19]">Verified Indian Payments</p>
+                <p className="font-medium text-[#1C1B19]">Flexible Indian Payments</p>
                 <p className="mt-0.5">
-                  UPI, Cards &amp; NetBanking processed via Razorpay or Cashfree with server-side verification.
+                  Online Payment (UPI, Cards &amp; NetBanking) or Cash on Delivery (COD) with server-side verification.
                 </p>
               </div>
             </div>
@@ -419,7 +423,11 @@ export function ProductDetailClient({
                 aria-expanded={openAccordion === "specs"}
                 className="flex w-full items-center justify-between py-4 text-left text-xs font-semibold uppercase tracking-[0.15em] text-[#1C1B19]"
               >
-                <span>Specifications &amp; Sample Notice</span>
+                <span>
+                  {product.isSampleCatalogueItem
+                    ? "Specifications & Sample Notice"
+                    : "Specifications"}
+                </span>
                 <ChevronDown
                   className={`h-4 w-4 transition-transform ${
                     openAccordion === "specs" ? "rotate-180" : ""
@@ -441,9 +449,11 @@ export function ProductDetailClient({
                       </div>
                     ))}
                   </dl>
-                  <p className="mt-3 text-[11px] leading-relaxed text-[#787268]">
-                    Note: This item is part of our illustrative sample catalogue. Final sourced materials, dimensions, and manufacturer warranty terms are confirmed prior to commercial launch.
-                  </p>
+                  {product.isSampleCatalogueItem && (
+                    <p className="mt-3 text-[11px] leading-relaxed text-[#787268]">
+                      Note: This item is part of our illustrative sample catalogue. Final sourced materials, dimensions, and manufacturer warranty terms are confirmed prior to commercial launch.
+                    </p>
+                  )}
                 </div>
               )}
             </div>
@@ -486,7 +496,7 @@ export function ProductDetailClient({
                       href="/contact?type=corporate_gifting"
                       className="text-[#243B31] underline"
                     >
-                      Speak with Corporate Concierge
+                      Speak with Corporate Desk
                     </Link>
                     .
                   </p>

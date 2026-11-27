@@ -7,7 +7,7 @@ import { brandConfig } from "@/lib/config/brand";
 export const metadata: Metadata = {
   title: "About Us",
   description:
-    "Discover the philosophy and craft direction behind The Gifting Edit—executive gifting and refined everyday objects for India.",
+    "Discover the philosophy and craft direction behind Krishiv Enterprise—curated gifting and refined everyday objects for India.",
   alternates: { canonical: "/about" },
 };
 
@@ -52,10 +52,11 @@ export default function AboutPage() {
               Our storefront unites ready-to-present rigid executive gift boxes with individual watches, bags, wallets, and desk essentials so both private buyers and corporate HR teams can shop with complete clarity in INR.
             </p>
             <div className="border border-[#E2DBD0] bg-[#F3EFE7] p-4 text-xs">
-              <p className="font-semibold text-[#1C1B19]">Business Identity Configuration</p>
-              <p className="mt-1">Entity: {brandConfig.legal.entityName}</p>
-              <p>Office: {brandConfig.legal.registeredAddress}</p>
-              <p>GSTIN: {brandConfig.legal.gstin}</p>
+              <p className="font-semibold text-[#1C1B19]">Business Details</p>
+              <p className="mt-1">Business Name: {brandConfig.legal.entityName}</p>
+              <p>Owner: {brandConfig.legal.ownerName}</p>
+              <p>Address: {brandConfig.legal.registeredAddress}</p>
+              <p>Contact: {brandConfig.contact.phoneDisplay} · {brandConfig.contact.supportEmail}</p>
             </div>
             <div className="pt-2 flex flex-wrap gap-4">
               <Link
@@ -69,7 +70,7 @@ export default function AboutPage() {
                 href="/contact"
                 className="inline-flex items-center gap-2 border border-[#1C1B19] px-6 py-3.5 text-xs font-medium uppercase tracking-[0.14em] text-[#1C1B19]"
               >
-                Contact Concierge
+                Contact Us
               </Link>
             </div>
           </div>

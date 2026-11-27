@@ -7,17 +7,17 @@ import { useRouter } from "next/navigation";
 import { load as loadCashfree } from "@cashfreepayments/cashfree-js";
 import {
   AlertCircle,
+  Banknote,
   CheckCircle2,
   CreditCard,
   Gift,
   Lock,
   ShieldCheck,
-  Smartphone,
 } from "lucide-react";
 import { useCart } from "@/components/cart/CartContext";
 import { brandConfig } from "@/lib/config/brand";
 import { INDIAN_STATES_AND_UTS } from "@/lib/config/commerce";
-import type { PaymentProvider } from "@/lib/database/types";
+import type { PaymentProvider, StoredAddress } from "@/lib/database/types";
 import { formatInrFromPaise } from "@/lib/utilities/currency";
 import { normalizeIndianMobile } from "@/lib/validation/checkout";
 
@@ -37,8 +37,15 @@ interface CheckoutConfigProps {
   taxRateBps: number;
   taxInclusive: boolean;
   paymentEnv: "sandbox" | "production";
-  cashfreeModeLabel: string;
-  razorpayModeLabel: string;
+  onlinePaymentEnabled: boolean;
+  onlinePaymentModeLabel: string;
+  codEnabled: boolean;
+  initialUser?: {
+    fullName: string;
+    email: string;
+    phone: string;
+    defaultAddress: StoredAddress | null;
+  } | null;
 }
 
 type PaymentUiState =
@@ -68,17 +75,19 @@ export function CheckoutClient({ config }: { config: CheckoutConfigProps }) {
   const router = useRouter();
   const { items, isHydrated, subtotalPaise, clearCart } = useCart();
 
-  // Form state
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [line1, setLine1] = useState("");
-  const [line2, setLine2] = useState("");
-  const [locality, setLocality] = useState("");
-  const [city, setCity] = useState("");
-  const [state, setState] = useState<string>("Maharashtra");
-  const [pinCode, setPinCode] = useState("");
-  const [landmark, setLandmark] = useState("");
+  // Form state (pre-filled when signed in, guest checkout remains open)
+  const [fullName, setFullName] = useState(config.initialUser?.fullName ?? "");
+  const [email, setEmail] = useState(config.initialUser?.email ?? "");
+  const [phone, setPhone] = useState(config.initialUser?.phone ?? "");
+  const [line1, setLine1] = useState(config.initialUser?.defaultAddress?.line1 ?? "");
+  const [line2, setLine2] = useState(config.initialUser?.defaultAddress?.line2 ?? "");
+  const [locality, setLocality] = useState(config.initialUser?.defaultAddress?.locality ?? "");
+  const [city, setCity] = useState(config.initialUser?.defaultAddress?.city ?? "");
+  const [state, setState] = useState<string>(
+    config.initialUser?.defaultAddress?.state ?? "Maharashtra"
+  );
+  const [pinCode, setPinCode] = useState(config.initialUser?.defaultAddress?.pinCode ?? "");
+  const [landmark, setLandmark] = useState(config.initialUser?.defaultAddress?.landmark ?? "");
 
   const [billingSame, setBillingSame] = useState(true);
   const [billName, setBillName] = useState("");
@@ -91,7 +100,9 @@ export function CheckoutClient({ config }: { config: CheckoutConfigProps }) {
 
   const [giftMessage, setGiftMessage] = useState("");
   const [giftWrap, setGiftWrap] = useState(false);
-  const [paymentGateway, setPaymentGateway] = useState<PaymentProvider>("razorpay");
+  const [paymentMethod, setPaymentMethod] = useState<"online" | "cod">(
+    config.onlinePaymentEnabled ? "online" : "cod"
+  );
   const [acceptedPolicies, setAcceptedPolicies] = useState(false);
 
   const [uiState, setUiState] = useState<PaymentUiState>("idle");
@@ -219,7 +230,7 @@ export function CheckoutClient({ config }: { config: CheckoutConfigProps }) {
             },
         giftMessage: giftMessage.trim(),
         giftWrap: allItemsAreGiftKits ? false : giftWrap,
-        paymentGateway,
+        paymentMethod,
         acceptedPolicies: true,
         items: items.map((item) => ({
           productId: item.productId,
@@ -253,20 +264,25 @@ export function CheckoutClient({ config }: { config: CheckoutConfigProps }) {
       const { trackingToken } = orderData;
       setPendingOrderInfo({ orderRef, trackingToken });
 
-      // 2. Initiate payment session via chosen gateway
-      setUiState("initiating_payment");
-      const createEndpoint =
-        paymentGateway === "cashfree"
-          ? "/api/payments/cashfree/create"
-          : "/api/payments/razorpay/create";
+      // 2A. Cash on Delivery (COD) confirmed immediately on server
+      if (paymentMethod === "cod") {
+        setUiState("redirecting");
+        clearCart();
+        router.push(
+          `/payment/success?order_ref=${encodeURIComponent(orderRef)}&token=${encodeURIComponent(trackingToken)}&method=cod`
+        );
+        return;
+      }
 
-      const paymentRes = await fetch(createEndpoint, {
+      // 2B. Initiate payment session via server-configured online gateway
+      setUiState("initiating_payment");
+      const paymentRes = await fetch("/api/payments/online/create", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           orderRef,
           trackingToken,
-          idempotencyKey: `pay_${paymentGateway}_${attemptSeed}`,
+          idempotencyKey: `pay_online_${attemptSeed}`,
         }),
       });
 
@@ -289,7 +305,7 @@ export function CheckoutClient({ config }: { config: CheckoutConfigProps }) {
       if (!paymentRes.ok || !paymentData.ok || !paymentData.session) {
         setUiState("failed");
         setErrorMessage(
-          paymentData.error ?? "Unable to initiate payment session with gateway."
+          paymentData.error ?? "Unable to initiate online payment session."
         );
         setAttemptSeed(crypto.randomUUID());
         return;
@@ -304,11 +320,11 @@ export function CheckoutClient({ config }: { config: CheckoutConfigProps }) {
         return;
       }
 
-      // 3B. Genuine Cashfree Web SDK v3 flow
-      if (paymentGateway === "cashfree") {
+      // 3B. Redirect / embedded SDK flow handled transparently
+      if (session.provider === "cashfree") {
         if (!session.paymentSessionId) {
           setUiState("failed");
-          setErrorMessage("Cashfree payment session ID was not returned.");
+          setErrorMessage("Online payment session could not be initialized.");
           return;
         }
         setUiState("redirecting");
@@ -317,7 +333,7 @@ export function CheckoutClient({ config }: { config: CheckoutConfigProps }) {
         });
         if (!cashfree) {
           setUiState("failed");
-          setErrorMessage("Unable to initialize Cashfree Web SDK in this browser.");
+          setErrorMessage("Unable to initialize online payment in this browser.");
           setAttemptSeed(crypto.randomUUID());
           return;
         }
@@ -328,18 +344,18 @@ export function CheckoutClient({ config }: { config: CheckoutConfigProps }) {
 
         if (cfResult?.error) {
           setUiState("failed");
-          setErrorMessage(cfResult.error.message ?? "Cashfree checkout could not open.");
+          setErrorMessage(cfResult.error.message ?? "Payment checkout could not open.");
           setAttemptSeed(crypto.randomUUID());
         }
         return;
       }
 
-      // 3C. Genuine Razorpay Checkout flow
+      // 3C. Modal checkout flow
       const loaded = await ensureRazorpayScript();
       if (!loaded || !window.Razorpay || !session.publicKey) {
         setUiState("failed");
         setErrorMessage(
-          "Unable to load Razorpay Checkout script. Please check your connection and try again."
+          "Unable to load online payment checkout. Please check your connection and try again."
         );
         return;
       }
@@ -385,7 +401,7 @@ export function CheckoutClient({ config }: { config: CheckoutConfigProps }) {
             if (verifyRes.ok && verifyJson.ok && verifyJson.status === "paid") {
               clearCart();
               router.push(
-                `/payment/success?order_ref=${encodeURIComponent(orderRef)}&token=${encodeURIComponent(trackingToken)}&provider=razorpay`
+                `/payment/success?order_ref=${encodeURIComponent(orderRef)}&token=${encodeURIComponent(trackingToken)}`
               );
               return;
             }
@@ -416,7 +432,7 @@ export function CheckoutClient({ config }: { config: CheckoutConfigProps }) {
               if (statusJson.order?.paymentStatus === "paid") {
                 clearCart();
                 router.push(
-                  `/payment/success?order_ref=${encodeURIComponent(orderRef)}&token=${encodeURIComponent(trackingToken)}&provider=razorpay`
+                  `/payment/success?order_ref=${encodeURIComponent(orderRef)}&token=${encodeURIComponent(trackingToken)}`
                 );
                 return;
               }
@@ -512,19 +528,28 @@ export function CheckoutClient({ config }: { config: CheckoutConfigProps }) {
 
         {uiState === "cancelled" && !errorMessage && (
           <div className="border border-[#9A7B4F]/40 bg-[#F3EFE7] p-4 text-xs text-[#1C1B19]">
-            Payment checkout was dismissed. Your cart remains intact—you can choose Cashfree or Razorpay and proceed whenever ready.
+            Online payment was dismissed. Your cart remains intact—you can retry Online Payment or switch to Cash on Delivery (COD) whenever ready.
           </div>
         )}
 
         {/* 1. Customer Contact */}
         <section className="border border-[#E2DBD0] bg-[#FFFFFF] p-6 sm:p-8">
-          <div className="flex items-baseline justify-between border-b border-[#E2DBD0] pb-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E2DBD0] pb-4">
             <h2 className="font-editorial text-2xl font-medium text-[#1C1B19]">
-              1. Guest Contact Details
+              1. {config.initialUser ? "Contact Details" : "Guest Contact Details"}
             </h2>
-            <span className="text-[11px] uppercase tracking-[0.14em] text-[#59554E]">
-              No account needed
-            </span>
+            {config.initialUser ? (
+              <span className="text-[11px] uppercase tracking-[0.14em] text-[#243B31]">
+                Signed in as {config.initialUser.email}
+              </span>
+            ) : (
+              <Link
+                href="/login?next=/checkout"
+                className="text-[11px] uppercase tracking-[0.14em] text-[#243B31] hover:underline"
+              >
+                Sign in or continue as guest
+              </Link>
+            )}
           </div>
 
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -876,51 +901,55 @@ export function CheckoutClient({ config }: { config: CheckoutConfigProps }) {
           </div>
 
           <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <button
-              type="button"
-              onClick={() => setPaymentGateway("razorpay")}
-              className={`flex flex-col items-start border p-4 text-left transition-colors ${
-                paymentGateway === "razorpay"
-                  ? "border-[#243B31] bg-[#F3EFE7] ring-1 ring-[#243B31]"
-                  : "border-[#C9BFB0] bg-[#FAF8F4] hover:border-[#1C1B19]"
-              }`}
-            >
-              <div className="flex w-full items-center justify-between">
-                <span className="text-sm font-semibold text-[#1C1B19]">
-                  Razorpay Checkout
+            {config.onlinePaymentEnabled && (
+              <button
+                type="button"
+                onClick={() => setPaymentMethod("online")}
+                className={`flex flex-col items-start border p-4 text-left transition-colors ${
+                  paymentMethod === "online"
+                    ? "border-[#243B31] bg-[#F3EFE7] ring-1 ring-[#243B31]"
+                    : "border-[#C9BFB0] bg-[#FAF8F4] hover:border-[#1C1B19]"
+                }`}
+              >
+                <div className="flex w-full items-center justify-between">
+                  <span className="text-sm font-semibold text-[#1C1B19]">
+                    Online Payment
+                  </span>
+                  <CreditCard className="h-4 w-4 text-[#243B31]" />
+                </div>
+                <p className="mt-1.5 text-xs text-[#59554E]">
+                  UPI (GPay, PhonePe, Paytm), Visa/Mastercard/RuPay, NetBanking &amp; Wallets.
+                </p>
+                <span className="mt-3 text-[10px] font-mono uppercase tracking-wider text-[#9A7B4F]">
+                  {config.onlinePaymentModeLabel}
                 </span>
-                <CreditCard className="h-4 w-4 text-[#243B31]" />
-              </div>
-              <p className="mt-1.5 text-xs text-[#59554E]">
-                UPI (GPay, PhonePe, Paytm), Visa/Mastercard/RuPay, NetBanking &amp; Wallets.
-              </p>
-              <span className="mt-3 text-[10px] font-mono uppercase tracking-wider text-[#9A7B4F]">
-                {config.razorpayModeLabel}
-              </span>
-            </button>
+              </button>
+            )}
 
-            <button
-              type="button"
-              onClick={() => setPaymentGateway("cashfree")}
-              className={`flex flex-col items-start border p-4 text-left transition-colors ${
-                paymentGateway === "cashfree"
-                  ? "border-[#243B31] bg-[#F3EFE7] ring-1 ring-[#243B31]"
-                  : "border-[#C9BFB0] bg-[#FAF8F4] hover:border-[#1C1B19]"
-              }`}
-            >
-              <div className="flex w-full items-center justify-between">
-                <span className="text-sm font-semibold text-[#1C1B19]">
-                  Cashfree Payments
+            {config.codEnabled && (
+              <button
+                type="button"
+                onClick={() => setPaymentMethod("cod")}
+                className={`flex flex-col items-start border p-4 text-left transition-colors ${
+                  paymentMethod === "cod"
+                    ? "border-[#243B31] bg-[#F3EFE7] ring-1 ring-[#243B31]"
+                    : "border-[#C9BFB0] bg-[#FAF8F4] hover:border-[#1C1B19]"
+                }`}
+              >
+                <div className="flex w-full items-center justify-between">
+                  <span className="text-sm font-semibold text-[#1C1B19]">
+                    Cash on Delivery (COD)
+                  </span>
+                  <Banknote className="h-4 w-4 text-[#243B31]" />
+                </div>
+                <p className="mt-1.5 text-xs text-[#59554E]">
+                  Pay by cash or UPI at your doorstep when your order arrives.
+                </p>
+                <span className="mt-3 text-[10px] font-mono uppercase tracking-wider text-[#9A7B4F]">
+                  Instant Order Confirmation
                 </span>
-                <Smartphone className="h-4 w-4 text-[#243B31]" />
-              </div>
-              <p className="mt-1.5 text-xs text-[#59554E]">
-                UPI Intent, Credit/Debit Cards, Indian NetBanking &amp; EMI options.
-              </p>
-              <span className="mt-3 text-[10px] font-mono uppercase tracking-wider text-[#9A7B4F]">
-                {config.cashfreeModeLabel}
-              </span>
-            </button>
+              </button>
+            )}
           </div>
 
           <label className="mt-5 flex items-start gap-2.5 cursor-pointer text-xs text-[#59554E]">
@@ -1037,14 +1066,16 @@ export function CheckoutClient({ config }: { config: CheckoutConfigProps }) {
             {uiState === "validating_order"
               ? "Reserving Stock & Validating..."
               : uiState === "initiating_payment"
-                ? "Preparing Gateway Order..."
+                ? "Preparing Secure Payment..."
                 : uiState === "redirecting"
-                  ? "Launching Secure Checkout..."
+                  ? paymentMethod === "cod"
+                    ? "Confirming COD Order..."
+                    : "Launching Secure Checkout..."
                   : uiState === "processing"
                     ? "Verifying Payment Signature..."
-                    : `Pay ${formatInrFromPaise(grandTotalPaise)} with ${
-                        paymentGateway === "cashfree" ? "Cashfree" : "Razorpay"
-                      }`}
+                    : paymentMethod === "cod"
+                      ? `Place COD Order (${formatInrFromPaise(grandTotalPaise)})`
+                      : `Pay ${formatInrFromPaise(grandTotalPaise)} Online`}
           </button>
 
           <div className="mt-4 flex items-center justify-center gap-2 text-[11px] text-[#59554E]">

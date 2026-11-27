@@ -30,7 +30,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       ok: true,
-      message: "You are subscribed to The Gifting Edit seasonal dispatches.",
+      message: "You are subscribed to Krishiv Enterprise updates and dispatches.",
     });
   } catch (err) {
     console.error("[Newsletter API] Error:", err);

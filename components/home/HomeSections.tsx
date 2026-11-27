@@ -1,11 +1,26 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, Building2, Gift, PackageCheck, ShieldCheck, Sparkles, Truck } from "lucide-react";
+import {
+  ArrowRight,
+  Building2,
+  Compass,
+  Gem,
+  Gift,
+  LampDesk,
+  PackageCheck,
+  PenTool,
+  ShieldCheck,
+  Sparkles,
+  Truck,
+  Wallet,
+  Watch,
+} from "lucide-react";
 import { ProductCard } from "@/components/products/ProductCard";
 import {
   COLLECTIONS,
   getPublishedProducts,
+  hasSampleCatalogueItems,
   PRODUCT_CATEGORIES,
 } from "@/lib/catalogue";
 import { brandConfig } from "@/lib/config/brand";
@@ -72,17 +87,54 @@ export function HeroSection() {
             <div className="relative aspect-[16/10] w-full overflow-hidden border border-[#E2DBD0] bg-[#F3EFE7]">
               <Image
                 src="/images/brand/hero-editorial.png"
-                alt="The Gifting Edit executive desk curation featuring a matte olive gift box, walnut valet tray, brass pen, leather folio, and wristwatch"
+                alt="Krishiv Enterprise executive desk curation featuring a matte olive gift box, walnut valet tray, brass pen, leather folio, and wristwatch"
                 fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 58vw"
                 className="object-cover"
               />
             </div>
-            <p className="mt-2.5 text-right text-[11px] tracking-[0.06em] text-[#787268]">
-              Illustrative studio preview · Sample catalogue pieces configured for India (INR)
-            </p>
+            {hasSampleCatalogueItems() && (
+              <p className="mt-2.5 text-right text-[11px] tracking-[0.06em] text-[#787268]">
+                Illustrative studio preview · Sample catalogue pieces configured for India (INR)
+              </p>
+            )}
           </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function BrowseSectionsStrip() {
+  const sections = [
+    { label: "Shop All", href: "/shop" },
+    { label: "Watches", href: "/shop?category=Watches" },
+    { label: "Gift Kits", href: "/collections/executive-gifting" },
+    { label: "For Him", href: "/collections/gifts-for-him" },
+    { label: "For Her", href: "/collections/gifts-for-her" },
+    { label: "Corporate", href: "/collections/corporate-gifting" },
+  ];
+
+  return (
+    <section
+      aria-label="Browse Storefront Sections"
+      className="border-b border-[#E2DBD0] bg-[#FFFFFF]"
+    >
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#9A7B4F]">
+          Browse Sections
+        </span>
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          {sections.map((section) => (
+            <Link
+              key={section.href}
+              href={section.href}
+              className="border border-[#E2DBD0] bg-[#FAF8F4] px-3.5 py-1.5 text-xs font-medium uppercase tracking-[0.12em] text-[#1C1B19] hover:border-[#243B31] hover:bg-[#243B31] hover:text-[#FAF8F4] transition-colors"
+            >
+              {section.label}
+            </Link>
+          ))}
         </div>
       </div>
     </section>
@@ -202,7 +254,11 @@ export function FeaturedProductsSection({
           </Link>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div
+          className={`mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 ${
+            displayed.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4"
+          }`}
+        >
           {displayed.map((product) => (
             <ProductCard
               key={product.id}
@@ -214,6 +270,76 @@ export function FeaturedProductsSection({
       </div>
     </section>
   );
+}
+
+const CATEGORY_MEDIA: Record<
+  (typeof PRODUCT_CATEGORIES)[number],
+  { image?: string; alt?: string; subtitle: string }
+> = {
+  "Executive Gift Sets": {
+    image: "/images/categories/executive-gift-sets.jpg",
+    alt: "Open matte forest-green executive gift box with leather journal, brass pen, and walnut valet tray",
+    subtitle: "Rigid Presentation Suites",
+  },
+  Watches: {
+    image: "/images/categories/watches.jpg",
+    alt: "Luxury analog wristwatch in brushed sunlight studio setting",
+    subtitle: "Quartz & Multifunction",
+  },
+  "Bags and Backpacks": {
+    image: "/images/categories/bags-and-backpacks.jpg",
+    alt: "Structured espresso leather briefcase and matte black commuter backpack on travertine stone",
+    subtitle: "Briefcases & Commuter Carry",
+  },
+  "Leather Wallets": {
+    subtitle: "Slim Bifolds & Cardholders",
+  },
+  "Premium Office Accessories": {
+    subtitle: "Padfolios & Desk Organization",
+  },
+  "Desk Essentials": {
+    subtitle: "Walnut & Brass Catchalls",
+  },
+  Stationery: {
+    subtitle: "Archival Journals & Pens",
+  },
+  "Travel Accessories": {
+    subtitle: "Watch Rolls & Passport Sleeves",
+  },
+  "Personal Accessories": {
+    subtitle: "Cufflinks, Ties & Silk",
+  },
+  "Corporate Gifts": {
+    image: "/images/categories/corporate-gifts.jpg",
+    alt: "Matching forest-green corporate presentation gift boxes tied with linen belly-bands",
+    subtitle: "Bulk Onboarding Suites",
+  },
+};
+
+function CategoryFallbackIcon({
+  category,
+}: {
+  category: (typeof PRODUCT_CATEGORIES)[number];
+}) {
+  const props = { className: "h-7 w-7 text-[#243B31]/80", strokeWidth: 1.4 };
+  switch (category) {
+    case "Leather Wallets":
+      return <Wallet {...props} />;
+    case "Premium Office Accessories":
+      return <PackageCheck {...props} />;
+    case "Desk Essentials":
+      return <LampDesk {...props} />;
+    case "Stationery":
+      return <PenTool {...props} />;
+    case "Travel Accessories":
+      return <Compass {...props} />;
+    case "Personal Accessories":
+      return <Gem {...props} />;
+    case "Watches":
+      return <Watch {...props} />;
+    default:
+      return <Gift {...props} />;
+  }
 }
 
 export function CategoryDirectorySection() {
@@ -229,21 +355,55 @@ export function CategoryDirectorySection() {
           </h2>
         </div>
 
-        <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {PRODUCT_CATEGORIES.map((category, idx) => (
-            <Link
-              key={category}
-              href={`/shop?category=${encodeURIComponent(category)}`}
-              className="group flex flex-col justify-between border border-[#E2DBD0] bg-[#FAF8F4] p-4 hover:border-[#243B31] hover:bg-[#F3EFE7] transition-colors"
-            >
-              <span className="font-mono text-[11px] text-[#9A7B4F]">
-                {String(idx + 1).padStart(2, "0")}
-              </span>
-              <span className="mt-5 font-editorial text-lg font-medium text-[#1C1B19] group-hover:text-[#243B31]">
-                {category}
-              </span>
-            </Link>
-          ))}
+        <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+          {PRODUCT_CATEGORIES.map((category, idx) => {
+            const media = CATEGORY_MEDIA[category];
+            return (
+              <Link
+                key={category}
+                href={`/shop?category=${encodeURIComponent(category)}`}
+                className="group flex flex-col overflow-hidden border border-[#E2DBD0] bg-[#FAF8F4] hover:border-[#243B31] transition-colors"
+              >
+                <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-[#E2DBD0] bg-[#F3EFE7]">
+                  {media.image ? (
+                    <Image
+                      src={media.image}
+                      alt={media.alt ?? category}
+                      fill
+                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+                      className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full flex-col items-center justify-center bg-[radial-gradient(circle_at_top,_#FAF8F4_0%,_#EAE3D5_100%)] p-4">
+                      <div className="flex h-14 w-14 items-center justify-center border border-[#9A7B4F]/35 bg-[#FAF8F4]/90 shadow-xs">
+                        <CategoryFallbackIcon category={category} />
+                      </div>
+                      <span className="mt-2.5 text-[10px] font-medium uppercase tracking-[0.16em] text-[#787268] text-center">
+                        {media.subtitle}
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex flex-1 flex-col justify-between p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[11px] text-[#9A7B4F]">
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
+                    <ArrowRight className="h-3.5 w-3.5 text-[#9A7B4F] opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100" />
+                  </div>
+                  <div className="mt-2">
+                    <h3 className="font-editorial text-lg font-medium leading-snug text-[#1C1B19] group-hover:text-[#243B31]">
+                      {category}
+                    </h3>
+                    <p className="mt-0.5 text-[11px] text-[#59554E]">
+                      {media.subtitle}
+                    </p>
+                  </div>
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </div>
     </section>
@@ -264,76 +424,88 @@ export function DualCataloguesSection({
   return (
     <>
       {/* Curated Gift Sets */}
-      <section className="border-b border-[#E2DBD0] bg-[#F3EFE7]">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#243B31]">
-                Ready-to-Present Boxes
-              </p>
-              <h2 className="mt-2 font-editorial text-3xl sm:text-4xl font-medium tracking-tight text-[#1C1B19]">
-                Executive Gifting Ensembles
-              </h2>
-              <p className="mt-2 max-w-2xl text-sm text-[#59554E]">
-                Multi-piece gift suites housed inside rigid linen-wrapped presentation boxes with complimentary gift card printing.
-              </p>
+      {giftKits.length > 0 && (
+        <section className="border-b border-[#E2DBD0] bg-[#F3EFE7]">
+          <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#243B31]">
+                  Ready-to-Present Boxes
+                </p>
+                <h2 className="mt-2 font-editorial text-3xl sm:text-4xl font-medium tracking-tight text-[#1C1B19]">
+                  Executive Gifting Ensembles
+                </h2>
+                <p className="mt-2 max-w-2xl text-sm text-[#59554E]">
+                  Multi-piece gift suites housed inside rigid linen-wrapped presentation boxes with complimentary gift card printing.
+                </p>
+              </div>
+              <Link
+                href="/collections/executive-gifting"
+                className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.14em] text-[#243B31] hover:underline"
+              >
+                View All Gift Kits
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
-            <Link
-              href="/collections/executive-gifting"
-              className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.14em] text-[#243B31] hover:underline"
-            >
-              View All Gift Kits
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {giftKits.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                inventoryMap={inventoryMap}
-              />
-            ))}
+            <div
+              className={`mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 ${
+                giftKits.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4"
+              }`}
+            >
+              {giftKits.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  inventoryMap={inventoryMap}
+                />
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Individual Collector Pieces */}
-      <section className="border-b border-[#E2DBD0] bg-[#FAF8F4]">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#9A7B4F]">
-                Personal Carry &amp; Workspace
-              </p>
-              <h2 className="mt-2 font-editorial text-3xl sm:text-4xl font-medium tracking-tight text-[#1C1B19]">
-                Individual Collector Objects
-              </h2>
-              <p className="mt-2 max-w-2xl text-sm text-[#59554E]">
-                Watches, full-grain leather briefcases, slim bifolds, and deskware available individually for personal use or bespoke gifting.
-              </p>
+      {singlePieces.length > 0 && (
+        <section className="border-b border-[#E2DBD0] bg-[#FAF8F4]">
+          <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#9A7B4F]">
+                  Personal Carry &amp; Workspace
+                </p>
+                <h2 className="mt-2 font-editorial text-3xl sm:text-4xl font-medium tracking-tight text-[#1C1B19]">
+                  Individual Collector Objects
+                </h2>
+                <p className="mt-2 max-w-2xl text-sm text-[#59554E]">
+                  Curated collector pieces available individually for personal use or bespoke gifting.
+                </p>
+              </div>
+              <Link
+                href="/shop?type=single_product"
+                className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.14em] text-[#243B31] hover:underline"
+              >
+                Browse Individual Pieces
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
-            <Link
-              href="/shop?type=single_product"
-              className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.14em] text-[#243B31] hover:underline"
-            >
-              Browse Individual Pieces
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {singlePieces.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                inventoryMap={inventoryMap}
-              />
-            ))}
+            <div
+              className={`mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 ${
+                singlePieces.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4"
+              }`}
+            >
+              {singlePieces.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  inventoryMap={inventoryMap}
+                />
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
     </>
   );
 }
@@ -416,7 +588,7 @@ export function CorporateGiftingBanner() {
           <div className="lg:col-span-6">
             <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D8C7A8]">
               <Building2 className="h-3.5 w-3.5" />
-              <span>Corporate &amp; HR Concierge</span>
+              <span>Corporate &amp; HR Gifting</span>
             </div>
             <h2 className="mt-3 font-editorial text-3xl sm:text-5xl font-medium leading-[1.12] tracking-tight">
               Welcome Kits &amp; Leadership Hampers Without Disposable Swag.
@@ -459,6 +631,7 @@ export function CorporateGiftingBanner() {
 }
 
 export function WhyShopAndStorySection() {
+  const showSampleNotice = hasSampleCatalogueItems();
   const pillars = [
     {
       icon: Gift,
@@ -467,19 +640,25 @@ export function WhyShopAndStorySection() {
     },
     {
       icon: ShieldCheck,
-      title: "Server-Verified Payments",
-      text: "Indian UPI, Cards, and NetBanking handled securely through Cashfree and Razorpay with atomic stock holds.",
+      title: "Flexible & Verified Payments",
+      text: "Pay online via UPI, Cards, and NetBanking or choose Cash on Delivery (COD) with atomic stock holds.",
     },
     {
       icon: Truck,
       title: "Insured Pan-India Dispatch",
       text: `Complimentary insured shipping above ₹2,500. ${brandConfig.shipping.estimatedMetroDelivery}.`,
     },
-    {
-      icon: PackageCheck,
-      title: "Transparent Sample Notice",
-      text: "Version 1 showcases our complete illustrative catalogue and checkout flow while merchant specs are finalised.",
-    },
+    showSampleNotice
+      ? {
+          icon: PackageCheck,
+          title: "Transparent Sample Notice",
+          text: "Version 1 showcases our complete illustrative catalogue and checkout flow while merchant specs are finalised.",
+        }
+      : {
+          icon: PackageCheck,
+          title: "Curated & Quality Checked",
+          text: "Every object is inspected before dispatch and backed by responsive client care across India.",
+        },
   ];
 
   return (
@@ -552,57 +731,59 @@ export function WhyShopAndStorySection() {
       </section>
 
       {/* Clearly Identified Demo Client Feedback */}
-      <section className="bg-[#FAF8F4]">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <span className="inline-flex items-center gap-1.5 border border-[#9A7B4F]/40 bg-[#F3EFE7] px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-[#9A7B4F]">
-                <Sparkles className="h-3 w-3" />
-                Illustrative Demo Content — Replace With Verified Customer Reviews
-              </span>
-              <h2 className="mt-3 font-editorial text-3xl font-medium text-[#1C1B19]">
-                Sample Client Perspectives
-              </h2>
+      {showSampleNotice && (
+        <section className="bg-[#FAF8F4]">
+          <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <span className="inline-flex items-center gap-1.5 border border-[#9A7B4F]/40 bg-[#F3EFE7] px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-[#9A7B4F]">
+                  <Sparkles className="h-3 w-3" />
+                  Illustrative Demo Content — Replace With Verified Customer Reviews
+                </span>
+                <h2 className="mt-3 font-editorial text-3xl font-medium text-[#1C1B19]">
+                  Sample Client Perspectives
+                </h2>
+              </div>
+            </div>
+
+            <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+              {[
+                {
+                  quote:
+                    "Sample preview: Having cohesive leather and walnut presentation kits that ship straight to remote hires in Bengaluru and Pune removed weeks of vendor chasing.",
+                  author: "Sample HR Lead Profile",
+                  context: "Technology Firm · Demo Quote",
+                },
+                {
+                  quote:
+                    "Sample preview: The option to buy a single chronograph for a personal milestone or scale into 40 leadership hampers makes the catalogue versatile.",
+                  author: "Sample Founder Profile",
+                  context: "Advisory Practice · Demo Quote",
+                },
+                {
+                  quote:
+                    "Sample preview: Clean matte packaging without loud external logos ensured the gift felt personal rather than promotional.",
+                  author: "Sample Client Partner",
+                  context: "Mumbai · Demo Quote",
+                },
+              ].map((item) => (
+                <blockquote
+                  key={item.author}
+                  className="flex flex-col justify-between border border-[#E2DBD0] bg-[#FFFFFF] p-6"
+                >
+                  <p className="font-editorial text-xl italic leading-relaxed text-[#1C1B19]">
+                    &ldquo;{item.quote}&rdquo;
+                  </p>
+                  <footer className="mt-5 border-t border-[#E2DBD0] pt-3 text-xs">
+                    <p className="font-semibold text-[#1C1B19]">{item.author}</p>
+                    <p className="text-[#787268]">{item.context}</p>
+                  </footer>
+                </blockquote>
+              ))}
             </div>
           </div>
-
-          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {[
-              {
-                quote:
-                  "Sample preview: Having cohesive leather and walnut presentation kits that ship straight to remote hires in Bengaluru and Pune removed weeks of vendor chasing.",
-                author: "Sample HR Lead Profile",
-                context: "Technology Firm · Demo Quote",
-              },
-              {
-                quote:
-                  "Sample preview: The option to buy a single chronograph for a personal milestone or scale into 40 leadership hampers makes the catalogue versatile.",
-                author: "Sample Founder Profile",
-                context: "Advisory Practice · Demo Quote",
-              },
-              {
-                quote:
-                  "Sample preview: Clean matte packaging without loud external logos ensured the gift felt personal rather than promotional.",
-                author: "Sample Client Partner",
-                context: "Mumbai · Demo Quote",
-              },
-            ].map((item) => (
-              <blockquote
-                key={item.author}
-                className="flex flex-col justify-between border border-[#E2DBD0] bg-[#FFFFFF] p-6"
-              >
-                <p className="font-editorial text-xl italic leading-relaxed text-[#1C1B19]">
-                  &ldquo;{item.quote}&rdquo;
-                </p>
-                <footer className="mt-5 border-t border-[#E2DBD0] pt-3 text-xs">
-                  <p className="font-semibold text-[#1C1B19]">{item.author}</p>
-                  <p className="text-[#787268]">{item.context}</p>
-                </footer>
-              </blockquote>
-            ))}
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
     </>
   );
 }

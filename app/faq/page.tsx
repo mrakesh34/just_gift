@@ -5,7 +5,7 @@ import { brandConfig } from "@/lib/config/brand";
 export const metadata: Metadata = {
   title: "Frequently Asked Questions",
   description:
-    "Answers regarding shipping across India, guest checkout, Cashfree & Razorpay payments, gift packaging, and corporate orders.",
+    "Answers regarding shipping across India, guest checkout, Online Payment & Cash on Delivery (COD), gift packaging, and corporate orders.",
   alternates: { canonical: "/faq" },
 };
 
@@ -16,7 +16,7 @@ const FAQS = [
   },
   {
     q: "Which payment methods are accepted?",
-    a: "We support Cashfree and Razorpay across UPI (GPay, PhonePe, Paytm), Indian Credit and Debit Cards, NetBanking, and supported wallets—all billed in INR (₹) with server-side verification.",
+    a: "We accept Online Payment across UPI (GPay, PhonePe, Paytm), Indian Credit and Debit Cards, NetBanking, and supported wallets—as well as Cash on Delivery (COD)—all billed in INR (₹) with server-side verification.",
   },
   {
     q: "How long does shipping take across India?",
@@ -69,7 +69,7 @@ export default function FaqPage() {
             href="/contact"
             className="inline-block bg-[#243B31] px-6 py-3.5 text-xs font-medium uppercase tracking-[0.14em] text-[#FAF8F4]"
           >
-            Ask Our Concierge
+            Ask Our Team
           </Link>
         </div>
       </div>

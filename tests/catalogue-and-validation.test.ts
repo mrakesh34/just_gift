@@ -12,14 +12,24 @@ import { calculateOrderTotals } from "@/lib/config/commerce";
 import { createOrderSchema } from "@/lib/validation/checkout";
 
 describe("Catalogue integrity & Supabase seed alignment", () => {
-  it("covers all 10 required product categories with both single products and gift kits", () => {
-    const categoriesPresent = new Set(SAMPLE_CATALOGUE.map((p) => p.category));
-    for (const category of PRODUCT_CATEGORIES) {
-      expect(categoriesPresent.has(category)).toBe(true);
+  it("contains only verified live products with valid categories and SKUs", () => {
+    expect(SAMPLE_CATALOGUE.length).toBeGreaterThanOrEqual(3);
+    const validCategories = new Set<string>(PRODUCT_CATEGORIES);
+    const seenIds = new Set<string>();
+    const seenSkus = new Set<string>();
+
+    for (const product of SAMPLE_CATALOGUE) {
+      expect(validCategories.has(product.category)).toBe(true);
+      expect(product.isSampleCatalogueItem).not.toBe(true);
+      expect(product.pricePaise).toBeGreaterThan(0);
+      expect(product.variants.length).toBeGreaterThan(0);
+      expect(seenIds.has(product.id)).toBe(false);
+      seenIds.add(product.id);
+      for (const variant of product.variants) {
+        expect(seenSkus.has(variant.sku)).toBe(false);
+        seenSkus.add(variant.sku);
+      }
     }
-    expect(SAMPLE_CATALOGUE.some((p) => p.productType === "gift_kit")).toBe(true);
-    expect(SAMPLE_CATALOGUE.some((p) => p.productType === "single_product")).toBe(true);
-    expect(SAMPLE_CATALOGUE.length).toBeGreaterThanOrEqual(20);
   });
 
   it("aligns every product and SKU in supabase/seed.sql with SAMPLE_CATALOGUE", () => {
@@ -37,11 +47,13 @@ describe("Catalogue integrity & Supabase seed alignment", () => {
 
   it("verifies every referenced local image file exists on disk", () => {
     for (const col of COLLECTIONS) {
+      if (col.image.startsWith("http://") || col.image.startsWith("https://")) continue;
       const filePath = path.resolve(process.cwd(), "public", col.image.replace(/^\//, ""));
       expect(fs.existsSync(filePath), `Missing collection image ${col.image}`).toBe(true);
     }
     for (const product of SAMPLE_CATALOGUE) {
       for (const img of product.images) {
+        if (img.src.startsWith("http://") || img.src.startsWith("https://")) continue;
         const filePath = path.resolve(process.cwd(), "public", img.src.replace(/^\//, ""));
         expect(fs.existsSync(filePath), `Missing product image ${img.src}`).toBe(true);
       }
@@ -64,26 +76,27 @@ describe("Search & Filter functionality", () => {
       { category: "Watches" },
       mockStock
     );
-    expect(watches.length).toBe(3);
+    expect(watches.length).toBeGreaterThanOrEqual(3);
     expect(watches.every((w) => w.category === "Watches")).toBe(true);
 
-    const kitsForCorporate = searchAndFilterCatalogue(
+    const forHim = searchAndFilterCatalogue(
       products,
-      { type: "gift_kit", recipient: "corporate" },
+      { type: "single_product", recipient: "him" },
       mockStock
     );
-    expect(kitsForCorporate.length).toBeGreaterThan(0);
-    expect(kitsForCorporate.every((k) => k.productType === "gift_kit")).toBe(true);
+    expect(forHim.length).toBeGreaterThan(0);
+    expect(forHim.every((p) => p.recipient.includes("him"))).toBe(true);
 
-    const under3000 = searchAndFilterCatalogue(
+    const under5000 = searchAndFilterCatalogue(
       products,
-      { maxPriceRupees: 3000 },
+      { maxPriceRupees: 5000 },
       mockStock
     );
-    expect(under3000.every((p) => p.pricePaise <= 300000)).toBe(true);
+    expect(under5000.length).toBeGreaterThan(0);
+    expect(under5000.every((p) => p.pricePaise <= 500000)).toBe(true);
 
-    const brassMatches = searchAndFilterCatalogue(products, { q: "brass" }, mockStock);
-    expect(brassMatches.length).toBeGreaterThan(0);
+    const titanMatches = searchAndFilterCatalogue(products, { q: "Titan" }, mockStock);
+    expect(titanMatches.length).toBeGreaterThanOrEqual(3);
   });
 
   it("sorts cleanly by price ascending and descending", () => {
@@ -115,9 +128,9 @@ describe("Indian checkout validation & integer paise pricing", () => {
     billingSameAsShipping: true,
     giftMessage: "Congratulations on the new role.",
     giftWrap: false,
-    paymentGateway: "razorpay" as const,
+    paymentMethod: "online" as const,
     acceptedPolicies: true as const,
-    items: [{ productId: "prod_kit_founders_desk", sku: "TGE-KIT-01-OLV", quantity: 1 }],
+    items: [{ productId: "prod_watch_titan_nt1802nl02", sku: "TITAN-NT1802NL02", quantity: 1 }],
   };
 
   it("accepts and normalizes valid Indian mobile numbers and 6-digit PIN codes", () => {

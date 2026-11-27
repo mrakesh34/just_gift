@@ -219,7 +219,7 @@ export default function CartPage() {
                 </Link>
 
                 <p className="mt-3 text-[11px] leading-relaxed text-[#59554E]">
-                  Final prices, stock availability, and totals are independently verified by the server before initiating Cashfree or Razorpay checkout.
+                  Final prices, stock availability, and totals are independently verified by the server before Online Payment or Cash on Delivery (COD) checkout.
                 </p>
               </div>
             </aside>

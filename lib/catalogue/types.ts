@@ -69,6 +69,10 @@ export interface Product {
   sku: string;
   /** Price in integer paise (100 paise = ₹1) */
   pricePaise: number;
+  /** Original source listing price in integer paise for internal reference */
+  sourcePricePaise?: number;
+  /** Original source product URL for internal reference */
+  sourceUrl?: string;
   /** Original price in integer paise ONLY when a genuine discount exists */
   compareAtPricePaise?: number;
   images: {
@@ -83,7 +87,7 @@ export interface Product {
   featured: boolean;
   createdAt: string;
   /** Marks sample catalogue entries for business verification before live sales */
-  isSampleCatalogueItem: true;
+  isSampleCatalogueItem?: boolean;
 }
 
 export interface CollectionDefinition {

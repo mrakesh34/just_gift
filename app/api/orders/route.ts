@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getSessionUser } from "@/lib/auth/session";
 import { createValidatedOrder, OrderValidationError, toSanitizedPublicOrder } from "@/lib/orders";
 import { checkRateLimit, getClientIp } from "@/lib/utilities/rate-limit";
 import { createOrderSchema } from "@/lib/validation/checkout";
@@ -34,7 +35,11 @@ export async function POST(request: Request) {
       );
     }
 
-    const { order, trackingToken, createdNew } = await createValidatedOrder(parsed.data);
+    const sessionUser = await getSessionUser();
+    const { order, trackingToken, createdNew } = await createValidatedOrder(
+      parsed.data,
+      { userId: sessionUser?.id ?? null }
+    );
 
     return NextResponse.json(
       {

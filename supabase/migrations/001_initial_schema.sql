@@ -60,7 +60,7 @@ create table if not exists public.orders (
     check (order_status in ('pending_payment', 'confirmed', 'processing', 'dispatched', 'delivered', 'cancelled', 'refunded')),
   payment_status text not null default 'unpaid'
     check (payment_status in ('unpaid', 'pending', 'paid', 'failed', 'cancelled', 'refunded')),
-  preferred_gateway text not null check (preferred_gateway in ('cashfree', 'razorpay')),
+  preferred_gateway text not null check (preferred_gateway in ('cashfree', 'razorpay', 'cod')),
   confirmation_email_sent_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -281,6 +281,7 @@ declare
   v_stock integer;
   v_reserved integer;
   v_expires_at timestamptz;
+  v_is_cod boolean := (p_preferred_gateway = 'cod');
 begin
   -- Reclaim expired reservations first so stock is accurate
   perform public.release_expired_reservations();
@@ -337,6 +338,8 @@ begin
     gift_wrap_paise,
     tax_paise,
     grand_total_paise,
+    order_status,
+    payment_status,
     preferred_gateway
   )
   values (
@@ -355,6 +358,8 @@ begin
     p_gift_wrap_paise,
     p_tax_paise,
     p_grand_total_paise,
+    case when v_is_cod then 'confirmed' else 'pending_payment' end,
+    'unpaid',
     p_preferred_gateway
   )
   returning id into v_order_id;
@@ -389,13 +394,24 @@ begin
       v_item->>'image_url'
     );
 
-    insert into public.inventory_reservations (order_id, sku, quantity, status, expires_at)
-    values (v_order_id, v_sku, v_qty, 'active', v_expires_at);
+    if v_is_cod then
+      insert into public.inventory_reservations (order_id, sku, quantity, status, expires_at)
+      values (v_order_id, v_sku, v_qty, 'confirmed', v_expires_at);
 
-    update public.product_inventory
-    set reserved_quantity = reserved_quantity + v_qty,
-        updated_at = now()
-    where sku = v_sku;
+      update public.product_inventory
+      set stock_quantity = greatest(0, stock_quantity - v_qty),
+          units_sold = units_sold + v_qty,
+          updated_at = now()
+      where sku = v_sku;
+    else
+      insert into public.inventory_reservations (order_id, sku, quantity, status, expires_at)
+      values (v_order_id, v_sku, v_qty, 'active', v_expires_at);
+
+      update public.product_inventory
+      set reserved_quantity = reserved_quantity + v_qty,
+          updated_at = now()
+      where sku = v_sku;
+    end if;
   end loop;
 
   insert into public.shipments (order_id, shipping_status)
@@ -543,3 +559,14 @@ begin
   end loop;
 end;
 $$;
+
+-- ============================================================================
+-- Role Privileges (Required for service_role & public catalogue reads)
+-- ============================================================================
+grant usage on schema public to anon, authenticated, service_role;
+grant select on public.products, public.product_inventory to anon, authenticated;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+grant execute on all functions in schema public to service_role;
+
+notify pgrst, 'reload schema';

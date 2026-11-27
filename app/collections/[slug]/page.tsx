@@ -49,6 +49,31 @@ async function CollectionProductsGrid({ slug }: { slug: string }) {
     getStorefrontInventoryMap(),
   ]);
 
+  if (products.length === 0) {
+    return (
+      <div className="border border-[#E2DBD0] bg-[#FFFFFF] px-6 py-14 text-center">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#9A7B4F]">
+          Collection Updating
+        </p>
+        <h2 className="mt-2 font-editorial text-2xl font-medium text-[#1C1B19]">
+          New pieces are being added to {collection.title}
+        </h2>
+        <p className="mx-auto mt-2 max-w-md text-sm text-[#59554E]">
+          Verified products are being onboarded into this category and curated into upcoming gift kits. Explore available pieces in the main catalogue.
+        </p>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <Link
+            href="/shop"
+            className="inline-flex items-center gap-2 bg-[#243B31] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#FAF8F4] hover:bg-[#1B2D25]"
+          >
+            Browse Available Pieces
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {products.map((product) => (
@@ -62,7 +87,7 @@ async function CollectionProductsGrid({ slug }: { slug: string }) {
   );
 }
 
-export default async function CollectionPage({
+async function CollectionPageContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -76,7 +101,7 @@ export default async function CollectionPage({
   const count = filterProductsByCollection(collection).length;
 
   return (
-    <div className="bg-[#FAF8F4]">
+    <>
       {/* Collection Hero Banner */}
       <section className="border-b border-[#E2DBD0] bg-[#F3EFE7]">
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
@@ -155,6 +180,34 @@ export default async function CollectionPage({
           <CollectionProductsGrid slug={slug} />
         </Suspense>
       </section>
+    </>
+  );
+}
+
+export default function CollectionPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <div className="bg-[#FAF8F4]">
+      <Suspense
+        fallback={
+          <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-10">
+            <div className="h-64 border border-[#E2DBD0] bg-[#F3EFE7] animate-pulse" />
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="aspect-[4/5] border border-[#E2DBD0] bg-[#F3EFE7] animate-pulse"
+                />
+              ))}
+            </div>
+          </div>
+        }
+      >
+        <CollectionPageContent params={params} />
+      </Suspense>
     </div>
   );
 }

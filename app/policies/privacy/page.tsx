@@ -20,7 +20,7 @@ export default function PrivacyPolicyPage() {
       </p>
       <h2>2. Payment Credentials</h2>
       <p>
-        {brandConfig.name} never collects, processes, or stores card numbers, CVV codes, UPI PINs, or netbanking passwords. All sensitive payment capture occurs exclusively on Razorpay or Cashfree hosted interfaces.
+        {brandConfig.name} never collects, processes, or stores card numbers, CVV codes, UPI PINs, or netbanking passwords. All sensitive online payment capture occurs exclusively on our PCI-DSS compliant payment partner&apos;s encrypted interface.
       </p>
       <h2>3. Order Access Protection</h2>
       <p>

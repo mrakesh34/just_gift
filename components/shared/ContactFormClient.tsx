@@ -53,7 +53,7 @@ export function ContactFormClient() {
 
       setStatus("sent");
       setFeedback(
-        json.message ?? "Thank you. Our concierge team has received your note."
+        json.message ?? "Thank you. Our team has received your note."
       );
       setFullName("");
       setEmail("");

@@ -12,23 +12,23 @@ export default function TermsPage() {
     <PolicyLayout
       eyebrow="Commercial Terms"
       title="Terms & Conditions"
-      lastReviewed="Configurable Pre-Launch Template"
+      lastReviewed="November 2026"
     >
       <h2>1. Scope &amp; Merchant Entity</h2>
       <p>
-        This storefront operates as {brandConfig.name} ({brandConfig.legal.entityName}, GSTIN: {brandConfig.legal.gstin}). All listed prices are in Indian Rupees (INR).
+        This storefront operates as {brandConfig.name} (Legal Entity: {brandConfig.legal.entityName}, Proprietor: {brandConfig.legal.ownerName}, located at {brandConfig.legal.registeredAddress}). All listed prices are in Indian Rupees (INR).
       </p>
       <h2>2. Order Acceptance &amp; Payment Verification</h2>
       <p>
-        An order is treated as confirmed only after server-side signature verification and gateway confirmation of captured funds matching the exact order total in INR paise.
+        An order is treated as confirmed upon Cash on Delivery confirmation or server-side signature verification and gateway confirmation of captured funds matching the exact order total in INR paise.
       </p>
-      <h2>3. Sample Catalogue Notice</h2>
+      <h2>3. Product Availability &amp; Fulfilment</h2>
       <p>
-        Prior to live commercial operations, all sample products, pricing, tax rates, and entity placeholders must be updated and verified by the business owner.
+        All listed products are offered subject to inventory availability. Orders are dispatched from {brandConfig.legal.dispatchHub} with an estimated delivery window of 5–6 days across serviceable Indian PIN codes.
       </p>
       <h2>4. Governing Law</h2>
       <p>
-        These terms are governed by the laws of India. Replace this placeholder clause with jurisdiction details matching your registered Indian business address before launch.
+        These terms are governed by the laws of India, with jurisdiction in Jagatsinghapur, Odisha.
       </p>
     </PolicyLayout>
   );

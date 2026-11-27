@@ -1,7 +1,9 @@
 import { getSupabaseAdminClient } from "./supabase-admin";
 import type {
   CreateOrderStoreParams,
+  EmailOtpRecord,
   OrderItemRecord,
+  OrderPaymentChannel,
   OrderRecord,
   PaymentProvider,
   PaymentRecord,
@@ -9,7 +11,37 @@ import type {
   SkuInventorySnapshot,
   StoredAddress,
   StoreRepository,
+  UserRecord,
 } from "./types";
+
+function mapUserRow(row: Record<string, unknown>): UserRecord {
+  return {
+    id: String(row.id),
+    fullName: String(row.full_name),
+    email: String(row.email),
+    phone: row.phone ? String(row.phone) : null,
+    defaultAddress: row.default_address
+      ? (row.default_address as StoredAddress)
+      : null,
+    passwordHash: String(row.password_hash),
+    emailVerifiedAt: String(row.email_verified_at),
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at),
+  };
+}
+
+function mapEmailOtpRow(row: Record<string, unknown>): EmailOtpRecord {
+  return {
+    id: String(row.id),
+    email: String(row.email),
+    purpose: "signup",
+    otpHash: String(row.otp_hash),
+    attempts: Number(row.attempts ?? 0),
+    expiresAt: String(row.expires_at),
+    consumedAt: row.consumed_at ? String(row.consumed_at) : null,
+    createdAt: String(row.created_at),
+  };
+}
 
 function mapOrderRow(
   row: Record<string, unknown>,
@@ -22,6 +54,7 @@ function mapOrderRow(
     orderRef: String(row.order_ref),
     idempotencyKey: row.idempotency_key ? String(row.idempotency_key) : null,
     accessTokenHash: String(row.access_token_hash),
+    userId: row.user_id ? String(row.user_id) : null,
     customerName: String(row.customer_name),
     customerEmail: String(row.customer_email),
     customerPhone: String(row.customer_phone),
@@ -37,9 +70,13 @@ function mapOrderRow(
     currency: "INR",
     orderStatus: row.order_status as OrderRecord["orderStatus"],
     paymentStatus: row.payment_status as OrderRecord["paymentStatus"],
-    preferredGateway: row.preferred_gateway as PaymentProvider,
+    preferredGateway: row.preferred_gateway as OrderPaymentChannel,
     confirmationEmailSentAt: row.confirmation_email_sent_at
       ? String(row.confirmation_email_sent_at)
+      : null,
+    cancelledAt: row.cancelled_at ? String(row.cancelled_at) : null,
+    cancellationReason: row.cancellation_reason
+      ? String(row.cancellation_reason)
       : null,
     createdAt: String(row.created_at),
     updatedAt: String(row.updated_at),
@@ -129,7 +166,14 @@ export class SupabaseStore implements StoreRepository {
   async releaseExpiredReservations(): Promise<number> {
     const supabase = getSupabaseAdminClient();
     const { data, error } = await supabase.rpc("release_expired_reservations");
-    if (error) throw new Error(`Failed releasing expired reservations: ${error.message}`);
+    if (error) {
+      if (error.code === "PGRST202" || error.message.includes("schema cache")) {
+        throw new Error(
+          `Supabase schema not initialized or schema cache stale (${error.message}). Run supabase/migrations/001_initial_schema.sql and supabase/seed.sql in your Supabase SQL Editor.`
+        );
+      }
+      throw new Error(`Failed releasing expired reservations: ${error.message}`);
+    }
     return Number(data ?? 0);
   }
 
@@ -211,6 +255,7 @@ export class SupabaseStore implements StoreRepository {
       p_preferred_gateway: params.preferredGateway,
       p_reservation_ttl_minutes: params.reservationTtlMinutes,
       p_items: rpcItems,
+      ...(params.userId ? { p_user_id: params.userId } : {}),
     });
 
     if (error) {
@@ -495,5 +540,226 @@ export class SupabaseStore implements StoreRepository {
       message: params.message,
     });
     if (error) throw new Error(error.message);
+  }
+
+  async createEmailOtp(params: {
+    email: string;
+    purpose: "signup";
+    otpHash: string;
+    expiresAt: string;
+  }): Promise<void> {
+    const supabase = getSupabaseAdminClient();
+    const { error } = await supabase.from("email_otps").insert({
+      email: params.email.toLowerCase(),
+      purpose: params.purpose,
+      otp_hash: params.otpHash,
+      expires_at: params.expiresAt,
+    });
+    if (error) throw new Error(error.message);
+  }
+
+  async getLatestActiveEmailOtp(
+    email: string,
+    purpose: "signup"
+  ): Promise<EmailOtpRecord | null> {
+    const supabase = getSupabaseAdminClient();
+    const { data, error } = await supabase
+      .from("email_otps")
+      .select("*")
+      .eq("email", email.toLowerCase())
+      .eq("purpose", purpose)
+      .is("consumed_at", null)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (error) throw new Error(error.message);
+    return data ? mapEmailOtpRow(data) : null;
+  }
+
+  async incrementEmailOtpAttempts(otpId: string): Promise<void> {
+    const supabase = getSupabaseAdminClient();
+    const { data } = await supabase
+      .from("email_otps")
+      .select("attempts")
+      .eq("id", otpId)
+      .maybeSingle();
+    const current = Number(data?.attempts ?? 0);
+    await supabase
+      .from("email_otps")
+      .update({ attempts: current + 1 })
+      .eq("id", otpId);
+  }
+
+  async consumeEmailOtp(otpId: string): Promise<void> {
+    const supabase = getSupabaseAdminClient();
+    await supabase
+      .from("email_otps")
+      .update({ consumed_at: new Date().toISOString() })
+      .eq("id", otpId);
+  }
+
+  async createUser(params: {
+    fullName: string;
+    email: string;
+    passwordHash: string;
+    phone?: string | null;
+  }): Promise<UserRecord> {
+    const supabase = getSupabaseAdminClient();
+    const { data, error } = await supabase
+      .from("users")
+      .insert({
+        full_name: params.fullName,
+        email: params.email.toLowerCase(),
+        password_hash: params.passwordHash,
+        phone: params.phone ?? null,
+      })
+      .select("*")
+      .single();
+
+    if (error) {
+      if (error.code === "23505") {
+        throw new Error("USER_ALREADY_EXISTS");
+      }
+      throw new Error(error.message);
+    }
+    return mapUserRow(data);
+  }
+
+  async getUserByEmail(email: string): Promise<UserRecord | null> {
+    const supabase = getSupabaseAdminClient();
+    const { data, error } = await supabase
+      .from("users")
+      .select("*")
+      .eq("email", email.toLowerCase())
+      .maybeSingle();
+
+    if (error) throw new Error(error.message);
+    return data ? mapUserRow(data) : null;
+  }
+
+  async getUserById(userId: string): Promise<UserRecord | null> {
+    const supabase = getSupabaseAdminClient();
+    const { data, error } = await supabase
+      .from("users")
+      .select("*")
+      .eq("id", userId)
+      .maybeSingle();
+
+    if (error) throw new Error(error.message);
+    return data ? mapUserRow(data) : null;
+  }
+
+  async updateUserProfile(params: {
+    userId: string;
+    fullName: string;
+    phone: string | null;
+    defaultAddress: StoredAddress | null;
+  }): Promise<UserRecord> {
+    const supabase = getSupabaseAdminClient();
+    const { data, error } = await supabase
+      .from("users")
+      .update({
+        full_name: params.fullName,
+        phone: params.phone,
+        default_address: params.defaultAddress,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", params.userId)
+      .select("*")
+      .single();
+
+    if (error) throw new Error(error.message);
+    return mapUserRow(data);
+  }
+
+  async getOrdersForUser(userId: string, email: string): Promise<OrderRecord[]> {
+    const supabase = getSupabaseAdminClient();
+    const normalizedEmail = email.toLowerCase();
+
+    const [byUserRes, byEmailRes] = await Promise.all([
+      supabase
+        .from("orders")
+        .select("*")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("orders")
+        .select("*")
+        .ilike("customer_email", normalizedEmail)
+        .order("created_at", { ascending: false }),
+    ]);
+
+    if (byUserRes.error) throw new Error(byUserRes.error.message);
+    if (byEmailRes.error) throw new Error(byEmailRes.error.message);
+
+    const mergedById = new Map<string, Record<string, unknown>>();
+    for (const row of [...(byUserRes.data ?? []), ...(byEmailRes.data ?? [])]) {
+      mergedById.set(String(row.id), row);
+    }
+
+    const orderRows = Array.from(mergedById.values()).sort((a, b) =>
+      String(b.created_at).localeCompare(String(a.created_at))
+    );
+
+    if (orderRows.length === 0) return [];
+
+    const orderIds = orderRows.map((r) => String(r.id));
+    const [itemsRes, paymentsRes, shipmentsRes] = await Promise.all([
+      supabase.from("order_items").select("*").in("order_id", orderIds),
+      supabase
+        .from("payments")
+        .select("*")
+        .in("order_id", orderIds)
+        .order("created_at", { ascending: true }),
+      supabase.from("shipments").select("*").in("order_id", orderIds),
+    ]);
+
+    const itemsByOrder = new Map<string, Record<string, unknown>[]>();
+    for (const row of itemsRes.data ?? []) {
+      const oid = String(row.order_id);
+      const list = itemsByOrder.get(oid) ?? [];
+      list.push(row);
+      itemsByOrder.set(oid, list);
+    }
+
+    const paymentsByOrder = new Map<string, Record<string, unknown>[]>();
+    for (const row of paymentsRes.data ?? []) {
+      const oid = String(row.order_id);
+      const list = paymentsByOrder.get(oid) ?? [];
+      list.push(row);
+      paymentsByOrder.set(oid, list);
+    }
+
+    const shipmentByOrder = new Map<string, Record<string, unknown>>();
+    for (const row of shipmentsRes.data ?? []) {
+      shipmentByOrder.set(String(row.order_id), row);
+    }
+
+    return orderRows.map((row) => {
+      const oid = String(row.id);
+      return mapOrderRow(
+        row,
+        itemsByOrder.get(oid) ?? [],
+        paymentsByOrder.get(oid) ?? [],
+        shipmentByOrder.get(oid) ?? null
+      );
+    });
+  }
+
+  async cancelOrder(params: {
+    orderId: string;
+    reason?: string | null;
+  }): Promise<{ newlyCancelled: boolean; order: OrderRecord }> {
+    const supabase = getSupabaseAdminClient();
+    const { data, error } = await supabase.rpc("cancel_customer_order", {
+      p_order_id: params.orderId,
+      p_reason: params.reason ?? null,
+    });
+
+    if (error) throw new Error(error.message);
+    const order = await this.fetchFullOrderById(params.orderId);
+    if (!order) throw new Error("ORDER_NOT_FOUND");
+    return { newlyCancelled: Boolean(data), order };
   }
 }

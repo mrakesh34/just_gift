@@ -2,13 +2,14 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { CheckoutClient } from "@/components/checkout/CheckoutClient";
+import { getSessionUser } from "@/lib/auth/session";
 import { getCommerceConfig } from "@/lib/config/commerce";
 import { getEnvironmentReadiness } from "@/lib/config/env";
 
 export const metadata: Metadata = {
   title: "Guest Checkout",
   description:
-    "Complete your order with Indian delivery validation and secure Cashfree or Razorpay checkout.",
+    "Complete your order with Indian delivery validation, secure Online Payment, or Cash on Delivery (COD).",
   robots: { index: false, follow: false },
 };
 
@@ -16,18 +17,16 @@ async function CheckoutServerContent() {
   await connection();
   const commerce = getCommerceConfig();
   const readiness = getEnvironmentReadiness();
+  const sessionUser = await getSessionUser();
 
-  const cashfreeModeLabel = readiness.cashfreeConfigured
-    ? `${readiness.paymentEnv} API Active`
-    : readiness.cashfreeSandboxSimulation
-      ? "Local Sandbox Simulator (No keys set)"
-      : "Not Configured";
+  const onlinePaymentEnabled =
+    readiness.paymentEnv === "sandbox" ? true : readiness.onlinePaymentConfigured;
 
-  const razorpayModeLabel = readiness.razorpayConfigured
-    ? `${readiness.paymentEnv} SDK Active`
-    : readiness.razorpaySandboxSimulation
-      ? "Local Sandbox Simulator (No keys set)"
-      : "Not Configured";
+  const onlinePaymentModeLabel = readiness.onlinePaymentConfigured
+    ? `${readiness.paymentEnv === "production" ? "Live" : "Sandbox"} Checkout Active`
+    : readiness.onlinePaymentSandboxSimulation
+      ? "Local Sandbox Simulator"
+      : "Currently Unavailable";
 
   return (
     <CheckoutClient
@@ -38,8 +37,17 @@ async function CheckoutServerContent() {
         taxRateBps: commerce.taxRateBps,
         taxInclusive: commerce.taxInclusive,
         paymentEnv: readiness.paymentEnv,
-        cashfreeModeLabel,
-        razorpayModeLabel,
+        onlinePaymentEnabled,
+        onlinePaymentModeLabel,
+        codEnabled: readiness.codEnabled,
+        initialUser: sessionUser
+          ? {
+              fullName: sessionUser.fullName,
+              email: sessionUser.email,
+              phone: sessionUser.phone ?? "",
+              defaultAddress: sessionUser.defaultAddress,
+            }
+          : null,
       }}
     />
   );

@@ -29,7 +29,7 @@ export default function ReturnsPolicyPage() {
       </p>
       <h2>4. Refund Processing</h2>
       <p>
-        Approved refunds are initiated to your original payment method through Razorpay or Cashfree within 5–7 business days after quality inspection.
+        Approved refunds are initiated to your original payment method (or bank account for COD orders) within 5–7 business days after quality inspection.
       </p>
     </PolicyLayout>
   );

@@ -1,7 +1,18 @@
 import { findProductAndVariantBySku } from "@/lib/catalogue";
 import { calculateOrderTotals, getCommerceConfig } from "@/lib/config/commerce";
-import { getStoreRepository, type OrderRecord } from "@/lib/database";
-import { sendOrderPlacedEmail } from "@/lib/email/resend";
+import {
+  getActiveOnlineGateway,
+  getCashfreeServerConfig,
+  getPaymentEnvironment,
+  getRazorpayServerConfig,
+  isCodEnabled,
+} from "@/lib/config/env";
+import {
+  getStoreRepository,
+  type OrderPaymentChannel,
+  type OrderRecord,
+} from "@/lib/database";
+import { sendCodOrderConfirmedEmail, sendOrderPlacedEmail } from "@/lib/email/brevo";
 import { generateOrderReference } from "@/lib/utilities/crypto";
 import type { CreateOrderInput } from "@/lib/validation/checkout";
 import { createOrderAccessToken, hashOrderAccessToken } from "./tokens";
@@ -22,7 +33,7 @@ export interface SanitizedPublicOrder {
   customerName: string;
   orderStatus: OrderRecord["orderStatus"];
   paymentStatus: OrderRecord["paymentStatus"];
-  preferredGateway: OrderRecord["preferredGateway"];
+  paymentMethod: "online" | "cod";
   subtotalPaise: number;
   shippingPaise: number;
   giftWrapPaise: number;
@@ -61,7 +72,30 @@ export interface SanitizedPublicOrder {
     status: string;
     verifiedAt: string | null;
   } | null;
+  cancelledAt: string | null;
+  cancellationReason: string | null;
+  canCancel: boolean;
   createdAt: string;
+}
+
+export function isOrderCancellable(order: OrderRecord): boolean {
+  if (
+    order.orderStatus !== "pending_payment" &&
+    order.orderStatus !== "confirmed" &&
+    order.orderStatus !== "processing"
+  ) {
+    return false;
+  }
+  const shipStatus = order.shipment?.shippingStatus;
+  if (
+    shipStatus === "dispatched" ||
+    shipStatus === "in_transit" ||
+    shipStatus === "out_for_delivery" ||
+    shipStatus === "delivered"
+  ) {
+    return false;
+  }
+  return true;
 }
 
 export function toSanitizedPublicOrder(order: OrderRecord): SanitizedPublicOrder {
@@ -73,7 +107,7 @@ export function toSanitizedPublicOrder(order: OrderRecord): SanitizedPublicOrder
     customerName: order.customerName,
     orderStatus: order.orderStatus,
     paymentStatus: order.paymentStatus,
-    preferredGateway: order.preferredGateway,
+    paymentMethod: order.preferredGateway === "cod" ? "cod" : "online",
     subtotalPaise: order.subtotalPaise,
     shippingPaise: order.shippingPaise,
     giftWrapPaise: order.giftWrapPaise,
@@ -116,6 +150,9 @@ export function toSanitizedPublicOrder(order: OrderRecord): SanitizedPublicOrder
           verifiedAt: latestPayment.verifiedAt,
         }
       : null,
+    cancelledAt: order.cancelledAt ?? null,
+    cancellationReason: order.cancellationReason ?? null,
+    canCancel: isOrderCancellable(order),
     createdAt: order.createdAt,
   };
 }
@@ -124,13 +161,44 @@ export function toSanitizedPublicOrder(order: OrderRecord): SanitizedPublicOrder
  * Authoritatively validates cart items against server catalogue prices,
  * computes integer paise totals, reserves SKU stock atomically, and persists the order.
  */
-export async function createValidatedOrder(input: CreateOrderInput): Promise<{
+export async function createValidatedOrder(
+  input: CreateOrderInput,
+  options?: { userId?: string | null }
+): Promise<{
   order: OrderRecord;
   trackingToken: string;
   createdNew: boolean;
 }> {
   const commerce = getCommerceConfig();
   const repo = getStoreRepository();
+
+  if (input.paymentMethod === "cod" && !isCodEnabled()) {
+    throw new OrderValidationError(
+      "COD_DISABLED",
+      "Cash on Delivery is currently unavailable. Please choose Online Payment.",
+      400
+    );
+  }
+
+  let preferredGateway: OrderPaymentChannel;
+  if (input.paymentMethod === "cod") {
+    preferredGateway = "cod";
+  } else {
+    preferredGateway = getActiveOnlineGateway();
+    if (getPaymentEnvironment() === "production") {
+      const gatewayConfigured =
+        preferredGateway === "cashfree"
+          ? getCashfreeServerConfig().isConfigured
+          : getRazorpayServerConfig().isConfigured;
+      if (!gatewayConfigured) {
+        throw new OrderValidationError(
+          "ONLINE_GATEWAY_NOT_CONFIGURED",
+          "Online payment is temporarily unavailable. Please choose Cash on Delivery or try again later.",
+          503
+        );
+      }
+    }
+  }
 
   // Merge duplicate SKUs in cart payload cleanly
   const quantityBySku = new Map<string, number>();
@@ -208,6 +276,7 @@ export async function createValidatedOrder(input: CreateOrderInput): Promise<{
       orderRef,
       idempotencyKey: input.idempotencyKey,
       accessTokenHash,
+      userId: options?.userId ?? null,
       customerName: input.customer.fullName,
       customerEmail: input.customer.email,
       customerPhone: input.customer.phone,
@@ -228,7 +297,7 @@ export async function createValidatedOrder(input: CreateOrderInput): Promise<{
       giftWrapPaise: pricing.giftWrapPaise,
       taxPaise: pricing.taxPaise,
       grandTotalPaise: pricing.grandTotalPaise,
-      preferredGateway: input.paymentGateway,
+      preferredGateway,
       reservationTtlMinutes: commerce.reservationTtlMinutes,
       items: validatedItems,
     });
@@ -238,7 +307,14 @@ export async function createValidatedOrder(input: CreateOrderInput): Promise<{
       : createOrderAccessToken(order.orderRef, order.customerEmail);
 
     if (createdNew) {
-      await sendOrderPlacedEmail(order);
+      if (order.preferredGateway === "cod") {
+        const claimed = await repo.claimConfirmationEmailSend(order.id);
+        if (claimed) {
+          await sendCodOrderConfirmedEmail(order);
+        }
+      } else {
+        await sendOrderPlacedEmail(order);
+      }
     }
 
     return { order, trackingToken: effectiveToken, createdNew };

@@ -13,8 +13,8 @@ A production-minded, responsive D2C e-commerce platform built for the Indian mar
 ## Architecture Overview
 
 - **Frontend:** Next.js 16 (App Router), React 19, TypeScript (strict), Tailwind CSS v4, Lucide icons, `next/font` (`Cormorant Garamond`, `Plus Jakarta Sans`, `JetBrains Mono`).
-- **Backend:** Next.js Route Handlers (`app/api/**`) handling server-side cart/price validation in **integer paise**, atomic stock reservation, Cashfree & Razorpay order creation/verification, raw-body webhook signature validation, secure guest tracking lookup, and Resend transactional emails.
-- **Database:** Supabase PostgreSQL (`supabase/migrations/001_initial_schema.sql`) with Row Level Security (RLS) enabled on every table, atomic SQL reservation/confirmation RPCs (`create_order_with_reservations`, `confirm_order_payment`, `release_order_reservations`, `release_expired_reservations`), and no custom admin dashboard in Version 1.
+- **Backend:** Next.js Route Handlers (`app/api/**`) handling server-side cart/price validation in **integer paise**, atomic stock reservation, single-gateway online checkout (Cashfree or Razorpay) plus Cash on Delivery (COD), raw-body webhook signature validation, secure guest tracking lookup, and Brevo transactional emails.
+- **Database:** Supabase PostgreSQL (`supabase/migrations/001_initial_schema.sql` & `supabase/migrations/002_cod_and_single_gateway.sql`) with Row Level Security (RLS) enabled on every table, atomic SQL reservation/confirmation RPCs (`create_order_with_reservations`, `confirm_order_payment`, `release_order_reservations`, `release_expired_reservations`), and no custom admin dashboard in Version 1.
 - **Local Test Mode:** When Supabase or payment gateway API keys are not supplied in non-production (`PAYMENT_ENV=sandbox`), the storefront uses an in-memory local sandbox store and a transparent gateway simulator (`/checkout/sandbox-simulator`) that exercises the real server-side reconciliation pipeline without fabricating credentials. Production mode (`PAYMENT_ENV=production`) strictly disables simulation and fails fast if keys are missing.
 
 ---
@@ -61,8 +61,8 @@ npm run build
 
 ### Running SQL Migrations & Seeding Sample Catalogue
 1. Open the **SQL Editor** inside your Supabase Dashboard.
-2. Run the full contents of `supabase/migrations/001_initial_schema.sql` to create all tables (`products`, `product_inventory`, `orders`, `order_items`, `inventory_reservations`, `payments`, `webhook_events`, `shipments`, `newsletter_subscribers`, `contact_inquiries`), RLS policies, and atomic inventory functions.
-3. Run the full contents of `supabase/seed.sql` to seed all 28 illustrative products and 51 SKU inventory rows.
+2. Run the contents of `supabase/migrations/001_initial_schema.sql`, `supabase/migrations/002_cod_and_single_gateway.sql`, and `supabase/migrations/003_auth_profile_and_cancellation.sql` in order to create all tables, RLS policies, auth/profile tables, and atomic inventory/cancellation functions.
+3. Run the full contents of `supabase/seed.sql` to seed products and SKU inventory rows (regenerate anytime via `npm run seed`).
 
 ---
 
@@ -114,11 +114,11 @@ Both gateways must point to your deployed HTTPS URL (or a tunnel such as ngrok d
 
 ---
 
-## 4. Transactional Emails (Resend)
+## 4. Transactional Emails (Brevo)
 
-1. Create an API key at [resend.com](https://resend.com) and verify your sending domain.
-2. Set `RESEND_API_KEY` and `EMAIL_FROM` in `.env.local` / Vercel.
-3. If `RESEND_API_KEY` is omitted, checkout and payment reconciliation continue to function normally and log skipped email sends safely. Payment confirmation emails are sent **only** after server-side payment verification marks the order `paid`.
+1. Create an API key at [brevo.com](https://www.brevo.com) and verify your sender domain/email.
+2. Set `BREVO_API_KEY` and `EMAIL_FROM` in `.env.local` / Vercel.
+3. If `BREVO_API_KEY` is omitted, checkout and payment reconciliation continue to function normally and log skipped email sends safely. Online payment confirmation emails are sent **only** after server-side payment verification marks the order `paid`, and COD orders send confirmation upon server-side order creation.
 
 ---
 

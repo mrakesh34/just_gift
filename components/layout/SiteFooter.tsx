@@ -126,10 +126,10 @@ export function SiteFooter() {
 
         <div className="mt-12 flex flex-col gap-3 border-t border-[#E2DBD0] pt-6 text-xs text-[#59554E] sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © 2026 {brandConfig.name}. Illustrative D2C storefront configuration for India (INR).
+            © 2026 {brandConfig.name}. Curated Executive Gifting &amp; Lifestyle Objects (India · INR).
           </p>
           <p>
-            Concierge: {brandConfig.contact.supportEmail} · Secured via Razorpay &amp; Cashfree
+            Support: {brandConfig.contact.supportEmail} · {brandConfig.contact.phoneDisplay} · Online Payment &amp; COD Available
           </p>
         </div>
       </div>

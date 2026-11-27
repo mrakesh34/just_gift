@@ -54,6 +54,19 @@ export async function handleGatewayCreateOrderRequest(
       return NextResponse.json({ ok: false, error: "Unauthorized order access." }, { status: 403 });
     }
 
+    if (order.preferredGateway !== provider) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            order.preferredGateway === "cod"
+              ? "Cash on Delivery orders do not require online payment."
+              : "Order is configured for a different online payment session.",
+        },
+        { status: 409 }
+      );
+    }
+
     const session = await initiateGatewayPayment({
       order,
       provider,

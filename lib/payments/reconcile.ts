@@ -1,6 +1,6 @@
 import { getPaymentEnvironment, getRazorpayServerConfig } from "@/lib/config/env";
 import { getStoreRepository, type OrderRecord, type PaymentProvider } from "@/lib/database";
-import { sendPaymentConfirmedEmail } from "@/lib/email/resend";
+import { sendPaymentConfirmedEmail } from "@/lib/email/brevo";
 import { CashfreePaymentAdapter } from "./cashfree";
 import { RazorpayPaymentAdapter } from "./razorpay";
 import type {
@@ -40,6 +40,14 @@ export async function initiateGatewayPayment(params: {
   idempotencyKey: string;
 }): Promise<GatewayOrderResult> {
   const { order, provider, trackingToken, idempotencyKey } = params;
+
+  if (order.preferredGateway === "cod") {
+    throw new PaymentWorkflowError(
+      "COD_ORDER_NO_ONLINE_PAYMENT",
+      "This order was placed as Cash on Delivery and does not require online payment.",
+      409
+    );
+  }
 
   if (order.paymentStatus === "paid") {
     throw new PaymentWorkflowError(

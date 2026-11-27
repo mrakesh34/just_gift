@@ -3,9 +3,11 @@
 import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
-import { CheckCircle2, Clock, Package, Truck } from "lucide-react";
+import { CheckCircle2, Clock, Package, Truck, XCircle } from "lucide-react";
+import { CancelOrderButton } from "@/components/orders/CancelOrderButton";
 import type { SanitizedPublicOrder } from "@/lib/orders";
 import { formatInrFromPaise } from "@/lib/utilities/currency";
+import { getExpectedDeliveryRange } from "@/lib/utilities/delivery";
 
 function OrderDetailInner() {
   const params = useParams<{ orderRef: string }>();
@@ -16,6 +18,7 @@ function OrderDetailInner() {
   const [order, setOrder] = useState<SanitizedPublicOrder | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [cancelNotice, setCancelNotice] = useState<string | null>(null);
 
   useEffect(() => {
     async function loadOrder() {
@@ -48,17 +51,21 @@ function OrderDetailInner() {
   }, [orderRef, token]);
 
   if (loading) {
-    return <div className="mx-auto max-w-3xl h-72 border border-[#E2DBD0] bg-[#F3EFE7] animate-pulse" />;
+    return (
+      <div className="mx-auto max-w-4xl h-80 border-2 border-[#C9BFB0] bg-[#F3EFE7] animate-pulse" />
+    );
   }
 
   if (error || !order) {
     return (
-      <div className="mx-auto max-w-2xl border border-[#E2DBD0] bg-[#FFFFFF] p-10 text-center">
-        <h1 className="font-editorial text-3xl text-[#1C1B19]">Order Access Restricted</h1>
-        <p className="mt-2 text-sm text-[#59554E]">{error}</p>
+      <div className="mx-auto max-w-2xl border-2 border-[#C9BFB0] bg-[#FFFFFF] p-10 text-center text-[#1C1B19]">
+        <h1 className="font-editorial text-3xl sm:text-4xl font-semibold text-[#1C1B19]">
+          Order Access Restricted
+        </h1>
+        <p className="mt-3 text-base text-[#4A4640]">{error}</p>
         <Link
           href="/order"
-          className="mt-6 inline-block bg-[#243B31] px-6 py-3 text-xs font-medium uppercase tracking-[0.14em] text-[#FAF8F4]"
+          className="mt-6 inline-block bg-[#243B31] px-7 py-3.5 text-sm font-semibold uppercase tracking-[0.14em] text-[#FAF8F4]"
         >
           Look Up with Order Ref &amp; Email
         </Link>
@@ -66,71 +73,104 @@ function OrderDetailInner() {
     );
   }
 
+  const isCancelled = order.orderStatus === "cancelled";
+  const expectedDelivery = getExpectedDeliveryRange(order.createdAt);
+
   return (
-    <div className="mx-auto max-w-4xl space-y-8">
-      <div className="border border-[#E2DBD0] bg-[#FFFFFF] p-6 sm:p-8">
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E2DBD0] pb-6">
+    <div className="mx-auto max-w-4xl space-y-8 text-[#1C1B19]">
+      <div className="border-2 border-[#C9BFB0] bg-[#FFFFFF] p-6 sm:p-10 shadow-sm">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-[#E2DBD0] pb-6">
           <div>
-            <p className="font-mono text-xs uppercase tracking-wider text-[#9A7B4F]">
+            <p className="font-mono text-xs sm:text-sm font-semibold uppercase tracking-wider text-[#9A7B4F]">
               {order.orderRef}
             </p>
-            <h1 className="mt-1 font-editorial text-3xl sm:text-4xl font-medium text-[#1C1B19]">
+            <h1 className="mt-1.5 font-editorial text-3xl sm:text-5xl font-semibold text-[#1C1B19] capitalize">
               Order Status: {order.orderStatus.replace(/_/g, " ")}
             </h1>
-            <p className="mt-1 text-xs text-[#59554E]">
+            <p className="mt-2 text-sm sm:text-base text-[#4A4640]">
               Payment Status:{" "}
               <span className="font-semibold uppercase text-[#1C1B19]">
                 {order.paymentStatus}
               </span>{" "}
-              · Gateway: {order.preferredGateway.toUpperCase()}
+              · Method:{" "}
+              <span className="font-medium text-[#1C1B19]">
+                {order.paymentMethod === "cod"
+                  ? "Cash on Delivery (COD)"
+                  : "Online Payment"}
+              </span>
             </p>
           </div>
           <div className="text-right">
-            <p className="text-xs uppercase tracking-[0.14em] text-[#59554E]">Total</p>
-            <p className="text-2xl font-semibold tabular-nums text-[#1C1B19]">
+            <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] text-[#4A4640]">
+              Total
+            </p>
+            <p className="text-2xl sm:text-3xl font-bold tabular-nums text-[#1C1B19]">
               {formatInrFromPaise(order.grandTotalPaise)}
             </p>
           </div>
         </div>
 
+        {cancelNotice && (
+          <div className="mt-6 border border-[#8B2E2E]/40 bg-[#FDF6F6] p-4 text-base font-medium text-[#8B2E2E]">
+            {cancelNotice}
+          </div>
+        )}
+
+        {isCancelled && (
+          <div className="mt-6 flex items-start gap-3 border border-[#8B2E2E]/40 bg-[#FDF6F6] p-4 text-sm sm:text-base text-[#8B2E2E]">
+            <XCircle className="h-5 w-5 shrink-0 mt-0.5" />
+            <div>
+              <p className="font-semibold">This order has been cancelled.</p>
+              {order.paymentStatus === "paid" && (
+                <p className="mt-1">
+                  Your online payment is queued for manual refund by our team within 5–7 business days.
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+
         {/* Milestone Progress */}
-        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3 text-xs">
-          <div className="border border-[#E2DBD0] bg-[#FAF8F4] p-4">
+        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3 text-sm sm:text-base">
+          <div className="border border-[#C9BFB0] bg-[#FAF8F4] p-4">
             <div className="flex items-center gap-2 font-semibold text-[#1C1B19]">
               <CheckCircle2 className="h-4 w-4 text-[#243B31]" />
-              <span>Payment Verification</span>
+              <span>Payment</span>
             </div>
-            <p className="mt-1.5 text-[#59554E] capitalize">{order.paymentStatus}</p>
+            <p className="mt-1.5 text-[#4A4640] capitalize">{order.paymentStatus}</p>
           </div>
 
-          <div className="border border-[#E2DBD0] bg-[#FAF8F4] p-4">
+          <div className="border border-[#C9BFB0] bg-[#FAF8F4] p-4">
             <div className="flex items-center gap-2 font-semibold text-[#1C1B19]">
               <Package className="h-4 w-4 text-[#243B31]" />
               <span>Fulfilment</span>
             </div>
-            <p className="mt-1.5 text-[#59554E] capitalize">
-              {order.shipment?.shippingStatus.replace(/_/g, " ") ?? "Awaiting fulfilment"}
+            <p className="mt-1.5 text-[#4A4640] capitalize">
+              {isCancelled
+                ? "Cancelled"
+                : order.shipment?.shippingStatus.replace(/_/g, " ") ?? "Awaiting fulfilment"}
             </p>
           </div>
 
-          <div className="border border-[#E2DBD0] bg-[#FAF8F4] p-4">
+          <div className="border border-[#C9BFB0] bg-[#FAF8F4] p-4">
             <div className="flex items-center gap-2 font-semibold text-[#1C1B19]">
               <Truck className="h-4 w-4 text-[#243B31]" />
-              <span>Destination</span>
+              <span>{isCancelled ? "Destination" : "Expected Delivery"}</span>
             </div>
-            <p className="mt-1.5 text-[#59554E]">
-              {order.shippingDestination.city}, {order.shippingDestination.state} –{" "}
-              {order.shippingDestination.pinCode}
+            <p className="mt-1.5 font-medium text-[#1C1B19]">
+              {isCancelled
+                ? `${order.shippingDestination.city}, ${order.shippingDestination.state}`
+                : expectedDelivery.label}
             </p>
           </div>
         </div>
 
         {order.shipment?.trackingNumber && (
-          <div className="mt-6 border border-[#243B31]/30 bg-[#F3EFE7] p-4 text-xs">
+          <div className="mt-6 border border-[#243B31]/40 bg-[#F3EFE7] p-5 text-sm sm:text-base">
             <p className="font-semibold text-[#1C1B19]">Courier Tracking Details</p>
-            <p className="mt-1 text-[#59554E]">
+            <p className="mt-1 text-[#4A4640]">
               Carrier: {order.shipment.carrier ?? "Assigned Courier"} · Tracking #{" "}
-              <span className="font-mono font-medium text-[#1C1B19]">
+              <span className="font-mono font-semibold text-[#1C1B19]">
                 {order.shipment.trackingNumber}
               </span>
             </p>
@@ -139,7 +179,7 @@ function OrderDetailInner() {
                 href={order.shipment.trackingUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-2 inline-block font-medium text-[#243B31] underline"
+                className="mt-2 inline-block font-semibold text-[#243B31] underline"
               >
                 Track with Courier →
               </a>
@@ -147,34 +187,37 @@ function OrderDetailInner() {
           </div>
         )}
 
-        {!order.shipment?.trackingNumber && order.paymentStatus === "paid" && (
-          <div className="mt-6 flex items-center gap-2.5 border border-[#E2DBD0] bg-[#FAF8F4] p-4 text-xs text-[#59554E]">
-            <Clock className="h-4 w-4 text-[#9A7B4F] shrink-0" />
-            <span>
-              Your order is confirmed and queued for packing. Courier tracking details will appear here once dispatched.
-            </span>
-          </div>
-        )}
+        {!isCancelled &&
+          !order.shipment?.trackingNumber &&
+          (order.paymentStatus === "paid" ||
+            (order.paymentMethod === "cod" && order.orderStatus === "confirmed")) && (
+            <div className="mt-6 flex items-center gap-3 border border-[#C9BFB0] bg-[#FAF8F4] p-4 text-sm sm:text-base text-[#4A4640]">
+              <Clock className="h-5 w-5 text-[#9A7B4F] shrink-0" />
+              <span>
+                Your order is confirmed and queued for packing. Courier tracking details will appear here once dispatched.
+              </span>
+            </div>
+          )}
 
         {/* Line Items */}
-        <h2 className="mt-8 text-xs font-semibold uppercase tracking-[0.16em] text-[#1C1B19]">
+        <h2 className="mt-8 text-sm font-semibold uppercase tracking-[0.14em] text-[#1C1B19]">
           Items Ordered
         </h2>
-        <ul className="mt-3 divide-y divide-[#E2DBD0] border-t border-b border-[#E2DBD0]">
+        <ul className="mt-3 divide-y divide-[#E2DBD0] border-t border-b border-[#C9BFB0]">
           {order.items.map((item) => (
-            <li key={item.sku} className="flex justify-between py-3.5 text-sm">
+            <li key={item.sku} className="flex justify-between gap-4 py-4 text-base sm:text-lg">
               <div>
                 <Link
                   href={`/products/${item.productSlug}`}
-                  className="font-medium text-[#1C1B19] hover:text-[#243B31]"
+                  className="font-semibold text-[#1C1B19] hover:text-[#243B31]"
                 >
                   {item.productName}
                 </Link>
-                <p className="text-xs text-[#59554E]">
+                <p className="text-sm text-[#4A4640]">
                   {item.variantLabel} · SKU {item.sku} · Qty {item.quantity}
                 </p>
               </div>
-              <p className="font-medium tabular-nums">
+              <p className="font-semibold tabular-nums text-[#1C1B19]">
                 {formatInrFromPaise(item.lineTotalPaise)}
               </p>
             </li>
@@ -182,13 +225,31 @@ function OrderDetailInner() {
         </ul>
 
         {order.giftMessage && (
-          <div className="mt-6 border border-[#E2DBD0] bg-[#F3EFE7] p-4 text-xs">
-            <p className="font-semibold uppercase tracking-[0.14em] text-[#59554E]">
+          <div className="mt-6 border border-[#E2DBD0] bg-[#F3EFE7] p-5 text-sm">
+            <p className="font-semibold uppercase tracking-[0.14em] text-[#4A4640]">
               Enclosed Gift Message
             </p>
-            <p className="mt-1 font-editorial text-lg italic text-[#1C1B19]">
+            <p className="mt-1 font-editorial text-xl italic text-[#1C1B19]">
               &ldquo;{order.giftMessage}&rdquo;
             </p>
+          </div>
+        )}
+
+        {order.canCancel && (
+          <div className="mt-8 border-t border-[#E2DBD0] pt-6">
+            <CancelOrderButton
+              orderRef={order.orderRef}
+              trackingToken={token}
+              isPaidOnline={order.paymentStatus === "paid"}
+              onCancelled={(updated, requiresManualRefund) => {
+                setOrder(updated);
+                setCancelNotice(
+                  requiresManualRefund
+                    ? "Order cancelled. Our team will process your manual refund within 5–7 business days."
+                    : "Order cancelled successfully."
+                );
+              }}
+            />
           </div>
         )}
       </div>
@@ -198,10 +259,10 @@ function OrderDetailInner() {
 
 export default function OrderTrackingDetailPage() {
   return (
-    <div className="bg-[#FAF8F4] px-4 py-12 sm:px-6 lg:px-8">
+    <div className="min-h-[70vh] bg-[#FAF8F4] px-4 py-12 sm:px-6 lg:px-8">
       <Suspense
         fallback={
-          <div className="mx-auto max-w-4xl h-72 border border-[#E2DBD0] bg-[#F3EFE7] animate-pulse" />
+          <div className="mx-auto max-w-4xl h-80 border-2 border-[#C9BFB0] bg-[#F3EFE7] animate-pulse" />
         }
       >
         <OrderDetailInner />

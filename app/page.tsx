@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import {
+  BrowseSectionsStrip,
   CategoryDirectorySection,
   CollectionsShowcase,
   CorporateGiftingBanner,
@@ -46,6 +47,7 @@ export default function HomePage() {
   return (
     <>
       <HeroSection />
+      <BrowseSectionsStrip />
       <CollectionsShowcase />
       <Suspense fallback={<CatalogueSectionsSkeleton />}>
         <DynamicInventorySections />

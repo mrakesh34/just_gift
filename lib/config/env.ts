@@ -1,13 +1,25 @@
 import { z } from "zod";
 
 export type PaymentEnvironment = "sandbox" | "production";
+export type OnlineGatewayName = "cashfree" | "razorpay";
 
 const paymentEnvSchema = z.enum(["sandbox", "production"]);
 
 export function getSiteUrl(): string {
   const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (!raw) return "http://localhost:3000";
-  return raw.replace(/\/+$/, "");
+  if (raw) return raw.replace(/\/+$/, "");
+
+  const vercelProd = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  if (vercelProd) {
+    return `https://${vercelProd.replace(/^https?:\/\//, "").replace(/\/+$/, "")}`;
+  }
+
+  const vercelUrl = process.env.VERCEL_URL?.trim();
+  if (vercelUrl) {
+    return `https://${vercelUrl.replace(/^https?:\/\//, "").replace(/\/+$/, "")}`;
+  }
+
+  return "http://localhost:3000";
 }
 
 export function getPaymentEnvironment(): PaymentEnvironment {
@@ -50,6 +62,11 @@ export function assertSupabaseServerConfig() {
   if (!cfg.isConfigured) {
     throw new Error(
       "Supabase server configuration is incomplete. Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY (or SUPABASE_SERVICE_ROLE_KEY)."
+    );
+  }
+  if (cfg.secretKey.startsWith("sb_publishable_")) {
+    throw new Error(
+      "SUPABASE_SECRET_KEY contains a publishable key (sb_publishable_*). Replace it with your server secret key (sb_secret_*)."
     );
   }
   return cfg;
@@ -145,16 +162,38 @@ export function getRazorpayServerConfig(): RazorpayServerConfig {
   };
 }
 
-export function getResendConfig() {
-  const apiKey = process.env.RESEND_API_KEY?.trim() || "";
+export function getBrevoConfig() {
+  const apiKey = process.env.BREVO_API_KEY?.trim() || "";
   const from =
     process.env.EMAIL_FROM?.trim() ||
-    "The Gifting Edit <onboarding@resend.dev>";
+    "Krishiv Enterprise <djdahibara@gmail.com>";
   return {
     apiKey,
     from,
     isConfigured: Boolean(apiKey),
   };
+}
+
+export function getActiveOnlineGateway(): OnlineGatewayName {
+  const explicit = process.env.ONLINE_PAYMENT_GATEWAY?.trim().toLowerCase();
+  if (explicit === "cashfree" || explicit === "razorpay") {
+    return explicit;
+  }
+  if (explicit && explicit !== "") {
+    throw new Error(
+      `Invalid ONLINE_PAYMENT_GATEWAY "${explicit}". Expected "razorpay" or "cashfree".`
+    );
+  }
+
+  const razorpay = getRazorpayServerConfig();
+  const cashfree = getCashfreeServerConfig();
+  if (razorpay.isConfigured && !cashfree.isConfigured) return "razorpay";
+  if (cashfree.isConfigured && !razorpay.isConfigured) return "cashfree";
+  return "razorpay";
+}
+
+export function isCodEnabled(): boolean {
+  return process.env.COD_ENABLED?.trim().toLowerCase() !== "false";
 }
 
 export function getOrderTokenSecret(): string {
@@ -180,16 +219,26 @@ export function getEnvironmentReadiness() {
   const supabase = getSupabaseServerConfig();
   const cashfree = getCashfreeServerConfig();
   const razorpay = getRazorpayServerConfig();
-  const resend = getResendConfig();
+  const activeOnlineGateway = getActiveOnlineGateway();
+  const activeGatewayConfigured =
+    activeOnlineGateway === "cashfree"
+      ? cashfree.isConfigured
+      : razorpay.isConfigured;
+  const brevo = getBrevoConfig();
 
   return {
     paymentEnv,
     databaseMode: supabase.isConfigured ? ("supabase" as const) : ("local-sandbox" as const),
     supabaseConfigured: supabase.isConfigured,
+    activeOnlineGateway,
+    onlinePaymentConfigured: activeGatewayConfigured,
+    onlinePaymentSandboxSimulation: isSandboxSimulationAllowed(activeGatewayConfigured),
+    codEnabled: isCodEnabled(),
     cashfreeConfigured: cashfree.isConfigured,
     cashfreeSandboxSimulation: isSandboxSimulationAllowed(cashfree.isConfigured),
     razorpayConfigured: razorpay.isConfigured,
     razorpaySandboxSimulation: isSandboxSimulationAllowed(razorpay.isConfigured),
-    resendConfigured: resend.isConfigured,
+    emailProvider: "brevo" as const,
+    brevoConfigured: brevo.isConfigured,
   };
 }

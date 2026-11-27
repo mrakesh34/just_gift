@@ -17,6 +17,10 @@ export function getPublishedProducts(): Product[] {
   return SAMPLE_CATALOGUE.filter((product) => product.published);
 }
 
+export function hasSampleCatalogueItems(): boolean {
+  return SAMPLE_CATALOGUE.some((product) => product.published && product.isSampleCatalogueItem);
+}
+
 export function getProductBySlug(slug: string): Product | undefined {
   return SAMPLE_CATALOGUE.find((product) => product.published && product.slug === slug);
 }
