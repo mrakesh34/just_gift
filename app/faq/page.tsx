@@ -12,15 +12,15 @@ export const metadata: Metadata = {
 const FAQS = [
   {
     q: "Do I need to create an account to place an order?",
-    a: "No. Version 1 supports streamlined guest checkout. Once your order is confirmed, you receive an order reference and a secure tracking link via email and confirmation screen.",
+    a: "No. You can check out smoothly as a guest, or sign in to save your delivery details and track all past orders.",
   },
   {
     q: "Which payment methods are accepted?",
-    a: "We accept Online Payment across UPI (GPay, PhonePe, Paytm), Indian Credit and Debit Cards, NetBanking, and supported wallets—as well as Cash on Delivery (COD)—all billed in INR (₹) with server-side verification.",
+    a: "We accept Online Payment across UPI (GPay, PhonePe, Paytm), Indian Credit and Debit Cards, NetBanking, and supported wallets—as well as Cash on Delivery (COD)—all billed securely in INR (₹).",
   },
   {
     q: "How long does shipping take across India?",
-    a: `${brandConfig.shipping.estimatedDispatchText}. ${brandConfig.shipping.estimatedMetroDelivery}, and ${brandConfig.shipping.estimatedRestOfIndiaDelivery}. Orders of ₹2,500 and above qualify for complimentary insured shipping.`,
+    a: `${brandConfig.shipping.estimatedDispatchText}. ${brandConfig.shipping.estimatedMetroDelivery}, and ${brandConfig.shipping.estimatedRestOfIndiaDelivery}. All orders include complimentary insured shipping.`,
   },
   {
     q: "Are gift boxes and personal notes included?",
@@ -31,8 +31,8 @@ const FAQS = [
     a: `Yes. Single units can be ordered directly online, and for multi-address or custom-sleeved runs (15+ kits) you can reach our Corporate Desk at ${brandConfig.contact.corporateEmail}.`,
   },
   {
-    q: "Are the products currently shown verified live stock?",
-    a: "This storefront ships with an illustrative sample catalogue for development, staging, and gateway sandbox verification. Replace sample catalogue entries and configure Supabase stock before live commercial launch.",
+    q: "Do timepieces include official brand warranty?",
+    a: "Yes. Every watch in our store is 100% authentic and backed by official manufacturer warranty along with original brand presentation packaging.",
   },
 ];
 

@@ -12,11 +12,11 @@ export default function ShippingPolicyPage() {
     <PolicyLayout
       eyebrow="Fulfilment & Dispatch"
       title="Shipping Policy"
-      lastReviewed="Configurable Pre-Launch Template"
+      lastReviewed="November 2026"
     >
       <h2>1. Serviceable Regions</h2>
       <p>
-        We currently fulfil orders exclusively across serviceable Indian PIN codes. International shipping is not enabled in Version 1.
+        We currently fulfil orders exclusively across serviceable Indian PIN codes.
       </p>
       <h2>2. Dispatch &amp; Transit Timelines</h2>
       <ul>
@@ -27,7 +27,7 @@ export default function ShippingPolicyPage() {
       </ul>
       <h2>3. Shipping Charges</h2>
       <p>
-        Orders with an eligible subtotal of ₹2,500 or more qualify for complimentary Pan-India insured shipping. Orders below ₹2,500 carry a flat configurable shipping charge calculated server-side at checkout (default ₹149).
+        Every order across India includes complimentary Pan-India insured shipping with zero minimum order threshold.
       </p>
       <h2>4. Order Tracking</h2>
       <p>

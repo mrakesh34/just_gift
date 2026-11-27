@@ -40,5 +40,5 @@ export const brandConfig = {
     linkedinLabel: "Krishiv Enterprise India",
   },
   announcement:
-    "Complimentary Pan-India Insured Delivery on orders above ₹2,500  ·  Signature Gift Presentation Included on Curated Kits",
+    "Complimentary Pan-India Insured Delivery on All Orders  ·  Signature Gift Presentation Included on Curated Kits",
 } as const;

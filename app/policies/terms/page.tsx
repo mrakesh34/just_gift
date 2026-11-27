@@ -20,7 +20,7 @@ export default function TermsPage() {
       </p>
       <h2>2. Order Acceptance &amp; Payment Verification</h2>
       <p>
-        An order is treated as confirmed upon Cash on Delivery confirmation or server-side signature verification and gateway confirmation of captured funds matching the exact order total in INR paise.
+        An order is treated as confirmed upon Cash on Delivery confirmation or verified online payment confirmation of the order total in INR.
       </p>
       <h2>3. Product Availability &amp; Fulfilment</h2>
       <p>

@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { SlidersHorizontal, X } from "lucide-react";
+import { PaginationControls } from "@/components/products/PaginationControls";
 import { ProductCard } from "@/components/products/ProductCard";
 import {
   PRODUCT_CATEGORIES,
@@ -16,6 +17,8 @@ interface ShopCatalogueClientProps {
   products: Product[];
   inventoryMap: Record<string, SkuInventorySnapshot>;
 }
+
+const PAGE_SIZE = 10;
 
 const PRICE_BUCKETS = [
   { id: "all", label: "All Prices" },
@@ -47,7 +50,7 @@ export function ShopCatalogueClient({
     | "newest"
     | "best_selling";
 
-  const updateQueryParam = (updates: Record<string, string | null>) => {
+  const updateQueryParam = (updates: Record<string, string | null>, resetPage = true) => {
     const next = new URLSearchParams(searchParams.toString());
     for (const [key, val] of Object.entries(updates)) {
       if (!val || val === "all") {
@@ -55,6 +58,9 @@ export function ShopCatalogueClient({
       } else {
         next.set(key, val);
       }
+    }
+    if (resetPage && !("page" in updates)) {
+      next.delete("page");
     }
     const qs = next.toString();
     router.replace(qs ? `/shop?${qs}` : "/shop", { scroll: false });
@@ -108,6 +114,23 @@ export function ShopCatalogueClient({
     sort,
   ]);
 
+  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / PAGE_SIZE));
+  const rawPage = Number.parseInt(searchParams.get("page") ?? "1", 10);
+  const currentPage = Number.isFinite(rawPage)
+    ? Math.max(1, Math.min(totalPages, rawPage))
+    : 1;
+  const paginatedProducts = filteredProducts.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE
+  );
+
+  const handlePageChange = (page: number) => {
+    updateQueryParam({ page: page <= 1 ? null : String(page) }, false);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
   const activeFilterCount = [
     q.trim() !== "",
     category !== "all",
@@ -133,7 +156,7 @@ export function ShopCatalogueClient({
           type="search"
           value={q}
           onChange={(e) => updateQueryParam({ q: e.target.value || null })}
-          placeholder="Keyword, material, SKU..."
+          placeholder="Search watches, gifts..."
           className="mt-2 w-full border border-[#C9BFB0] bg-[#FFFFFF] px-3 py-2 text-sm text-[#1C1B19] placeholder:text-[#787268] focus:border-[#243B31] focus:outline-none"
         />
       </div>
@@ -375,15 +398,25 @@ export function ShopCatalogueClient({
             </button>
           </div>
         ) : (
-          <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
-            {filteredProducts.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                inventoryMap={inventoryMap}
-              />
-            ))}
-          </div>
+          <>
+            <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              {paginatedProducts.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  inventoryMap={inventoryMap}
+                />
+              ))}
+            </div>
+
+            <PaginationControls
+              currentPage={currentPage}
+              totalPages={totalPages}
+              totalItems={filteredProducts.length}
+              pageSize={PAGE_SIZE}
+              onPageChange={handlePageChange}
+            />
+          </>
         )}
       </div>
 

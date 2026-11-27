@@ -214,7 +214,7 @@ function OrderDetailInner() {
                   {item.productName}
                 </Link>
                 <p className="text-sm text-[#4A4640]">
-                  {item.variantLabel} · SKU {item.sku} · Qty {item.quantity}
+                  {item.variantLabel} · Qty {item.quantity}
                 </p>
               </div>
               <p className="font-semibold tabular-nums text-[#1C1B19]">

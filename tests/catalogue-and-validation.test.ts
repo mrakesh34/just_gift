@@ -155,15 +155,15 @@ describe("Indian checkout validation & integer paise pricing", () => {
     expect(badPhone.success).toBe(false);
   });
 
-  it("computes integer paise totals without floating-point drift", () => {
+  it("computes integer paise totals with complimentary shipping and no floating-point drift", () => {
     const belowThreshold = calculateOrderTotals({
       subtotalPaise: 189000, // ₹1,890
       giftWrapRequested: true,
       allItemsAreGiftKits: false,
     });
-    expect(belowThreshold.shippingPaise).toBe(14900);
+    expect(belowThreshold.shippingPaise).toBe(0);
     expect(belowThreshold.giftWrapPaise).toBe(19900);
-    expect(belowThreshold.grandTotalPaise).toBe(189000 + 14900 + 19900);
+    expect(belowThreshold.grandTotalPaise).toBe(189000 + 19900);
 
     const aboveThresholdKit = calculateOrderTotals({
       subtotalPaise: 649000, // ₹6,490

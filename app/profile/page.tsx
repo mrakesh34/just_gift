@@ -12,8 +12,8 @@ import { toSanitizedPublicOrder } from "@/lib/orders";
 import { createOrderAccessToken } from "@/lib/orders/tokens";
 
 export const metadata: Metadata = {
-  title: "My Profile, Order Tracking & History",
-  description: "Manage your saved details, track orders, and view or cancel order history.",
+  title: "My Profile & Order History",
+  description: "Manage your saved details and view or cancel your orders.",
   robots: { index: false, follow: false },
 };
 
@@ -38,17 +38,17 @@ export default function ProfilePage() {
   return (
     <div className="min-h-[70vh] bg-[#FAF8F4]">
       <section className="border-b border-[#E2DBD0] bg-[#F3EFE7]">
-        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#9A7B4F]">
+        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#9A7B4F]">
             Customer Account
           </p>
-          <h1 className="mt-2 font-editorial text-4xl font-medium text-[#1C1B19]">
-            My Profile &amp; Order History
+          <h1 className="mt-1 font-editorial text-2xl sm:text-3xl font-semibold text-[#1C1B19]">
+            My Profile &amp; Orders
           </h1>
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         <Suspense
           fallback={
             <div className="h-96 border border-[#E2DBD0] bg-[#F3EFE7] animate-pulse" />

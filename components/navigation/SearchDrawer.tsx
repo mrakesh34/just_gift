@@ -77,7 +77,7 @@ export function SearchDrawer({ isOpen, onClose }: SearchDrawerProps) {
       aria-label="Search Catalogue"
     >
       <div
-        className="fixed inset-0 bg-[#1C1B19]/40 backdrop-blur-[1px]"
+        className="fixed inset-0 cursor-pointer bg-[#1C1B19]/40 backdrop-blur-[1px]"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -108,7 +108,7 @@ export function SearchDrawer({ isOpen, onClose }: SearchDrawerProps) {
               type="button"
               onClick={onClose}
               aria-label="Close search"
-              className="p-1.5 text-[#59554E] hover:text-[#1C1B19]"
+              className="cursor-pointer rounded-lg p-1.5 text-[#59554E] hover:bg-[#EAE3D5] hover:text-[#1C1B19] transition-colors"
             >
               <X className="h-5 w-5" />
             </button>

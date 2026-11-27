@@ -26,15 +26,15 @@ export default function ShopPage() {
   return (
     <div className="bg-[#FAF8F4]">
       <section className="border-b border-[#E2DBD0] bg-[#F3EFE7]">
-        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-12">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#9A7B4F]">
-            {brandConfig.name} · Complete Edit
+        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#9A7B4F]">
+            {brandConfig.name} · Complete Collection
           </p>
-          <h1 className="mt-2 font-editorial text-4xl sm:text-5xl font-medium tracking-tight text-[#1C1B19]">
-            Shop All Curations &amp; Objects
+          <h1 className="mt-1.5 font-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-[#1C1B19]">
+            Shop All Products
           </h1>
-          <p className="mt-3 max-w-2xl text-sm sm:text-base text-[#59554E]">
-            Filter across curated gift boxes and individual accessories by category, recipient, occasion, INR budget, and real-time SKU availability.
+          <p className="mt-1.5 max-w-2xl text-sm text-[#59554E]">
+            Browse watches, curated gift boxes, and accessories by category, occasion, and budget.
           </p>
         </div>
       </section>

@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
-import { ProductCard } from "@/components/products/ProductCard";
+import { CollectionProductsGridClient } from "@/components/collections/CollectionProductsGridClient";
 import {
   COLLECTIONS,
   filterProductsByCollection,
@@ -75,15 +75,10 @@ async function CollectionProductsGrid({ slug }: { slug: string }) {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      {products.map((product) => (
-        <ProductCard
-          key={product.id}
-          product={product}
-          inventoryMap={inventoryMap}
-        />
-      ))}
-    </div>
+    <CollectionProductsGridClient
+      products={products}
+      inventoryMap={inventoryMap}
+    />
   );
 }
 

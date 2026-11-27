@@ -70,7 +70,7 @@ function PaymentSuccessContent() {
         }
       } catch {
         if (active) {
-          setError("Network error while verifying order status with the server.");
+          setError("Unable to connect right now. Please refresh to check your order status.");
         }
       } finally {
         if (active) {
@@ -235,7 +235,7 @@ function PaymentSuccessContent() {
                 <div>
                   <p className="font-semibold text-[#1C1B19]">{item.productName}</p>
                   <p className="mt-0.5 text-sm text-[#4A4640]">
-                    {item.variantLabel} · SKU {item.sku} · Qty {item.quantity}
+                    {item.variantLabel} · Qty {item.quantity}
                   </p>
                 </div>
                 <p className="font-semibold tabular-nums text-[#1C1B19] whitespace-nowrap">

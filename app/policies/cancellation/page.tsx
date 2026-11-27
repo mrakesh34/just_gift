@@ -12,7 +12,7 @@ export default function CancellationPolicyPage() {
     <PolicyLayout
       eyebrow="Order Amendments"
       title="Cancellation Policy"
-      lastReviewed="Configurable Pre-Launch Template"
+      lastReviewed="November 2026"
     >
       <h2>1. Pre-Dispatch Cancellations</h2>
       <p>
@@ -21,7 +21,7 @@ export default function CancellationPolicyPage() {
       </p>
       <h2>2. Unpaid or Abandoned Checkout Holds</h2>
       <p>
-        Inventory reserved during an unpaid checkout session is automatically released after the configured reservation window (default 20 minutes) or immediately upon explicit payment cancellation.
+        Items held during an incomplete checkout session are automatically released if payment is cancelled or not completed.
       </p>
       <h2>3. Post-Dispatch Orders</h2>
       <p>

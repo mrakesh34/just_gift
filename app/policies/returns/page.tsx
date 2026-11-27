@@ -12,7 +12,7 @@ export default function ReturnsPolicyPage() {
     <PolicyLayout
       eyebrow="After-Sales Care"
       title="Return & Refund Policy"
-      lastReviewed="Configurable Pre-Launch Template"
+      lastReviewed="November 2026"
     >
       <h2>1. Return Window</h2>
       <p>
@@ -20,7 +20,7 @@ export default function ReturnsPolicyPage() {
       </p>
       <h2>2. Damaged or Incorrect Items</h2>
       <p>
-        If a parcel arrives damaged in transit or contains an incorrect SKU, contact{" "}
+        If a parcel arrives damaged in transit or contains an incorrect item, contact{" "}
         {brandConfig.contact.supportEmail} within 48 hours of delivery with your order reference and unboxing photographs so our team can arrange an immediate replacement or full refund.
       </p>
       <h2>3. Non-Returnable Exceptions</h2>

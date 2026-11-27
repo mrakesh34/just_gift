@@ -8,9 +8,6 @@ import { useCart } from "@/components/cart/CartContext";
 import { findProductAndVariantBySku } from "@/lib/catalogue";
 import { formatInrFromPaise } from "@/lib/utilities/currency";
 
-const FREE_SHIPPING_THRESHOLD_PAISE = 250000;
-const STANDARD_SHIPPING_PAISE = 14900;
-
 export default function CartPage() {
   const {
     items,
@@ -21,12 +18,7 @@ export default function CartPage() {
     removeItem,
   } = useCart();
 
-  const estimatedShipping =
-    subtotalPaise === 0 || subtotalPaise >= FREE_SHIPPING_THRESHOLD_PAISE
-      ? 0
-      : STANDARD_SHIPPING_PAISE;
-
-  const estimatedTotal = subtotalPaise + estimatedShipping;
+  const estimatedTotal = subtotalPaise;
 
   return (
     <div className="bg-[#FAF8F4]">
@@ -100,13 +92,10 @@ export default function CartPage() {
                         <div>
                           <Link
                             href={`/products/${item.productSlug}`}
-                            className="font-editorial text-2xl font-medium text-[#1C1B19] hover:text-[#243B31]"
+                            className="font-editorial text-lg sm:text-xl font-semibold text-[#1C1B19] hover:text-[#243B31]"
                           >
                             {item.productName}
                           </Link>
-                          <p className="mt-1 font-mono text-xs text-[#59554E]">
-                            SKU: {item.sku}
-                          </p>
                           {variants.length > 1 ? (
                             <select
                               aria-label={`Finish for ${item.productName}`}
@@ -192,17 +181,11 @@ export default function CartPage() {
                       {formatInrFromPaise(subtotalPaise)}
                     </dd>
                   </div>
-                  <div className="flex justify-between">
-                    <dt className="text-[#59554E]">Estimated Shipping</dt>
-                    <dd className="font-medium tabular-nums text-[#1C1B19]">
-                      {estimatedShipping === 0
-                        ? "Complimentary"
-                        : formatInrFromPaise(estimatedShipping)}
+                  <div className="flex items-center justify-between rounded bg-[#243B31]/[0.06] px-2.5 py-2">
+                    <dt className="font-medium text-[#243B31]">Insured Shipping</dt>
+                    <dd className="rounded-full bg-[#243B31] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#FAF8F4]">
+                      Free
                     </dd>
-                  </div>
-                  <div className="flex justify-between">
-                    <dt className="text-[#59554E]">Taxes</dt>
-                    <dd className="text-xs text-[#59554E]">Verified at checkout</dd>
                   </div>
                   <div className="flex justify-between border-t border-[#C9BFB0] pt-3 text-base font-semibold">
                     <dt>Estimated Total</dt>
@@ -219,7 +202,7 @@ export default function CartPage() {
                 </Link>
 
                 <p className="mt-3 text-[11px] leading-relaxed text-[#59554E]">
-                  Final prices, stock availability, and totals are independently verified by the server before Online Payment or Cash on Delivery (COD) checkout.
+                  Pay securely via UPI, Cards, NetBanking, or Cash on Delivery (COD) with complimentary Pan-India shipping.
                 </p>
               </div>
             </aside>

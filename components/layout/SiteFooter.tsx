@@ -12,7 +12,7 @@ export function SiteFooter() {
             <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#9A7B4F]">
               {brandConfig.name}
             </p>
-            <h2 className="mt-2 font-editorial text-3xl font-medium tracking-tight text-[#1C1B19]">
+            <h2 className="mt-1.5 font-editorial text-xl sm:text-2xl font-semibold tracking-tight text-[#1C1B19]">
               Seasonal Edits &amp; New Commissions
             </h2>
             <p className="mt-2.5 max-w-md text-sm leading-relaxed text-[#59554E]">

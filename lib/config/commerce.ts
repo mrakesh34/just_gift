@@ -14,11 +14,11 @@ function parsePositiveIntEnv(value: string | undefined, fallback: number): numbe
 export function getCommerceConfig() {
   const freeShippingThresholdPaise = parsePositiveIntEnv(
     process.env.COMMERCE_FREE_SHIPPING_THRESHOLD_PAISE,
-    250000 // ₹2,500
+    0 // Always free Pan-India insured shipping
   );
   const standardShippingPaise = parsePositiveIntEnv(
     process.env.COMMERCE_STANDARD_SHIPPING_PAISE,
-    14900 // ₹149
+    0
   );
   const giftWrapPaise = parsePositiveIntEnv(
     process.env.COMMERCE_GIFT_WRAP_PAISE,
@@ -57,16 +57,14 @@ export interface OrderPricingBreakdown {
 
 /**
  * Computes authoritative order totals in integer paise on the server.
+ * Insured Pan-India shipping is always complimentary across all orders.
  * Curated gift kits already include signature presentation packaging at no extra charge.
  */
 export function calculateOrderTotals(input: OrderPricingInput): OrderPricingBreakdown {
   const cfg = getCommerceConfig();
   const subtotalPaise = Math.max(0, Math.round(input.subtotalPaise));
 
-  const shippingPaise =
-    subtotalPaise === 0 || subtotalPaise >= cfg.freeShippingThresholdPaise
-      ? 0
-      : cfg.standardShippingPaise;
+  const shippingPaise = 0;
 
   const giftWrapPaise =
     input.giftWrapRequested && !input.allItemsAreGiftKits && subtotalPaise > 0

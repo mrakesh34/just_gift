@@ -27,7 +27,7 @@ function PaymentFailureInner() {
 
       {orderRef && (
         <p className="mt-4 border border-[#E2DBD0] bg-[#FAF8F4] px-4 py-3 font-mono text-xs text-[#59554E]">
-          Order Reference: {orderRef} · Reserved items have been released cleanly.
+          Order Reference: {orderRef} · Your cart items remain saved if you wish to retry.
         </p>
       )}
 

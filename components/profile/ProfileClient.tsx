@@ -8,7 +8,6 @@ import {
   LogOut,
   MapPin,
   Package,
-  PackageSearch,
   ShieldCheck,
   Truck,
   User as UserIcon,
@@ -30,6 +29,9 @@ interface ProfileClientProps {
   initialOrders: ProfileOrderItem[];
 }
 
+const INPUT_CLASS =
+  "mt-1 w-full rounded-lg border border-[#D5CCC0] bg-[#FCFBF8] px-3 py-2 text-sm text-[#1C1B19] focus:border-[#243B31] focus:bg-[#FFFFFF] focus:outline-none";
+
 export function ProfileClient({
   initialUser,
   initialOrders,
@@ -38,14 +40,14 @@ export function ProfileClient({
   const [user, setUser] = useState<SanitizedUser>(initialUser);
   const [orders, setOrders] = useState<ProfileOrderItem[]>(initialOrders);
 
-  // Profile form state
+  // Saved profile & delivery address state
   const [fullName, setFullName] = useState(initialUser.fullName);
   const [phone, setPhone] = useState(initialUser.phone ?? "");
   const [line1, setLine1] = useState(initialUser.defaultAddress?.line1 ?? "");
   const [line2, setLine2] = useState(initialUser.defaultAddress?.line2 ?? "");
   const [locality, setLocality] = useState(initialUser.defaultAddress?.locality ?? "");
   const [city, setCity] = useState(initialUser.defaultAddress?.city ?? "");
-  const [state, setState] = useState(initialUser.defaultAddress?.state ?? "Maharashtra");
+  const [state, setState] = useState(initialUser.defaultAddress?.state ?? "Odisha");
   const [pinCode, setPinCode] = useState(initialUser.defaultAddress?.pinCode ?? "");
   const [landmark, setLandmark] = useState(initialUser.defaultAddress?.landmark ?? "");
 
@@ -53,46 +55,6 @@ export function ProfileClient({
   const [profileMsg, setProfileMsg] = useState<string | null>(null);
   const [profileErr, setProfileErr] = useState<string | null>(null);
   const [signingOut, setSigningOut] = useState(false);
-
-  // Track Order lookup state inside Profile
-  const [trackRef, setTrackRef] = useState("");
-  const [trackEmail, setTrackEmail] = useState(initialUser.email);
-  const [trackLoading, setTrackLoading] = useState(false);
-  const [trackError, setTrackError] = useState<string | null>(null);
-
-  async function handleTrackOrder(e: React.FormEvent) {
-    e.preventDefault();
-    setTrackError(null);
-    const cleanRef = trackRef.trim().toUpperCase();
-    const cleanEmail = (trackEmail.trim() || user.email).toLowerCase();
-    if (!cleanRef) {
-      setTrackError("Enter an order reference number (e.g. TGE-20261127-A1B2C3).");
-      return;
-    }
-
-    setTrackLoading(true);
-    try {
-      const res = await fetch(
-        `/api/tracking?order_ref=${encodeURIComponent(cleanRef)}&email=${encodeURIComponent(cleanEmail)}`
-      );
-      const json = (await res.json()) as {
-        ok?: boolean;
-        trackingToken?: string;
-        error?: string;
-      };
-      if (!res.ok || !json.ok || !json.trackingToken) {
-        setTrackError(json.error ?? "No matching order found for those details.");
-        setTrackLoading(false);
-        return;
-      }
-      router.push(
-        `/order/${encodeURIComponent(cleanRef)}?token=${encodeURIComponent(json.trackingToken)}`
-      );
-    } catch {
-      setTrackError("Unable to check order status right now. Please try again.");
-      setTrackLoading(false);
-    }
-  }
 
   async function handleSaveProfile(e: React.FormEvent) {
     e.preventDefault();
@@ -137,7 +99,7 @@ export function ProfileClient({
       }
 
       setUser(json.user);
-      setProfileMsg("Profile details updated.");
+      setProfileMsg("Saved successfully.");
       setSavingProfile(false);
       notifyAuthChanged();
     } catch {
@@ -155,21 +117,18 @@ export function ProfileClient({
   }
 
   return (
-    <div className="space-y-10 text-[#1C1B19]">
-      {/* Account Overview Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-2 border-[#C9BFB0] bg-[#FFFFFF] p-6 sm:p-8 shadow-sm">
-        <div className="flex items-center gap-4">
-          <div className="flex h-12 w-12 items-center justify-center bg-[#243B31] text-[#FAF8F4]">
-            <UserIcon className="h-6 w-6" />
+    <div className="space-y-6 text-[#1C1B19]">
+      {/* Compact Account Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#DED6C8] bg-[#FFFFFF] p-5 shadow-xs">
+        <div className="flex items-center gap-3.5">
+          <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#243B31] text-[#FAF8F4]">
+            <UserIcon className="h-5 w-5" />
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#9A7B4F]">
-              Verified Account
-            </p>
-            <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#1C1B19]">
+            <h2 className="font-editorial text-xl font-semibold text-[#1C1B19]">
               {user.fullName}
             </h2>
-            <p className="text-sm text-[#4A4640]">
+            <p className="text-xs text-[#59554E]">
               {user.email} · {orders.length}{" "}
               {orders.length === 1 ? "Order" : "Orders"}
             </p>
@@ -180,92 +139,94 @@ export function ProfileClient({
           type="button"
           onClick={handleLogout}
           disabled={signingOut}
-          className="inline-flex items-center gap-2 border border-[#1C1B19] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#1C1B19] hover:bg-[#F3EFE7] disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-lg border border-[#D5CCC0] bg-[#FAF8F4] px-4 py-2 text-xs font-semibold text-[#1C1B19] hover:border-[#1C1B19] hover:bg-[#F3EFE7] disabled:opacity-50 transition-colors"
         >
-          <LogOut className="h-4 w-4" />
+          <LogOut className="h-3.5 w-3.5" />
           {signingOut ? "Signing Out..." : "Sign Out"}
         </button>
       </div>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-        {/* Left: Profile & Saved Address */}
-        <section className="lg:col-span-5 border border-[#C9BFB0] bg-[#FFFFFF] p-6 sm:p-8 h-fit">
-          <div className="flex items-center gap-2 border-b border-[#E2DBD0] pb-4">
-            <ShieldCheck className="h-5 w-5 text-[#243B31]" />
-            <h3 className="font-editorial text-2xl font-medium text-[#1C1B19]">
-              Profile Details
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {/* Left: Saved Contact & Delivery Address */}
+        <section className="lg:col-span-5 rounded-xl border border-[#DED6C8] bg-[#FFFFFF] p-5 h-fit shadow-xs">
+          <div className="flex items-center gap-2 border-b border-[#EFEAE0] pb-3">
+            <ShieldCheck className="h-4 w-4 text-[#243B31]" />
+            <h3 className="font-editorial text-lg font-semibold text-[#1C1B19]">
+              Saved Contact &amp; Address
             </h3>
           </div>
 
-          <form onSubmit={handleSaveProfile} className="mt-5 space-y-4">
+          <form onSubmit={handleSaveProfile} className="mt-4 space-y-3">
             {profileMsg && (
-              <div className="flex items-center gap-2 border border-[#243B31]/30 bg-[#F3EFE7] p-3 text-sm text-[#243B31]">
+              <div className="flex items-center gap-2 rounded-lg border border-[#243B31]/25 bg-[#243B31]/[0.06] p-2.5 text-xs font-medium text-[#243B31]">
                 <CheckCircle2 className="h-4 w-4 shrink-0" />
                 <span>{profileMsg}</span>
               </div>
             )}
             {profileErr && (
-              <div className="border border-[#8B2E2E]/40 bg-[#FDF6F6] p-3 text-sm text-[#8B2E2E]">
+              <div className="rounded-lg border border-[#8B2E2E]/35 bg-[#FDF6F6] p-2.5 text-xs text-[#8B2E2E]">
                 {profileErr}
               </div>
             )}
 
             <div>
-              <label htmlFor="prof-email" className="block text-xs font-semibold uppercase tracking-[0.1em] text-[#4A4640]">
-                Verified Email
+              <label htmlFor="prof-email" className="block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#59554E]">
+                Email
               </label>
               <input
                 id="prof-email"
                 type="email"
                 disabled
                 value={user.email}
-                className="mt-1 w-full border border-[#E2DBD0] bg-[#F3EFE7] px-3.5 py-2.5 text-sm text-[#59554E]"
+                className="mt-1 w-full rounded-lg border border-[#E2DBD0] bg-[#F3EFE7] px-3 py-2 text-sm text-[#59554E]"
               />
             </div>
 
-            <div>
-              <label htmlFor="prof-name" className="block text-xs font-semibold uppercase tracking-[0.1em] text-[#1C1B19]">
-                Full Name *
-              </label>
-              <input
-                id="prof-name"
-                type="text"
-                required
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                className="mt-1 w-full border border-[#C9BFB0] bg-[#FAF8F4] px-3.5 py-2.5 text-sm text-[#1C1B19]"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="prof-phone" className="block text-xs font-semibold uppercase tracking-[0.1em] text-[#1C1B19]">
-                Indian Mobile (+91)
-              </label>
-              <input
-                id="prof-phone"
-                type="tel"
-                inputMode="numeric"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="9876543210"
-                className="mt-1 w-full border border-[#C9BFB0] bg-[#FAF8F4] px-3.5 py-2.5 text-sm text-[#1C1B19]"
-              />
-            </div>
-
-            <div className="border-t border-[#E2DBD0] pt-4">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#243B31]">
-                <MapPin className="h-4 w-4" />
-                <span>Saved Delivery Address (Optional)</span>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label htmlFor="prof-name" className="block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#1C1B19]">
+                  Full Name *
+                </label>
+                <input
+                  id="prof-name"
+                  type="text"
+                  required
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  className={INPUT_CLASS}
+                />
               </div>
 
-              <div className="mt-3 space-y-3">
+              <div>
+                <label htmlFor="prof-phone" className="block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#1C1B19]">
+                  Mobile (+91)
+                </label>
+                <input
+                  id="prof-phone"
+                  type="tel"
+                  inputMode="numeric"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="9876543210"
+                  className={INPUT_CLASS}
+                />
+              </div>
+            </div>
+
+            <div className="border-t border-[#EFEAE0] pt-3">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#243B31]">
+                <MapPin className="h-3.5 w-3.5" />
+                <span>Default Delivery Address</span>
+              </div>
+
+              <div className="mt-2.5 space-y-2.5">
                 <input
                   type="text"
                   value={line1}
                   onChange={(e) => setLine1(e.target.value)}
                   placeholder="Flat, House / Building & Street"
                   aria-label="Address Line 1"
-                  className="w-full border border-[#C9BFB0] bg-[#FAF8F4] px-3 py-2 text-sm text-[#1C1B19]"
+                  className={INPUT_CLASS}
                 />
                 <input
                   type="text"
@@ -273,16 +234,16 @@ export function ProfileClient({
                   onChange={(e) => setLine2(e.target.value)}
                   placeholder="Address Line 2 (Optional)"
                   aria-label="Address Line 2"
-                  className="w-full border border-[#C9BFB0] bg-[#FAF8F4] px-3 py-2 text-sm text-[#1C1B19]"
+                  className={INPUT_CLASS}
                 />
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-2.5">
                   <input
                     type="text"
                     value={locality}
                     onChange={(e) => setLocality(e.target.value)}
                     placeholder="Locality"
                     aria-label="Locality"
-                    className="w-full border border-[#C9BFB0] bg-[#FAF8F4] px-3 py-2 text-sm text-[#1C1B19]"
+                    className={INPUT_CLASS}
                   />
                   <input
                     type="text"
@@ -290,15 +251,15 @@ export function ProfileClient({
                     onChange={(e) => setCity(e.target.value)}
                     placeholder="City"
                     aria-label="City"
-                    className="w-full border border-[#C9BFB0] bg-[#FAF8F4] px-3 py-2 text-sm text-[#1C1B19]"
+                    className={INPUT_CLASS}
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-2.5">
                   <select
                     value={state}
                     onChange={(e) => setState(e.target.value)}
                     aria-label="State"
-                    className="w-full border border-[#C9BFB0] bg-[#FAF8F4] px-3 py-2 text-sm text-[#1C1B19]"
+                    className={INPUT_CLASS}
                   >
                     {INDIAN_STATES_AND_UTS.map((st) => (
                       <option key={st} value={st}>
@@ -314,7 +275,7 @@ export function ProfileClient({
                     onChange={(e) => setPinCode(e.target.value.replace(/\D/g, ""))}
                     placeholder="6-digit PIN"
                     aria-label="PIN Code"
-                    className="w-full border border-[#C9BFB0] bg-[#FAF8F4] px-3 py-2 text-sm tabular-nums text-[#1C1B19]"
+                    className={`${INPUT_CLASS} tabular-nums`}
                   />
                 </div>
                 <input
@@ -323,7 +284,7 @@ export function ProfileClient({
                   onChange={(e) => setLandmark(e.target.value)}
                   placeholder="Landmark (Optional)"
                   aria-label="Landmark"
-                  className="w-full border border-[#C9BFB0] bg-[#FAF8F4] px-3 py-2 text-sm text-[#1C1B19]"
+                  className={INPUT_CLASS}
                 />
               </div>
             </div>
@@ -331,118 +292,47 @@ export function ProfileClient({
             <button
               type="submit"
               disabled={savingProfile}
-              className="w-full bg-[#243B31] px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#FAF8F4] hover:bg-[#1A2C24] disabled:opacity-50"
+              className="w-full rounded-lg bg-[#243B31] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#FAF8F4] hover:bg-[#1A2C24] disabled:opacity-50 transition-colors"
             >
-              {savingProfile ? "Saving..." : "Save Profile Details"}
+              {savingProfile ? "Saving..." : "Save Changes"}
             </button>
           </form>
         </section>
 
-        {/* Right: Track Order & Order History */}
-        <section className="lg:col-span-7 space-y-6">
-          {/* Embedded Track Order inside Profile */}
-          <div className="border-2 border-[#C9BFB0] bg-[#FFFFFF] p-6 shadow-sm">
-            <div className="flex items-center gap-2.5 border-b border-[#E2DBD0] pb-3">
-              <PackageSearch className="h-5 w-5 text-[#243B31]" />
-              <div>
-                <h3 className="font-editorial text-xl sm:text-2xl font-medium text-[#1C1B19]">
-                  Track an Order
-                </h3>
-                <p className="text-xs sm:text-sm text-[#4A4640]">
-                  Enter your order reference to check live status, expected delivery, or cancel pre-dispatch.
-                </p>
-              </div>
-            </div>
-
-            {trackError && (
-              <p className="mt-4 border border-[#8B2E2E]/40 bg-[#FDF6F6] p-3 text-sm text-[#8B2E2E]">
-                {trackError}
-              </p>
-            )}
-
-            <form
-              onSubmit={handleTrackOrder}
-              className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-end"
-            >
-              <div className="sm:col-span-5">
-                <label
-                  htmlFor="profile-track-ref"
-                  className="block text-xs font-semibold uppercase tracking-[0.1em] text-[#1C1B19]"
-                >
-                  Order Reference *
-                </label>
-                <input
-                  id="profile-track-ref"
-                  type="text"
-                  required
-                  value={trackRef}
-                  onChange={(e) => setTrackRef(e.target.value)}
-                  placeholder="e.g. TGE-20261127-A1B2C3"
-                  className="mt-1 w-full border border-[#C9BFB0] bg-[#FAF8F4] px-3 py-2.5 font-mono text-sm uppercase text-[#1C1B19]"
-                />
-              </div>
-
-              <div className="sm:col-span-4">
-                <label
-                  htmlFor="profile-track-email"
-                  className="block text-xs font-semibold uppercase tracking-[0.1em] text-[#1C1B19]"
-                >
-                  Order Email
-                </label>
-                <input
-                  id="profile-track-email"
-                  type="email"
-                  value={trackEmail}
-                  onChange={(e) => setTrackEmail(e.target.value)}
-                  placeholder={user.email}
-                  className="mt-1 w-full border border-[#C9BFB0] bg-[#FAF8F4] px-3 py-2.5 text-sm text-[#1C1B19]"
-                />
-              </div>
-
-              <div className="sm:col-span-3">
-                <button
-                  type="submit"
-                  disabled={trackLoading}
-                  className="w-full bg-[#243B31] px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#FAF8F4] hover:bg-[#1A2C24] disabled:opacity-50"
-                >
-                  {trackLoading ? "Checking..." : "Track Order"}
-                </button>
-              </div>
-            </form>
-          </div>
-
-          <div className="flex items-center justify-between border-b-2 border-[#C9BFB0] pb-3">
-            <div className="flex items-center gap-2.5">
-              <Package className="h-5 w-5 text-[#243B31]" />
-              <h3 className="font-editorial text-2xl sm:text-3xl font-medium text-[#1C1B19]">
-                Order History
+        {/* Right: Focused Minimal Order History */}
+        <section className="lg:col-span-7 space-y-4">
+          <div className="flex items-center justify-between border-b border-[#E2DBD0] pb-3">
+            <div className="flex items-center gap-2">
+              <Package className="h-4 w-4 text-[#243B31]" />
+              <h3 className="font-editorial text-lg font-semibold text-[#1C1B19]">
+                Your Orders
               </h3>
             </div>
             <Link
               href="/shop"
-              className="text-xs font-semibold uppercase tracking-[0.14em] text-[#243B31] hover:underline"
+              className="text-xs font-semibold text-[#243B31] hover:underline"
             >
               Browse Shop
             </Link>
           </div>
 
           {orders.length === 0 ? (
-            <div className="border border-[#C9BFB0] bg-[#FFFFFF] p-10 text-center">
-              <p className="font-editorial text-2xl text-[#1C1B19]">
+            <div className="rounded-xl border border-[#DED6C8] bg-[#FFFFFF] p-8 text-center">
+              <p className="font-editorial text-lg font-semibold text-[#1C1B19]">
                 No orders yet
               </p>
-              <p className="mt-2 text-sm text-[#4A4640]">
-                Orders placed while signed in—or guest orders using {user.email}—will appear here automatically.
+              <p className="mt-1 text-sm text-[#59554E]">
+                Your upcoming orders will appear here automatically.
               </p>
               <Link
                 href="/shop"
-                className="mt-6 inline-block bg-[#243B31] px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#FAF8F4]"
+                className="mt-5 inline-block rounded-lg bg-[#243B31] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#FAF8F4]"
               >
-                Explore Curated Gifts
+                Explore Products
               </Link>
             </div>
           ) : (
-            <div className="space-y-5">
+            <div className="space-y-4">
               {orders.map((order) => {
                 const isCancelled = order.orderStatus === "cancelled";
                 const expectedDelivery = getExpectedDeliveryRange(order.createdAt);
@@ -456,92 +346,84 @@ export function ProfileClient({
                 return (
                   <article
                     key={order.orderRef}
-                    className="border-2 border-[#C9BFB0] bg-[#FFFFFF] p-6 shadow-sm"
+                    className="rounded-xl border border-[#DED6C8] bg-[#FFFFFF] p-5 shadow-xs"
                   >
-                    <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E2DBD0] pb-4">
+                    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#EFEAE0] pb-3.5">
                       <div>
-                        <div className="flex flex-wrap items-center gap-2.5">
-                          <span className="font-mono text-sm font-bold text-[#1C1B19]">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono text-xs font-bold text-[#1C1B19]">
                             {order.orderRef}
                           </span>
                           <span
-                            className={`px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.1em] ${
+                            className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
                               isCancelled
-                                ? "bg-[#FDF6F6] text-[#8B2E2E] border border-[#8B2E2E]/40"
+                                ? "border border-[#8B2E2E]/35 bg-[#FDF6F6] text-[#8B2E2E]"
                                 : "bg-[#243B31] text-[#FAF8F4]"
                             }`}
                           >
                             {order.orderStatus.replace(/_/g, " ")}
                           </span>
                         </div>
-                        <p className="mt-1.5 text-sm text-[#4A4640]">
-                          Placed on {placedDate} ·{" "}
-                          {order.paymentMethod === "cod"
-                            ? "Cash on Delivery (COD)"
-                            : "Online Payment"}{" "}
-                          · Payment:{" "}
+                        <p className="mt-1 text-xs text-[#59554E]">
+                          {placedDate} ·{" "}
+                          {order.paymentMethod === "cod" ? "Cash on Delivery" : "Online"} ·{" "}
                           <span className="font-semibold uppercase text-[#1C1B19]">
                             {order.paymentStatus}
                           </span>
                         </p>
                       </div>
 
-                      <div className="text-right">
-                        <p className="text-xs uppercase tracking-[0.12em] text-[#4A4640]">
-                          Order Total
-                        </p>
-                        <p className="text-xl font-bold tabular-nums text-[#1C1B19]">
-                          {formatInrFromPaise(order.grandTotalPaise)}
-                        </p>
-                      </div>
+                      <p className="text-base font-bold tabular-nums text-[#1C1B19]">
+                        {formatInrFromPaise(order.grandTotalPaise)}
+                      </p>
                     </div>
 
                     {!isCancelled ? (
-                      <div className="mt-4 flex items-center gap-2.5 bg-[#F3EFE7] border border-[#E2DBD0] px-4 py-3 text-sm text-[#1C1B19]">
-                        <Truck className="h-4 w-4 shrink-0 text-[#243B31]" />
+                      <div className="mt-3 flex items-center gap-2 rounded-lg bg-[#F7F4ED] px-3 py-2 text-xs text-[#1C1B19]">
+                        <Truck className="h-3.5 w-3.5 shrink-0 text-[#243B31]" />
                         <span>
                           <strong>Expected Delivery:</strong> {expectedDelivery.label}
                         </span>
                       </div>
                     ) : (
-                      <div className="mt-4 bg-[#FDF6F6] border border-[#8B2E2E]/30 px-4 py-3 text-sm text-[#8B2E2E]">
+                      <div className="mt-3 rounded-lg border border-[#8B2E2E]/25 bg-[#FDF6F6] px-3 py-2 text-xs text-[#8B2E2E]">
                         Order cancelled.
                         {order.paymentStatus === "paid"
-                          ? " Refund will be processed manually by our team within 5–7 business days."
+                          ? " Refund will be processed within 5–7 business days."
                           : ""}
                       </div>
                     )}
 
-                    <ul className="mt-4 divide-y divide-[#E2DBD0]">
+                    <ul className="mt-3 divide-y divide-[#EFEAE0]">
                       {order.items.map((item) => (
                         <li
                           key={item.sku}
-                          className="flex justify-between gap-4 py-2.5 text-sm sm:text-base"
+                          className="flex justify-between gap-4 py-2 text-sm"
                         >
-                          <div>
+                          <div className="min-w-0">
                             <Link
                               href={`/products/${item.productSlug}`}
-                              className="font-medium text-[#1C1B19] hover:text-[#243B31]"
+                              className="line-clamp-1 font-medium text-[#1C1B19] hover:text-[#243B31]"
                             >
                               {item.productName}
                             </Link>
-                            <p className="text-xs sm:text-sm text-[#4A4640]">
+                            <p className="text-xs text-[#59554E]">
                               {item.variantLabel} · Qty {item.quantity}
                             </p>
                           </div>
-                          <span className="font-semibold tabular-nums text-[#1C1B19]">
+                          <span className="font-semibold tabular-nums text-[#1C1B19] whitespace-nowrap">
                             {formatInrFromPaise(item.lineTotalPaise)}
                           </span>
                         </li>
                       ))}
                     </ul>
 
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#E2DBD0] pt-4">
+                    <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2.5 border-t border-[#EFEAE0] pt-3">
                       <Link
                         href={`/order/${encodeURIComponent(order.orderRef)}?token=${encodeURIComponent(order.trackingToken)}`}
-                        className="inline-block border border-[#1C1B19] px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#1C1B19] hover:bg-[#F3EFE7]"
+                        className="rounded-lg border border-[#D5CCC0] px-3.5 py-1.5 text-xs font-semibold text-[#1C1B19] hover:border-[#1C1B19] hover:bg-[#F3EFE7] transition-colors"
                       >
-                        View Full Details &amp; Tracking
+                        View Details
                       </Link>
 
                       {order.canCancel && (

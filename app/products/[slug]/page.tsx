@@ -94,14 +94,14 @@ async function ProductLiveSection({ slug }: { slug: string }) {
       />
 
       {related.length > 0 && (
-        <section className="mt-16 border-t border-[#E2DBD0] pt-14">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#9A7B4F]">
+        <section className="mt-10 border-t border-[#E2DBD0] pt-8">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9A7B4F]">
             Thoughtful Pairings
           </p>
-          <h2 className="mt-2 font-editorial text-3xl font-medium text-[#1C1B19]">
+          <h2 className="mt-1 font-editorial text-xl sm:text-2xl font-semibold text-[#1C1B19]">
             You May Also Consider
           </h2>
-          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {related.map((item) => (
               <ProductCard
                 key={item.id}
@@ -127,9 +127,14 @@ async function ProductDetailContent({
     notFound();
   }
 
+  const shortBreadcrumbName = (() => {
+    const words = product.name.trim().split(/\s+/);
+    return words.length > 5 ? `${words.slice(0, 5).join(" ")}…` : product.name;
+  })();
+
   return (
     <>
-      <nav aria-label="Breadcrumb" className="mb-8 flex flex-wrap items-center gap-2 text-xs text-[#59554E]">
+      <nav aria-label="Breadcrumb" className="mb-3 flex flex-wrap items-center gap-1.5 text-xs text-[#6B655D]">
         <Link href="/" className="hover:text-[#1C1B19]">
           Home
         </Link>
@@ -145,14 +150,14 @@ async function ProductDetailContent({
           {product.category}
         </Link>
         <span>/</span>
-        <span className="text-[#1C1B19]">{product.name}</span>
+        <span className="font-medium text-[#1C1B19]">{shortBreadcrumbName}</span>
       </nav>
 
       <Suspense
         fallback={
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-7 aspect-[4/5] bg-[#F3EFE7] border border-[#E2DBD0] animate-pulse" />
-            <div className="lg:col-span-5 h-96 bg-[#F3EFE7] border border-[#E2DBD0] animate-pulse" />
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <div className="lg:col-span-6 h-[420px] rounded-xl bg-[#F3EFE7] border border-[#E2DBD0] animate-pulse" />
+            <div className="lg:col-span-6 h-[420px] rounded-xl bg-[#F3EFE7] border border-[#E2DBD0] animate-pulse" />
           </div>
         }
       >
@@ -169,12 +174,12 @@ export default function ProductDetailPage({
 }) {
   return (
     <div className="bg-[#FAF8F4]">
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+      <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8 lg:py-5">
         <Suspense
           fallback={
-            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-              <div className="lg:col-span-7 aspect-[4/5] bg-[#F3EFE7] border border-[#E2DBD0] animate-pulse" />
-              <div className="lg:col-span-5 h-96 bg-[#F3EFE7] border border-[#E2DBD0] animate-pulse" />
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+              <div className="lg:col-span-6 h-[420px] rounded-xl bg-[#F3EFE7] border border-[#E2DBD0] animate-pulse" />
+              <div className="lg:col-span-6 h-[420px] rounded-xl bg-[#F3EFE7] border border-[#E2DBD0] animate-pulse" />
             </div>
           }
         >

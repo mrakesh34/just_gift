@@ -8,8 +8,6 @@ import { useCart } from "./CartContext";
 import { formatInrFromPaise } from "@/lib/utilities/currency";
 import { findProductAndVariantBySku } from "@/lib/catalogue";
 
-const FREE_SHIPPING_THRESHOLD_PAISE = 250000;
-
 export function CartDrawer() {
   const {
     items,
@@ -33,15 +31,6 @@ export function CartDrawer() {
 
   if (!isDrawerOpen) return null;
 
-  const remainingForFreeShipping = Math.max(
-    0,
-    FREE_SHIPPING_THRESHOLD_PAISE - subtotalPaise
-  );
-  const progressPct = Math.min(
-    100,
-    Math.round((subtotalPaise / FREE_SHIPPING_THRESHOLD_PAISE) * 100)
-  );
-
   return (
     <div
       className="fixed inset-0 z-50 flex justify-end"
@@ -50,16 +39,16 @@ export function CartDrawer() {
       aria-label="Shopping Bag"
     >
       <div
-        className="fixed inset-0 bg-[#1C1B19]/40 backdrop-blur-[1px] transition-opacity"
+        className="fixed inset-0 cursor-pointer bg-[#1C1B19]/40 backdrop-blur-[1px] transition-opacity"
         onClick={closeDrawer}
         aria-hidden="true"
       />
 
       <aside className="relative z-10 flex h-full w-full max-w-md flex-col bg-[#FAF8F4] border-l border-[#E2DBD0] shadow-2xl">
-        <div className="flex items-center justify-between border-b border-[#E2DBD0] px-6 py-5">
+        <div className="flex items-center justify-between border-b border-[#E2DBD0] px-6 py-4">
           <div className="flex items-center gap-2.5">
             <ShoppingBag className="h-4 w-4 text-[#243B31]" strokeWidth={1.75} />
-            <h2 className="font-editorial text-2xl font-medium tracking-tight text-[#1C1B19]">
+            <h2 className="font-editorial text-lg font-semibold tracking-tight text-[#1C1B19]">
               Your Bag ({totalItems})
             </h2>
           </div>
@@ -67,35 +56,17 @@ export function CartDrawer() {
             type="button"
             onClick={closeDrawer}
             aria-label="Close shopping bag"
-            className="p-2 text-[#59554E] hover:text-[#1C1B19] transition-colors"
+            className="cursor-pointer rounded-lg p-2 text-[#59554E] hover:bg-[#EAE3D5] hover:text-[#1C1B19] transition-colors"
           >
             <X className="h-5 w-5" strokeWidth={1.5} />
           </button>
         </div>
 
         {/* Free shipping indicator */}
-        <div className="border-b border-[#E2DBD0] bg-[#F3EFE7] px-6 py-3">
-          <p className="text-xs text-[#1C1B19]">
-            {remainingForFreeShipping === 0 && subtotalPaise > 0 ? (
-              <span className="font-medium text-[#243B31]">
-                Complimentary Pan-India insured shipping unlocked.
-              </span>
-            ) : (
-              <>
-                Add{" "}
-                <span className="font-semibold tabular-nums">
-                  {formatInrFromPaise(remainingForFreeShipping)}
-                </span>{" "}
-                more for complimentary insured shipping across India.
-              </>
-            )}
+        <div className="border-b border-[#E2DBD0] bg-[#243B31]/[0.06] px-6 py-3">
+          <p className="text-xs font-medium text-[#243B31]">
+            Complimentary Pan-India insured shipping included on all orders.
           </p>
-          <div className="mt-2 h-1 w-full bg-[#E2DBD0] overflow-hidden">
-            <div
-              className="h-full bg-[#243B31] transition-all duration-300"
-              style={{ width: `${progressPct}%` }}
-            />
-          </div>
         </div>
 
         <div className="flex-1 overflow-y-auto px-6 py-5">
@@ -235,7 +206,7 @@ export function CartDrawer() {
               </span>
             </div>
             <p className="mt-1.5 text-xs text-[#59554E]">
-              Shipping & gift presentation calculated at checkout. All prices verified server-side.
+              Complimentary Pan-India insured shipping included on every order.
             </p>
             <div className="mt-4 grid grid-cols-1 gap-2.5">
               <Link

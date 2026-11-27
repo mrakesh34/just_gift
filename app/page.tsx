@@ -19,6 +19,7 @@ async function DynamicInventorySections() {
   return (
     <>
       <FeaturedProductsSection inventoryMap={inventoryMap} />
+      <CollectionsShowcase />
       <CategoryDirectorySection />
       <DualCataloguesSection inventoryMap={inventoryMap} />
     </>
@@ -34,7 +35,7 @@ function CatalogueSectionsSkeleton() {
           {Array.from({ length: 4 }).map((_, idx) => (
             <div
               key={idx}
-              className="aspect-[4/5] border border-[#E2DBD0] bg-[#F3EFE7] animate-pulse"
+              className="aspect-square border border-[#E2DBD0] bg-[#F3EFE7] animate-pulse"
             />
           ))}
         </div>
@@ -48,7 +49,6 @@ export default function HomePage() {
     <>
       <HeroSection />
       <BrowseSectionsStrip />
-      <CollectionsShowcase />
       <Suspense fallback={<CatalogueSectionsSkeleton />}>
         <DynamicInventorySections />
       </Suspense>

@@ -26,7 +26,7 @@ export function PolicyLayout({
             {title}
           </h1>
           <p className="mt-3 text-xs text-[#59554E]">
-            Policy Notice · Applies to {brandConfig.name} ({brandConfig.market.country}) · Template Status: {lastReviewed}
+            Policy Notice · Applies to {brandConfig.name} ({brandConfig.market.country}) · Last Updated: {lastReviewed}
           </p>
         </div>
       </section>

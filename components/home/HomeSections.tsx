@@ -11,7 +11,6 @@ import {
   PackageCheck,
   PenTool,
   ShieldCheck,
-  Sparkles,
   Truck,
   Wallet,
   Watch,
@@ -20,7 +19,6 @@ import { ProductCard } from "@/components/products/ProductCard";
 import {
   COLLECTIONS,
   getPublishedProducts,
-  hasSampleCatalogueItems,
   PRODUCT_CATEGORIES,
 } from "@/lib/catalogue";
 import { brandConfig } from "@/lib/config/brand";
@@ -29,76 +27,71 @@ import type { SkuInventorySnapshot } from "@/lib/database";
 export function HeroSection() {
   return (
     <section className="border-b border-[#E2DBD0] bg-[#FAF8F4]">
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-16">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-9">
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
           {/* Editorial Copy */}
           <div className="lg:col-span-5">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#9A7B4F]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#9A7B4F]">
               Executive Gifting &amp; Lifestyle · India
             </p>
-            <h1 className="mt-4 font-editorial text-4xl sm:text-5xl lg:text-[54px] font-medium leading-[1.08] tracking-tight text-[#1C1B19]">
+            <h1 className="mt-2.5 font-editorial text-2xl sm:text-3xl lg:text-4xl font-bold leading-[1.15] tracking-tight text-[#1C1B19]">
               Objects of Quiet Permanence, Curated to Be Given.
             </h1>
-            <p className="mt-5 text-base leading-relaxed text-[#59554E]">
-              Thoughtful executive gift boxes alongside individual timepieces, full-grain leather bags, and solid brass desk instruments—crafted for founders, leaders, and considered personal milestones across India.
+            <p className="mt-3 text-sm sm:text-[15px] leading-relaxed text-[#59554E]">
+              Thoughtful executive gift boxes alongside individual timepieces, full-grain leather bags, and solid brass desk instruments crafted across India.
             </p>
 
             {/* Primary CTA + Secondary Navigation Option */}
-            <div className="mt-8 flex flex-wrap items-center gap-4">
+            <div className="mt-5 flex flex-wrap items-center gap-3">
               <Link
                 href="/collections/executive-gifting"
-                className="inline-flex items-center gap-2.5 bg-[#243B31] px-7 py-4 text-xs font-medium uppercase tracking-[0.16em] text-[#FAF8F4] hover:bg-[#1A2C24] transition-colors"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#243B31] px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#FAF8F4] hover:bg-[#1A2C24] transition-colors"
               >
                 Explore Gift Kits
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/shop?type=single_product"
-                className="inline-flex items-center gap-2 border border-[#1C1B19] bg-transparent px-6 py-4 text-xs font-medium uppercase tracking-[0.16em] text-[#1C1B19] hover:bg-[#F3EFE7] transition-colors"
+                className="inline-flex items-center gap-2 rounded-lg border border-[#1C1B19] bg-[#FFFFFF] px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#1C1B19] hover:bg-[#F3EFE7] transition-colors"
               >
                 Shop Individual Pieces
               </Link>
             </div>
 
-            <dl className="mt-10 grid grid-cols-3 gap-4 border-t border-[#E2DBD0] pt-6 text-xs">
+            <dl className="mt-6 grid grid-cols-3 gap-3 border-t border-[#E2DBD0] pt-4 text-xs">
               <div>
-                <dt className="font-semibold uppercase tracking-[0.12em] text-[#1C1B19]">
+                <dt className="font-semibold uppercase tracking-[0.1em] text-[#1C1B19]">
                   Curated Kits
                 </dt>
-                <dd className="mt-1 text-[#59554E]">Ready-to-present rigid boxes</dd>
+                <dd className="mt-0.5 text-[#59554E]">Presentation boxes</dd>
               </div>
               <div>
-                <dt className="font-semibold uppercase tracking-[0.12em] text-[#1C1B19]">
+                <dt className="font-semibold uppercase tracking-[0.1em] text-[#1C1B19]">
                   Single Pieces
                 </dt>
-                <dd className="mt-1 text-[#59554E]">Watches, bags &amp; deskware</dd>
+                <dd className="mt-0.5 text-[#59554E]">Watches &amp; carry</dd>
               </div>
               <div>
-                <dt className="font-semibold uppercase tracking-[0.12em] text-[#1C1B19]">
+                <dt className="font-semibold uppercase tracking-[0.1em] text-[#1C1B19]">
                   Pan-India
                 </dt>
-                <dd className="mt-1 text-[#59554E]">Free shipping ₹2,500+</dd>
+                <dd className="mt-0.5 text-[#59554E]">Free shipping</dd>
               </div>
             </dl>
           </div>
 
-          {/* Editorial Photography */}
+          {/* Full Uncropped Editorial Photography */}
           <div className="lg:col-span-7">
-            <div className="relative aspect-[16/10] w-full overflow-hidden border border-[#E2DBD0] bg-[#F3EFE7]">
+            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-[#E2DBD0] bg-[#F3EFE7] shadow-xs">
               <Image
                 src="/images/brand/hero-editorial.png"
                 alt="Krishiv Enterprise executive desk curation featuring a matte olive gift box, walnut valet tray, brass pen, leather folio, and wristwatch"
                 fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 58vw"
-                className="object-cover"
+                className="object-contain"
               />
             </div>
-            {hasSampleCatalogueItems() && (
-              <p className="mt-2.5 text-right text-[11px] tracking-[0.06em] text-[#787268]">
-                Illustrative studio preview · Sample catalogue pieces configured for India (INR)
-              </p>
-            )}
           </div>
         </div>
       </div>
@@ -144,13 +137,13 @@ export function BrowseSectionsStrip() {
 export function CollectionsShowcase() {
   return (
     <section className="border-b border-[#E2DBD0] bg-[#F3EFE7]">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-12">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#9A7B4F]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9A7B4F]">
               Curated Departments
             </p>
-            <h2 className="mt-2 font-editorial text-3xl sm:text-4xl font-medium tracking-tight text-[#1C1B19]">
+            <h2 className="mt-1 font-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-[#1C1B19]">
               Shop by Collection
             </h2>
           </div>
@@ -163,12 +156,12 @@ export function CollectionsShowcase() {
           </Link>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {COLLECTIONS.map((col) => (
             <Link
               key={col.slug}
               href={`/collections/${col.slug}`}
-              className="group flex flex-col border border-[#E2DBD0] bg-[#FAF8F4] transition-colors hover:border-[#243B31]"
+              className="group flex flex-col overflow-hidden rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] shadow-xs transition-all hover:border-[#243B31] hover:shadow-md"
             >
               <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EAE3D5]">
                 <Image
@@ -179,15 +172,15 @@ export function CollectionsShowcase() {
                   className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                 />
               </div>
-              <div className="flex flex-1 flex-col justify-between p-5">
+              <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#9A7B4F]">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#9A7B4F]">
                     {col.eyebrow}
                   </p>
-                  <h3 className="mt-1 font-editorial text-2xl font-medium text-[#1C1B19] group-hover:text-[#243B31]">
+                  <h3 className="mt-1 font-editorial text-lg font-semibold text-[#1C1B19] group-hover:text-[#243B31]">
                     {col.title}
                   </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#59554E]">
+                  <p className="mt-1 text-xs leading-relaxed text-[#59554E]">
                     {col.description}
                   </p>
                 </div>
@@ -215,48 +208,52 @@ export function FeaturedProductsSection({
     0
   );
 
-  // Use actual order volume when orders exist; otherwise showcase curated Featured picks
-  const displayed =
+  const sortedProducts =
     totalSold > 0
-      ? [...products]
-          .sort((a, b) => {
-            const soldA = a.variants.reduce(
-              (s, v) => s + (inventoryMap[v.sku]?.unitsSold ?? 0),
-              0
-            );
-            const soldB = b.variants.reduce(
-              (s, v) => s + (inventoryMap[v.sku]?.unitsSold ?? 0),
-              0
-            );
-            return soldB - soldA;
-          })
-          .slice(0, 4)
-      : products.filter((p) => p.featured).slice(0, 4);
+      ? [...products].sort((a, b) => {
+          const soldA = a.variants.reduce(
+            (s, v) => s + (inventoryMap[v.sku]?.unitsSold ?? 0),
+            0
+          );
+          const soldB = b.variants.reduce(
+            (s, v) => s + (inventoryMap[v.sku]?.unitsSold ?? 0),
+            0
+          );
+          return soldB - soldA;
+        })
+      : products;
+
+  const displayed = sortedProducts.slice(0, 10);
+  const hasMoreProducts = sortedProducts.length > 10;
 
   return (
     <section className="border-b border-[#E2DBD0] bg-[#FAF8F4]">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-12">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#9A7B4F]">
-              {totalSold > 0 ? "Order-Verified Best Sellers" : "Signature Selections"}
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9A7B4F]">
+              {totalSold > 0 ? "Customer Favourites" : "Signature Selections"}
             </p>
-            <h2 className="mt-2 font-editorial text-3xl sm:text-4xl font-medium tracking-tight text-[#1C1B19]">
-              {totalSold > 0 ? "Most Ordered Pieces" : "Featured Edits"}
+            <h2 className="mt-1 font-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-[#1C1B19]">
+              {totalSold > 0 ? "Most Ordered Pieces" : "Featured Products"}
             </h2>
           </div>
           <Link
-            href="/shop"
-            className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.14em] text-[#243B31] hover:underline"
+            href={hasMoreProducts ? "/shop?page=2" : "/shop"}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#243B31] hover:underline"
           >
-            Shop All Pieces
+            {hasMoreProducts ? "More Products" : "Shop All Pieces"}
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
 
         <div
-          className={`mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 ${
-            displayed.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4"
+          className={`mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 ${
+            displayed.length === 3
+              ? "lg:grid-cols-3"
+              : displayed.length >= 5
+                ? "lg:grid-cols-4 xl:grid-cols-5"
+                : "lg:grid-cols-4"
           }`}
         >
           {displayed.map((product) => (
@@ -267,6 +264,18 @@ export function FeaturedProductsSection({
             />
           ))}
         </div>
+
+        {hasMoreProducts && (
+          <div className="mt-7 flex justify-center">
+            <Link
+              href="/shop?page=2"
+              className="inline-flex items-center gap-2 rounded-lg border border-[#243B31] bg-[#FFFFFF] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#243B31] hover:bg-[#243B31] hover:text-[#FAF8F4] transition-colors"
+            >
+              View More Products ({sortedProducts.length - displayed.length} more)
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        )}
       </div>
     </section>
   );
@@ -590,7 +599,7 @@ export function CorporateGiftingBanner() {
               <Building2 className="h-3.5 w-3.5" />
               <span>Corporate &amp; HR Gifting</span>
             </div>
-            <h2 className="mt-3 font-editorial text-3xl sm:text-5xl font-medium leading-[1.12] tracking-tight">
+            <h2 className="mt-2 font-editorial text-2xl sm:text-3xl font-semibold leading-[1.2] tracking-tight">
               Welcome Kits &amp; Leadership Hampers Without Disposable Swag.
             </h2>
             <p className="mt-4 text-sm sm:text-base leading-relaxed text-[#E2DBD0]">
@@ -631,7 +640,6 @@ export function CorporateGiftingBanner() {
 }
 
 export function WhyShopAndStorySection() {
-  const showSampleNotice = hasSampleCatalogueItems();
   const pillars = [
     {
       icon: Gift,
@@ -640,25 +648,19 @@ export function WhyShopAndStorySection() {
     },
     {
       icon: ShieldCheck,
-      title: "Flexible & Verified Payments",
-      text: "Pay online via UPI, Cards, and NetBanking or choose Cash on Delivery (COD) with atomic stock holds.",
+      title: "Flexible & Secure Payments",
+      text: "Pay online via UPI, Cards, and NetBanking or choose Cash on Delivery (COD) across India.",
     },
     {
       icon: Truck,
       title: "Insured Pan-India Dispatch",
-      text: `Complimentary insured shipping above ₹2,500. ${brandConfig.shipping.estimatedMetroDelivery}.`,
+      text: `Complimentary insured shipping on every order. ${brandConfig.shipping.estimatedMetroDelivery}.`,
     },
-    showSampleNotice
-      ? {
-          icon: PackageCheck,
-          title: "Transparent Sample Notice",
-          text: "Version 1 showcases our complete illustrative catalogue and checkout flow while merchant specs are finalised.",
-        }
-      : {
-          icon: PackageCheck,
-          title: "Curated & Quality Checked",
-          text: "Every object is inspected before dispatch and backed by responsive client care across India.",
-        },
+    {
+      icon: PackageCheck,
+      title: "Curated & Quality Checked",
+      text: "Every object is inspected before dispatch and backed by responsive client care across India.",
+    },
   ];
 
   return (
@@ -729,61 +731,6 @@ export function WhyShopAndStorySection() {
           </div>
         </div>
       </section>
-
-      {/* Clearly Identified Demo Client Feedback */}
-      {showSampleNotice && (
-        <section className="bg-[#FAF8F4]">
-          <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <span className="inline-flex items-center gap-1.5 border border-[#9A7B4F]/40 bg-[#F3EFE7] px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-[#9A7B4F]">
-                  <Sparkles className="h-3 w-3" />
-                  Illustrative Demo Content — Replace With Verified Customer Reviews
-                </span>
-                <h2 className="mt-3 font-editorial text-3xl font-medium text-[#1C1B19]">
-                  Sample Client Perspectives
-                </h2>
-              </div>
-            </div>
-
-            <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
-              {[
-                {
-                  quote:
-                    "Sample preview: Having cohesive leather and walnut presentation kits that ship straight to remote hires in Bengaluru and Pune removed weeks of vendor chasing.",
-                  author: "Sample HR Lead Profile",
-                  context: "Technology Firm · Demo Quote",
-                },
-                {
-                  quote:
-                    "Sample preview: The option to buy a single chronograph for a personal milestone or scale into 40 leadership hampers makes the catalogue versatile.",
-                  author: "Sample Founder Profile",
-                  context: "Advisory Practice · Demo Quote",
-                },
-                {
-                  quote:
-                    "Sample preview: Clean matte packaging without loud external logos ensured the gift felt personal rather than promotional.",
-                  author: "Sample Client Partner",
-                  context: "Mumbai · Demo Quote",
-                },
-              ].map((item) => (
-                <blockquote
-                  key={item.author}
-                  className="flex flex-col justify-between border border-[#E2DBD0] bg-[#FFFFFF] p-6"
-                >
-                  <p className="font-editorial text-xl italic leading-relaxed text-[#1C1B19]">
-                    &ldquo;{item.quote}&rdquo;
-                  </p>
-                  <footer className="mt-5 border-t border-[#E2DBD0] pt-3 text-xs">
-                    <p className="font-semibold text-[#1C1B19]">{item.author}</p>
-                    <p className="text-[#787268]">{item.context}</p>
-                  </footer>
-                </blockquote>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
     </>
   );
 }

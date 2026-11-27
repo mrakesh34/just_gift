@@ -15,6 +15,7 @@ import {
   Truck,
 } from "lucide-react";
 import { useCart } from "@/components/cart/CartContext";
+import { ExpandableText } from "@/components/shared/ExpandableText";
 import type { Product } from "@/lib/catalogue";
 import { brandConfig } from "@/lib/config/brand";
 import type { SkuInventorySnapshot } from "@/lib/database";
@@ -85,50 +86,52 @@ export function ProductDetailClient({
   };
 
   return (
-    <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
-      {/* Image Gallery */}
-      <div className="lg:col-span-7">
-        <div className="relative aspect-[4/5] w-full overflow-hidden border border-[#E2DBD0] bg-[#F3EFE7]">
-          <Image
-            src={product.images[activeImageIndex]?.src ?? product.images[0].src}
-            alt={product.images[activeImageIndex]?.alt ?? product.name}
-            fill
-            priority
-            sizes="(max-width: 1024px) 100vw, 58vw"
-            className="object-cover"
-          />
-          {product.productType === "gift_kit" && (
-            <span className="absolute top-4 left-4 bg-[#243B31] px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-[#FAF8F4]">
-              Curated Presentation Kit
-            </span>
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-10">
+      {/* Image Gallery: Side thumbnails + full uncropped photo fit cleanly above fold */}
+      <div className="lg:col-span-6">
+        <div className="flex flex-col-reverse gap-3 sm:flex-row">
+          {product.images.length > 1 && (
+            <div className="grid grid-cols-4 gap-2 sm:flex sm:w-[72px] sm:shrink-0 sm:flex-col">
+              {product.images.map((img, idx) => (
+                <button
+                  key={`${img.src}-${idx}`}
+                  type="button"
+                  onClick={() => setActiveImageIndex(idx)}
+                  aria-label={`View image ${idx + 1} of ${product.name}`}
+                  className={`relative aspect-square w-full overflow-hidden rounded-lg border bg-[#FFFFFF] transition-all cursor-pointer ${
+                    idx === activeImageIndex
+                      ? "border-[#243B31] ring-2 ring-[#243B31]/25"
+                      : "border-[#E2DBD0] hover:border-[#9A7B4F]"
+                  }`}
+                >
+                  <Image
+                    src={img.src}
+                    alt={img.alt}
+                    fill
+                    sizes="72px"
+                    className="object-contain p-1"
+                  />
+                </button>
+              ))}
+            </div>
           )}
-        </div>
 
-        {product.images.length > 1 && (
-          <div className="mt-3 grid grid-cols-4 gap-3">
-            {product.images.map((img, idx) => (
-              <button
-                key={`${img.src}-${idx}`}
-                type="button"
-                onClick={() => setActiveImageIndex(idx)}
-                aria-label={`View image ${idx + 1} of ${product.name}`}
-                className={`relative aspect-[4/5] overflow-hidden border bg-[#F3EFE7] transition-colors ${
-                  idx === activeImageIndex
-                    ? "border-[#243B31] ring-1 ring-[#243B31]"
-                    : "border-[#E2DBD0] hover:border-[#9A7B4F]"
-                }`}
-              >
-                <Image
-                  src={img.src}
-                  alt={img.alt}
-                  fill
-                  sizes="140px"
-                  className="object-cover"
-                />
-              </button>
-            ))}
+          <div className="relative h-[320px] sm:h-[430px] flex-1 overflow-hidden rounded-xl border border-[#E2DBD0] bg-[#FFFFFF]">
+            <Image
+              src={product.images[activeImageIndex]?.src ?? product.images[0].src}
+              alt={product.images[activeImageIndex]?.alt ?? product.name}
+              fill
+              priority
+              sizes="(max-width: 1024px) 100vw, 45vw"
+              className="object-contain p-3"
+            />
+            {product.productType === "gift_kit" && (
+              <span className="absolute top-3 left-3 rounded-md bg-[#243B31] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#FAF8F4]">
+                Curated Gift Kit
+              </span>
+            )}
           </div>
-        )}
+        </div>
 
         {/* Included Items Visual Breakdown for Gift Kits */}
         {product.productType === "gift_kit" && product.kitDetails && (
@@ -203,57 +206,63 @@ export function ProductDetailClient({
       </div>
 
       {/* Product Purchase Column */}
-      <div className="lg:col-span-5">
-        <div className="lg:sticky lg:top-28">
-          <div className="flex flex-wrap items-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] text-[#59554E]">
+      <div className="lg:col-span-6">
+        <div className="lg:sticky lg:top-20">
+          <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9A7B4F]">
             <span>{product.category}</span>
             <span>·</span>
             <span>{product.subcategory}</span>
           </div>
 
-          <h1 className="mt-2 font-editorial text-3xl sm:text-4xl font-medium tracking-tight text-[#1C1B19]">
-            {product.name}
+          <h1 className="mt-1.5 font-editorial text-xl sm:text-2xl font-semibold tracking-tight text-[#1C1B19]">
+            <ExpandableText
+              text={product.name}
+              maxWords={5}
+              buttonClassName="ml-2 inline-block text-xs font-semibold lowercase tracking-normal text-[#243B31] underline underline-offset-2 hover:text-[#1A2C24] cursor-pointer"
+            />
           </h1>
 
           {/* Pricing */}
-          <div className="mt-4 flex flex-wrap items-baseline gap-3">
-            <span className="text-2xl font-semibold tabular-nums text-[#1C1B19]">
+          <div className="mt-3 flex flex-wrap items-baseline gap-2.5">
+            <span className="text-2xl font-bold tabular-nums text-[#1C1B19]">
               {formatInrFromPaise(product.pricePaise)}
             </span>
             {product.compareAtPricePaise &&
               product.compareAtPricePaise > product.pricePaise && (
                 <>
-                  <span className="text-base tabular-nums text-[#787268] line-through">
+                  <span className="text-sm tabular-nums text-[#787268] line-through">
                     {formatInrFromPaise(product.compareAtPricePaise)}
                   </span>
                   {discountPct && (
-                    <span className="border border-[#9A7B4F]/40 bg-[#F3EFE7] px-2 py-0.5 text-[11px] font-medium uppercase tracking-[0.1em] text-[#9A7B4F]">
+                    <span className="rounded-full border border-[#9A7B4F]/40 bg-[#F3EFE7] px-2.5 py-0.5 text-[11px] font-semibold text-[#9A7B4F]">
                       Save {discountPct}%
                     </span>
                   )}
                 </>
               )}
           </div>
-          <p className="mt-1 text-xs text-[#59554E]">
-            {product.isSampleCatalogueItem
-              ? "Price in INR · Sample catalogue pricing (confirm GST treatment prior to live launch)"
-              : "Price in INR · Verified server-side pricing"}
+          <p className="mt-0.5 text-xs text-[#6B655D]">
+            Inclusive of all taxes · Free Pan-India shipping
           </p>
 
-          <p className="mt-5 text-sm sm:text-base leading-relaxed text-[#59554E]">
-            {product.fullDescription}
+          <p className="mt-3.5 text-sm leading-relaxed text-[#4A4640]">
+            <ExpandableText
+              text={product.fullDescription}
+              maxWords={14}
+              buttonClassName="ml-1.5 inline-block text-xs font-semibold lowercase text-[#243B31] underline underline-offset-2 hover:text-[#1A2C24] cursor-pointer"
+            />
           </p>
 
           {/* Variant selector (only rendered when variants apply) */}
           {product.variants.length > 1 ? (
-            <div className="mt-6 border-t border-[#E2DBD0] pt-5">
+            <div className="mt-4 border-t border-[#E2DBD0] pt-3.5">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold uppercase tracking-[0.14em] text-[#1C1B19]">
-                  Finish / Edition
+                <span className="font-semibold uppercase tracking-[0.12em] text-[#1C1B19]">
+                  Style / Finish
                 </span>
                 <span className="text-[#59554E]">{activeVariant.label}</span>
               </div>
-              <div className="mt-3 flex flex-wrap gap-2.5">
+              <div className="mt-2.5 flex flex-wrap gap-2">
                 {product.variants.map((variant) => {
                   const stock = inventoryMap[variant.sku]?.available ?? variant.seedStock;
                   const isSelected = variant.sku === activeVariant.sku;
@@ -262,7 +271,7 @@ export function ProductDetailClient({
                       key={variant.sku}
                       type="button"
                       onClick={() => handleVariantChange(variant.sku)}
-                      className={`inline-flex items-center gap-2 border px-3.5 py-2 text-xs transition-colors ${
+                      className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                         isSelected
                           ? "border-[#243B31] bg-[#243B31] text-[#FAF8F4]"
                           : "border-[#C9BFB0] bg-[#FFFFFF] text-[#1C1B19] hover:border-[#1C1B19]"
@@ -282,48 +291,63 @@ export function ProductDetailClient({
               </div>
             </div>
           ) : (
-            <div className="mt-6 border-t border-[#E2DBD0] pt-4 text-xs text-[#59554E]">
-              <span className="font-semibold uppercase tracking-[0.14em] text-[#1C1B19]">
-                Edition:
-              </span>{" "}
-              {activeVariant.label}
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#E2DBD0] pt-3 text-xs">
+              <span className="text-[#59554E]">
+                <strong className="font-semibold text-[#1C1B19]">Style:</strong>{" "}
+                {activeVariant.label}
+              </span>
+              <span
+                className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                  availableStock <= 0
+                    ? "bg-[#FDF6F6] text-[#8B2E2E]"
+                    : availableStock <= 4
+                      ? "bg-[#FFF8EB] text-[#8A6024]"
+                      : "bg-[#243B31]/10 text-[#243B31]"
+                }`}
+              >
+                {availableStock <= 0
+                  ? "Out of Stock"
+                  : availableStock <= 4
+                    ? `Only ${availableStock} left`
+                    : "In Stock"}
+              </span>
             </div>
           )}
 
-          {/* SKU & Availability */}
-          <div className="mt-4 flex items-center justify-between text-xs">
-            <span className="font-mono text-[#59554E]">SKU: {activeVariant.sku}</span>
-            <span
-              className={`font-medium ${
-                availableStock <= 0
-                  ? "text-[#8B2E2E]"
+          {product.variants.length > 1 && (
+            <div className="mt-2.5 text-xs">
+              <span
+                className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                  availableStock <= 0
+                    ? "bg-[#FDF6F6] text-[#8B2E2E]"
+                    : availableStock <= 4
+                      ? "bg-[#FFF8EB] text-[#8A6024]"
+                      : "bg-[#243B31]/10 text-[#243B31]"
+                }`}
+              >
+                {availableStock <= 0
+                  ? "Out of Stock"
                   : availableStock <= 4
-                    ? "text-[#8A6024]"
-                    : "text-[#243B31]"
-              }`}
-            >
-              {availableStock <= 0
-                ? "Currently Out of Stock"
-                : availableStock <= 4
-                  ? `Only ${availableStock} units left`
-                  : `In Stock (${availableStock} available)`}
-            </span>
-          </div>
+                    ? `Only ${availableStock} left`
+                    : "In Stock"}
+              </span>
+            </div>
+          )}
 
           {/* Quantity & Actions */}
-          <div className="mt-6 space-y-3">
-            <div className="flex items-stretch gap-3">
-              <div className="inline-flex items-center border border-[#C9BFB0] bg-[#FFFFFF]">
+          <div className="mt-4 space-y-2.5">
+            <div className="flex items-stretch gap-2.5">
+              <div className="inline-flex items-center rounded-lg border border-[#C9BFB0] bg-[#FFFFFF]">
                 <button
                   type="button"
                   aria-label="Decrease quantity"
                   disabled={quantity <= 1 || availableStock <= 0}
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  className="px-3.5 py-3 text-[#59554E] hover:text-[#1C1B19] disabled:opacity-40"
+                  className="px-3 py-2.5 text-[#59554E] hover:text-[#1C1B19] disabled:opacity-40"
                 >
                   <Minus className="h-3.5 w-3.5" />
                 </button>
-                <span className="w-10 text-center text-sm font-medium tabular-nums text-[#1C1B19]">
+                <span className="w-9 text-center text-sm font-semibold tabular-nums text-[#1C1B19]">
                   {availableStock <= 0 ? 0 : quantity}
                 </span>
                 <button
@@ -331,7 +355,7 @@ export function ProductDetailClient({
                   aria-label="Increase quantity"
                   disabled={quantity >= maxOrderQty || availableStock <= 0}
                   onClick={() => setQuantity((q) => Math.min(maxOrderQty, q + 1))}
-                  className="px-3.5 py-3 text-[#59554E] hover:text-[#1C1B19] disabled:opacity-40"
+                  className="px-3 py-2.5 text-[#59554E] hover:text-[#1C1B19] disabled:opacity-40"
                 >
                   <Plus className="h-3.5 w-3.5" />
                 </button>
@@ -341,7 +365,7 @@ export function ProductDetailClient({
                 type="button"
                 onClick={handleAddToCart}
                 disabled={availableStock <= 0}
-                className="flex-1 inline-flex items-center justify-center gap-2 border border-[#243B31] bg-[#243B31] px-6 py-3.5 text-xs font-medium uppercase tracking-[0.16em] text-[#FAF8F4] hover:bg-[#1A2C24] disabled:cursor-not-allowed disabled:opacity-45 transition-colors"
+                className="flex-1 inline-flex items-center justify-center gap-2 rounded-lg border border-[#243B31] bg-[#243B31] px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#FAF8F4] hover:bg-[#1A2C24] disabled:cursor-not-allowed disabled:opacity-45 transition-colors"
               >
                 {addedFeedback ? (
                   <>
@@ -358,9 +382,9 @@ export function ProductDetailClient({
               type="button"
               onClick={handleBuyNow}
               disabled={availableStock <= 0}
-              className="w-full border border-[#1C1B19] bg-transparent px-6 py-3.5 text-xs font-medium uppercase tracking-[0.16em] text-[#1C1B19] hover:bg-[#F3EFE7] disabled:cursor-not-allowed disabled:opacity-45 transition-colors"
+              className="w-full rounded-lg border border-[#1C1B19] bg-[#FFFFFF] px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#1C1B19] hover:bg-[#F3EFE7] disabled:cursor-not-allowed disabled:opacity-45 transition-colors"
             >
-              Buy Now — Express Guest Checkout
+              Buy Now — Express Checkout
             </button>
           </div>
 
@@ -373,7 +397,7 @@ export function ProductDetailClient({
                   Expected Delivery: {expectedDeliveryLabel}
                 </p>
                 <p className="mt-0.5">
-                  {brandConfig.shipping.estimatedDispatchText}. Free Pan-India insured shipping above ₹2,500.
+                  {brandConfig.shipping.estimatedDispatchText}. Complimentary Pan-India insured shipping on all orders.
                 </p>
               </div>
             </div>
@@ -391,7 +415,7 @@ export function ProductDetailClient({
               <div>
                 <p className="font-medium text-[#1C1B19]">Flexible Indian Payments</p>
                 <p className="mt-0.5">
-                  Online Payment (UPI, Cards &amp; NetBanking) or Cash on Delivery (COD) with server-side verification.
+                  Pay safely via UPI (GPay, PhonePe), Cards, NetBanking, or Cash on Delivery (COD).
                 </p>
               </div>
             </div>
@@ -423,11 +447,7 @@ export function ProductDetailClient({
                 aria-expanded={openAccordion === "specs"}
                 className="flex w-full items-center justify-between py-4 text-left text-xs font-semibold uppercase tracking-[0.15em] text-[#1C1B19]"
               >
-                <span>
-                  {product.isSampleCatalogueItem
-                    ? "Specifications & Sample Notice"
-                    : "Specifications"}
-                </span>
+                <span>Specifications</span>
                 <ChevronDown
                   className={`h-4 w-4 transition-transform ${
                     openAccordion === "specs" ? "rotate-180" : ""
@@ -449,11 +469,6 @@ export function ProductDetailClient({
                       </div>
                     ))}
                   </dl>
-                  {product.isSampleCatalogueItem && (
-                    <p className="mt-3 text-[11px] leading-relaxed text-[#787268]">
-                      Note: This item is part of our illustrative sample catalogue. Final sourced materials, dimensions, and manufacturer warranty terms are confirmed prior to commercial launch.
-                    </p>
-                  )}
                 </div>
               )}
             </div>

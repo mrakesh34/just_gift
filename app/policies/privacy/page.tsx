@@ -12,11 +12,11 @@ export default function PrivacyPolicyPage() {
     <PolicyLayout
       eyebrow="Data Governance"
       title="Privacy Policy"
-      lastReviewed="Configurable Pre-Launch Template"
+      lastReviewed="November 2026"
     >
       <h2>1. Information We Collect</h2>
       <p>
-        During guest checkout, we collect only the contact and delivery details required to fulfil your order: full name, email address, Indian mobile number, delivery/billing address, and optional gift note.
+        During checkout, we collect only the contact and delivery details required to fulfil your order: full name, email address, Indian mobile number, delivery address, and optional gift note.
       </p>
       <h2>2. Payment Credentials</h2>
       <p>
@@ -24,7 +24,7 @@ export default function PrivacyPolicyPage() {
       </p>
       <h2>3. Order Access Protection</h2>
       <p>
-        Order details are protected via row-level access controls and cryptographic tracking tokens so customers cannot view other customers&apos; orders or personal details.
+        Order details are encrypted and protected by private tracking links so only you can view your order status and personal details.
       </p>
       <h2>4. Contact</h2>
       <p>

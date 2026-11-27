@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth/session";
+import { getStoreRepository } from "@/lib/database";
 import { createValidatedOrder, OrderValidationError, toSanitizedPublicOrder } from "@/lib/orders";
 import { checkRateLimit, getClientIp } from "@/lib/utilities/rate-limit";
 import { createOrderSchema } from "@/lib/validation/checkout";
@@ -40,6 +41,29 @@ export async function POST(request: Request) {
       parsed.data,
       { userId: sessionUser?.id ?? null }
     );
+
+    // Save contact phone & shipping address to signed-in user's profile when missing
+    if (sessionUser && createdNew && (!sessionUser.defaultAddress || !sessionUser.phone)) {
+      try {
+        await getStoreRepository().updateUserProfile({
+          userId: sessionUser.id,
+          fullName: sessionUser.fullName || parsed.data.customer.fullName,
+          phone: sessionUser.phone || parsed.data.customer.phone,
+          defaultAddress: sessionUser.defaultAddress ?? {
+            fullName: parsed.data.shippingAddress.fullName,
+            line1: parsed.data.shippingAddress.line1,
+            line2: parsed.data.shippingAddress.line2 ?? "",
+            locality: parsed.data.shippingAddress.locality,
+            city: parsed.data.shippingAddress.city,
+            state: parsed.data.shippingAddress.state,
+            pinCode: parsed.data.shippingAddress.pinCode,
+            landmark: parsed.data.shippingAddress.landmark ?? "",
+          },
+        });
+      } catch (profileErr) {
+        console.warn("[Orders API] Could not save default address to profile:", profileErr);
+      }
+    }
 
     return NextResponse.json(
       {
