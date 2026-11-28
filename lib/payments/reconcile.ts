@@ -1,12 +1,16 @@
-import { getPaymentEnvironment, getRazorpayServerConfig } from "@/lib/config/env";
+import {
+  getCashfreeServerConfig,
+  getRazorpayServerConfig,
+} from "@/lib/config/env";
 import { getStoreRepository, type OrderRecord, type PaymentProvider } from "@/lib/database";
 import { sendPaymentConfirmedEmail } from "@/lib/email/brevo";
 import { CashfreePaymentAdapter } from "./cashfree";
 import { RazorpayPaymentAdapter } from "./razorpay";
-import type {
-  GatewayOrderResult,
-  NormalizedGatewayPaymentState,
-  PaymentGatewayAdapter,
+import {
+  PaymentWorkflowError,
+  type GatewayOrderResult,
+  type NormalizedGatewayPaymentState,
+  type PaymentGatewayAdapter,
 } from "./types";
 
 const adapters: Record<PaymentProvider, PaymentGatewayAdapter> = {
@@ -18,16 +22,7 @@ export function getPaymentAdapter(provider: PaymentProvider): PaymentGatewayAdap
   return adapters[provider];
 }
 
-export class PaymentWorkflowError extends Error {
-  readonly code: string;
-  readonly statusCode: number;
-
-  constructor(code: string, message: string, statusCode = 400) {
-    super(message);
-    this.code = code;
-    this.statusCode = statusCode;
-  }
-}
+export { PaymentWorkflowError };
 
 /**
  * Initiates or safely reuses a gateway payment session for an existing internal order.
@@ -79,13 +74,17 @@ export async function initiateGatewayPayment(params: {
   );
   if (existingByIdem && existingByIdem.status === "created") {
     const isSimulated = existingByIdem.providerOrderId.includes("_sim_");
+    const mode =
+      provider === "razorpay"
+        ? getRazorpayServerConfig().env
+        : getCashfreeServerConfig().env;
     return {
       provider,
       providerOrderId: existingByIdem.providerOrderId,
       paymentSessionId: existingByIdem.paymentSessionId,
       amountPaise: existingByIdem.amountPaise,
       currency: "INR",
-      mode: getPaymentEnvironment(),
+      mode,
       isSimulated,
       publicKey:
         !isSimulated && provider === "razorpay"

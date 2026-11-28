@@ -45,6 +45,8 @@ interface CheckoutConfigProps {
   taxInclusive: boolean;
   paymentEnv: "sandbox" | "production";
   onlinePaymentEnabled: boolean;
+  cashfreeEnabled: boolean;
+  razorpayEnabled: boolean;
   onlinePaymentModeLabel: string;
   codEnabled: boolean;
   initialUser?: {
@@ -205,7 +207,7 @@ function CheckoutFormContent({
   const [giftMessage, setGiftMessage] = useState("");
   const [giftWrap, setGiftWrap] = useState(false);
   const [acceptedPolicies, setAcceptedPolicies] = useState(true);
-  const [activeMethod, setActiveMethod] = useState<"online" | "cod">("online");
+  const [activeMethod, setActiveMethod] = useState<"cashfree" | "razorpay" | "cod">("cashfree");
 
   const [uiState, setUiState] = useState<PaymentUiState>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -276,7 +278,7 @@ function CheckoutFormContent({
     return null;
   };
 
-  async function submitCheckout(selectedMethod: "online" | "cod") {
+  async function submitCheckout(selectedMethod: "cashfree" | "razorpay" | "cod") {
     if (isBusy || uiState === "pending_verification") return;
 
     const validationError = validateClientSide();
@@ -305,7 +307,7 @@ function CheckoutFormContent({
 
     try {
       const orderPayload = {
-        idempotencyKey: `order_${attemptSeed}`,
+        idempotencyKey: `order_${selectedMethod}_${attemptSeed}`,
         customer: {
           fullName: fullName.trim(),
           email: email.trim(),
@@ -368,15 +370,19 @@ function CheckoutFormContent({
         return;
       }
 
-      // Initiate Online Payment session
+      // Initiate Online Payment session for selected gateway (Cashfree or Razorpay)
       setUiState("initiating_payment");
-      const paymentRes = await fetch("/api/payments/online/create", {
+      const paymentEndpoint =
+        selectedMethod === "razorpay"
+          ? "/api/payments/razorpay/create"
+          : "/api/payments/cashfree/create";
+      const paymentRes = await fetch(paymentEndpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           orderRef,
           trackingToken,
-          idempotencyKey: `pay_online_${attemptSeed}`,
+          idempotencyKey: `pay_${selectedMethod}_${attemptSeed}`,
         }),
       });
 
@@ -457,6 +463,7 @@ function CheckoutFormContent({
         name: brandConfig.name,
         description: `Order ${orderRef}`,
         order_id: session.providerOrderId,
+        remember_customer: false,
         prefill: {
           name: fullName.trim(),
           email: email.trim(),
@@ -585,19 +592,27 @@ function CheckoutFormContent({
 
   function handleFormSubmit(e: React.FormEvent) {
     e.preventDefault();
-    void submitCheckout(config.onlinePaymentEnabled ? "online" : "cod");
+    const defaultMethod = config.cashfreeEnabled
+      ? "cashfree"
+      : config.razorpayEnabled
+        ? "razorpay"
+        : "cod";
+    void submitCheckout(defaultMethod);
   }
 
-  const onlineButtonLabel =
-    isBusy && activeMethod === "online"
-      ? uiState === "validating_order"
+  const getGatewayBusyLabel = (gateway: "cashfree" | "razorpay") => {
+    const gatewayName = gateway === "razorpay" ? "Razorpay" : "Cashfree";
+    if (isBusy && activeMethod === gateway) {
+      return uiState === "validating_order"
         ? "Creating Order..."
         : uiState === "initiating_payment"
-          ? "Connecting Gateway..."
+          ? `Connecting ${gatewayName}...`
           : uiState === "processing"
             ? "Verifying Payment..."
-            : "Opening Checkout..."
-      : `Pay ${formatInrFromPaise(grandTotalPaise)} Online`;
+            : `Opening ${gatewayName}...`;
+    }
+    return `Pay ${formatInrFromPaise(grandTotalPaise)} · ${gatewayName}`;
+  };
 
   const codButtonLabel =
     isBusy && activeMethod === "cod"
@@ -1115,21 +1130,38 @@ function CheckoutFormContent({
                 </span>
               </label>
 
-              {/* Payment Action Buttons: Pay Online + COD directly beneath */}
+              {/* Payment Action Buttons: Cashfree, Razorpay & COD */}
               <div className="mt-3.5 space-y-2.5">
-                {config.onlinePaymentEnabled && (
+                {config.cashfreeEnabled && (
                   <button
                     type="button"
-                    onClick={() => void submitCheckout("online")}
+                    onClick={() => void submitCheckout("cashfree")}
                     disabled={isBusy || uiState === "pending_verification"}
                     className="flex w-full flex-col items-center justify-center rounded-lg bg-[#243B31] px-5 py-3.5 text-[#FAF8F4] shadow-sm hover:bg-[#1A2C24] disabled:cursor-not-allowed disabled:opacity-55 transition-colors"
                   >
                     <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em]">
                       <CreditCard className="h-4 w-4" />
-                      {onlineButtonLabel}
+                      {getGatewayBusyLabel("cashfree")}
                     </span>
                     <span className="mt-0.5 text-[10px] font-normal tracking-wide text-[#FAF8F4]/80">
-                      UPI (GPay, PhonePe) · Cards · NetBanking
+                      UPI (GPay, PhonePe) · Cards · NetBanking · Cashfree
+                    </span>
+                  </button>
+                )}
+
+                {config.razorpayEnabled && (
+                  <button
+                    type="button"
+                    onClick={() => void submitCheckout("razorpay")}
+                    disabled={isBusy || uiState === "pending_verification"}
+                    className="flex w-full flex-col items-center justify-center rounded-lg bg-[#0D2342] px-5 py-3.5 text-[#FAF8F4] shadow-sm hover:bg-[#08172D] disabled:cursor-not-allowed disabled:opacity-55 transition-colors"
+                  >
+                    <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em]">
+                      <CreditCard className="h-4 w-4" />
+                      {getGatewayBusyLabel("razorpay")}
+                    </span>
+                    <span className="mt-0.5 text-[10px] font-normal tracking-wide text-[#FAF8F4]/80">
+                      UPI · Cards · Wallets · NetBanking · Razorpay
                     </span>
                   </button>
                 )}

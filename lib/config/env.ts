@@ -132,7 +132,7 @@ export interface RazorpayServerConfig {
 }
 
 export function getRazorpayServerConfig(): RazorpayServerConfig {
-  const env = getPaymentEnvironment();
+  const globalEnv = getPaymentEnvironment();
   const keyId =
     process.env.RAZORPAY_KEY_ID?.trim() ||
     process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID?.trim() ||
@@ -140,17 +140,33 @@ export function getRazorpayServerConfig(): RazorpayServerConfig {
   const keySecret = process.env.RAZORPAY_KEY_SECRET?.trim() || "";
   const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET?.trim() || "";
 
-  if (keyId) {
-    if (env === "production" && keyId.startsWith("rzp_test_")) {
+  const explicitEnv = process.env.RAZORPAY_ENV?.trim().toLowerCase();
+  let env: PaymentEnvironment = globalEnv;
+
+  if (explicitEnv) {
+    const parsed = paymentEnvSchema.safeParse(explicitEnv);
+    if (!parsed.success) {
       throw new Error(
-        "Razorpay configuration mismatch: test key (rzp_test_*) cannot be used when PAYMENT_ENV=production."
+        `Invalid RAZORPAY_ENV "${explicitEnv}". Expected "sandbox" or "production".`
       );
     }
-    if (env === "sandbox" && keyId.startsWith("rzp_live_")) {
-      throw new Error(
-        "Razorpay configuration mismatch: live key (rzp_live_*) cannot be used when PAYMENT_ENV=sandbox."
-      );
+    env = parsed.data;
+    if (keyId) {
+      if (env === "production" && keyId.startsWith("rzp_test_")) {
+        throw new Error(
+          "Razorpay configuration mismatch: test key (rzp_test_*) cannot be used when RAZORPAY_ENV=production."
+        );
+      }
+      if (env === "sandbox" && keyId.startsWith("rzp_live_")) {
+        throw new Error(
+          "Razorpay configuration mismatch: live key (rzp_live_*) cannot be used when RAZORPAY_ENV=sandbox."
+        );
+      }
     }
+  } else if (keyId.startsWith("rzp_test_")) {
+    env = "sandbox";
+  } else if (keyId.startsWith("rzp_live_")) {
+    env = "production";
   }
 
   return {
@@ -231,12 +247,14 @@ export function getEnvironmentReadiness() {
     databaseMode: supabase.isConfigured ? ("supabase" as const) : ("local-sandbox" as const),
     supabaseConfigured: supabase.isConfigured,
     activeOnlineGateway,
-    onlinePaymentConfigured: activeGatewayConfigured,
+    onlinePaymentConfigured: cashfree.isConfigured || razorpay.isConfigured || activeGatewayConfigured,
     onlinePaymentSandboxSimulation: isSandboxSimulationAllowed(activeGatewayConfigured),
     codEnabled: isCodEnabled(),
     cashfreeConfigured: cashfree.isConfigured,
+    cashfreeEnv: cashfree.env,
     cashfreeSandboxSimulation: isSandboxSimulationAllowed(cashfree.isConfigured),
     razorpayConfigured: razorpay.isConfigured,
+    razorpayEnv: razorpay.env,
     razorpaySandboxSimulation: isSandboxSimulationAllowed(razorpay.isConfigured),
     emailProvider: "brevo" as const,
     brevoConfigured: brevo.isConfigured,

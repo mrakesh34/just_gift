@@ -183,20 +183,28 @@ export async function createValidatedOrder(
   let preferredGateway: OrderPaymentChannel;
   if (input.paymentMethod === "cod") {
     preferredGateway = "cod";
+  } else if (
+    input.paymentMethod === "cashfree" ||
+    input.paymentMethod === "razorpay"
+  ) {
+    preferredGateway = input.paymentMethod;
   } else {
     preferredGateway = getActiveOnlineGateway();
-    if (getPaymentEnvironment() === "production") {
-      const gatewayConfigured =
-        preferredGateway === "cashfree"
-          ? getCashfreeServerConfig().isConfigured
-          : getRazorpayServerConfig().isConfigured;
-      if (!gatewayConfigured) {
-        throw new OrderValidationError(
-          "ONLINE_GATEWAY_NOT_CONFIGURED",
-          "Online payment is temporarily unavailable. Please choose Cash on Delivery or try again later.",
-          503
-        );
-      }
+  }
+
+  if (preferredGateway !== "cod" && getPaymentEnvironment() === "production") {
+    const gatewayConfigured =
+      preferredGateway === "cashfree"
+        ? getCashfreeServerConfig().isConfigured
+        : getRazorpayServerConfig().isConfigured;
+    if (!gatewayConfigured) {
+      throw new OrderValidationError(
+        "ONLINE_GATEWAY_NOT_CONFIGURED",
+        `${
+          preferredGateway === "razorpay" ? "Razorpay" : "Cashfree"
+        } online payment is temporarily unavailable. Please choose another payment method.`,
+        503
+      );
     }
   }
 

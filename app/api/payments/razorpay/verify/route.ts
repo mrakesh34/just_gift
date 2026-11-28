@@ -82,6 +82,21 @@ export async function POST(request: Request) {
       failureReason: verified.failureReason,
     });
 
+    if (verified.rawStatus === "SIGNATURE_MISMATCH") {
+      return NextResponse.json(
+        {
+          ok: false,
+          status: "failed",
+          code: "SIGNATURE_MISMATCH",
+          error:
+            verified.failureReason ??
+            "Razorpay payment signature verification failed.",
+          order: toSanitizedPublicOrder(reconciled.order),
+        },
+        { status: 400 }
+      );
+    }
+
     return NextResponse.json({
       ok: true,
       status: reconciled.status,

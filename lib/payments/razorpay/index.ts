@@ -8,6 +8,7 @@ import type {
   GatewayWebhookVerificationResult,
   PaymentGatewayAdapter,
 } from "@/lib/payments/types";
+import { PaymentWorkflowError } from "@/lib/payments/types";
 import { safeTimingEqual } from "@/lib/utilities/crypto";
 
 export class RazorpayPaymentAdapter implements PaymentGatewayAdapter {
@@ -63,28 +64,57 @@ export class RazorpayPaymentAdapter implements PaymentGatewayAdapter {
       };
     }
 
-    const { client } = this.createClient();
-    const created = await client.orders.create({
-      amount: params.order.grandTotalPaise,
-      currency: "INR",
-      receipt: params.order.orderRef.slice(0, 40),
-      notes: {
-        order_ref: params.order.orderRef,
-        idempotency_key: params.idempotencyKey,
-      },
-    });
+    if (
+      !Number.isInteger(params.order.grandTotalPaise) ||
+      params.order.grandTotalPaise < 100
+    ) {
+      throw new PaymentWorkflowError(
+        "INVALID_AMOUNT",
+        "Minimum Razorpay payment amount is 100 paise (₹1).",
+        400
+      );
+    }
 
-    return {
-      provider: "razorpay",
-      providerOrderId: created.id,
-      paymentSessionId: null,
-      amountPaise: Number(created.amount),
-      currency: "INR",
-      mode: cfg.env,
-      isSimulated: false,
-      publicKey: cfg.keyId,
-      rawStatus: created.status,
-    };
+    const { client } = this.createClient();
+    try {
+      const created = await client.orders.create({
+        amount: params.order.grandTotalPaise,
+        currency: "INR",
+        receipt: params.order.orderRef.slice(0, 40),
+        notes: {
+          order_ref: params.order.orderRef,
+          idempotency_key: params.idempotencyKey,
+        },
+      });
+
+      return {
+        provider: "razorpay",
+        providerOrderId: created.id,
+        paymentSessionId: null,
+        amountPaise: Number(created.amount),
+        currency: "INR",
+        mode: cfg.env,
+        isSimulated: false,
+        publicKey: cfg.keyId,
+        rawStatus: created.status,
+      };
+    } catch (err: unknown) {
+      const apiErr = err as { statusCode?: number; error?: { description?: string } };
+      if (apiErr?.statusCode === 401) {
+        throw new PaymentWorkflowError(
+          "RAZORPAY_AUTH_FAILED",
+          apiErr.error?.description ??
+            "Razorpay authentication failed. Verify RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET.",
+          401
+        );
+      }
+      throw new PaymentWorkflowError(
+        "RAZORPAY_CREATE_FAILED",
+        apiErr?.error?.description ??
+          (err instanceof Error ? err.message : "Failed to create Razorpay order."),
+        500
+      );
+    }
   }
 
   async fetchPaymentStatus(providerOrderId: string): Promise<GatewayVerificationResult> {

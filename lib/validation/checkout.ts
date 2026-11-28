@@ -102,7 +102,7 @@ export const createOrderSchema = z
       .optional()
       .default(""),
     giftWrap: z.boolean().default(false),
-    paymentMethod: z.enum(["online", "cod"]),
+    paymentMethod: z.enum(["online", "cashfree", "razorpay", "cod"]),
     acceptedPolicies: z.literal(true, {
       error: "Please accept the Terms & Conditions and Return Policy to proceed.",
     }),

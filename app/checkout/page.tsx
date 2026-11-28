@@ -43,8 +43,11 @@ async function CheckoutServerContent() {
     }
   }
 
-  const onlinePaymentEnabled =
-    readiness.paymentEnv === "sandbox" ? true : readiness.onlinePaymentConfigured;
+  const cashfreeEnabled =
+    readiness.paymentEnv === "sandbox" ? true : readiness.cashfreeConfigured;
+  const razorpayEnabled =
+    readiness.paymentEnv === "sandbox" ? true : readiness.razorpayConfigured;
+  const onlinePaymentEnabled = cashfreeEnabled || razorpayEnabled;
 
   const onlinePaymentModeLabel = readiness.onlinePaymentConfigured
     ? `${readiness.paymentEnv === "production" ? "Live" : "Sandbox"} Checkout Active`
@@ -62,6 +65,8 @@ async function CheckoutServerContent() {
         taxInclusive: commerce.taxInclusive,
         paymentEnv: readiness.paymentEnv,
         onlinePaymentEnabled,
+        cashfreeEnabled,
+        razorpayEnabled,
         onlinePaymentModeLabel,
         codEnabled: readiness.codEnabled,
         initialUser: sessionUser

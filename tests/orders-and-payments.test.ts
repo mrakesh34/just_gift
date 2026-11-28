@@ -4,6 +4,7 @@ import { POST as createOrderRoute } from "@/app/api/orders/route";
 import { POST as cashfreeCreateRoute } from "@/app/api/payments/cashfree/create/route";
 import { POST as paymentFailRoute } from "@/app/api/payments/fail/route";
 import { POST as onlineCreateRoute } from "@/app/api/payments/online/create/route";
+import { POST as razorpayVerifyRoute } from "@/app/api/payments/razorpay/verify/route";
 import { POST as cashfreeWebhookRoute } from "@/app/api/webhooks/cashfree/route";
 import { POST as razorpayWebhookRoute } from "@/app/api/webhooks/razorpay/route";
 import { POST as sandboxCompleteRoute } from "@/app/api/payments/sandbox/complete/route";
@@ -595,5 +596,62 @@ describe("Cashfree & Razorpay gateway verification, webhooks, COD, Brevo, and tr
 
     // Ensure Cashfree adapter class cleanly instantiates
     expect(new CashfreePaymentAdapter().provider).toBe("cashfree");
+  });
+
+  it("supports explicit Razorpay choice alongside production Cashfree and returns 400 on signature mismatch", async () => {
+    process.env.PAYMENT_ENV = "production";
+    process.env.CASHFREE_ENV = "production";
+    process.env.ONLINE_PAYMENT_GATEWAY = "cashfree";
+    process.env.CASHFREE_APP_ID = "TEST_PROD_CF_APP";
+    process.env.CASHFREE_SECRET_KEY = "cfsk_prod_test_secret";
+    process.env.RAZORPAY_KEY_ID = "rzp_test_U5awZK94JC1ZZ2";
+    process.env.RAZORPAY_KEY_SECRET = "dcTnZgcqXplzoyZeLkip0244";
+    delete process.env.RAZORPAY_ENV;
+
+    const orderRes = await createOrderRoute(
+      new Request("http://localhost:3000/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-forwarded-for": "10.0.1.99" },
+        body: JSON.stringify(validOrderBody({ paymentMethod: "razorpay" })),
+      })
+    );
+    expect(orderRes.status).toBe(201);
+    const { order, trackingToken } = await orderRes.json();
+
+    const repo = getStoreRepository();
+    const stored = await repo.getOrderByRef(order.orderRef);
+    expect(stored?.preferredGateway).toBe("razorpay");
+
+    await repo.createOrReusePaymentAttempt({
+      orderId: stored!.id,
+      provider: "razorpay",
+      providerOrderId: "order_rzp_dual_001",
+      paymentSessionId: null,
+      amountPaise: stored!.grandTotalPaise,
+      idempotencyKey: "pay_rzp_dual_001",
+      rawStatus: "created",
+    });
+
+    const badVerify = await razorpayVerifyRoute(
+      new Request("http://localhost:3000/api/payments/razorpay/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderRef: order.orderRef,
+          trackingToken,
+          razorpayOrderId: "order_rzp_dual_001",
+          razorpayPaymentId: "pay_rzp_tampered_001",
+          razorpaySignature: "invalid_signature_hex",
+        }),
+      })
+    );
+    expect(badVerify.status).toBe(400);
+    const badJson = await badVerify.json();
+    expect(badJson.ok).toBe(false);
+    expect(badJson.code).toBe("SIGNATURE_MISMATCH");
+
+    const updated = await repo.getOrderByRef(order.orderRef);
+    expect(updated?.paymentStatus).toBe("failed");
+    expect(updated?.orderStatus).toBe("failed");
   });
 });
